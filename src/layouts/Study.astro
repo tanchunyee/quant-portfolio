@@ -12,7 +12,7 @@ const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, 
 ---
 <Base title={`${s.title}, by Tan Chun Yee`} description={s.answer} sections={sections}>
   <article class="page">
-    <p class="crumb"><a href="/#studies">{group.title}</a> <span>{peers.indexOf(s) + 1} of {peers.length}</span></p>
+    <p class="crumb"><a href={`/#${group.id}`}>{group.title}</a> <span>{peers.indexOf(s) + 1} of {peers.length}</span></p>
     <h1>{s.title}</h1>
     <div class="summary">
       <div>
@@ -25,7 +25,7 @@ const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, 
     </div>
     <div class="text"><slot /></div>
     <nav class="onward" aria-label="Other studies">
-      {next ? <a href={`/studies/${next.slug}`}><span>{next.group === s.group ? "Next study" : `Next, from ${groups.find((g) => g.id === next.group)!.title.toLowerCase()}`}</span><b>{next.title}</b>{next.question}</a>
+      {next ? <a href={`/studies/${next.slug}`}><span>{next.group === s.group ? "Next study" : `Next, in “${groups.find((g) => g.id === next.group)!.title}”`}</span><b>{next.title}</b>{next.question}</a>
         : <a href="/#live"><span>Next</span><b>Results with real money</b>What the strategies I traded made and lost.</a>}
       {prev && <p class="small"><a href={`/studies/${prev.slug}`}>Previous: {prev.title}</a></p>}
     </nav>
