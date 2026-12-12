@@ -1,0 +1,69 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import d from "../../data/inside_weekend.json";
+import { sg, neg } from "../../data/format";
+
+const names: Record<string, string> = { weekend: "Weekend", overnight: "Overnight", pre: "Before the open", rth: "Market open", post: "After the close" };
+const best = d.all.rules[0], lb = d.liquid.rules[0];
+---
+<Study slug="inside-the-weekend" sections={[["background", "Background"], ["reversal", "Do weekend prices reverse"], ["strategy", "Strategy"], ["results", "Results"], ["when", "When the reversal happens"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>The <a href="/studies/weekend-moves">weekend study</a> bets against weekend price moves at the moment the outside price feed returns on Sunday evening. That gives one chance a week.</p>
+    <p>Little happens to most companies between Friday night and Sunday night, so a weekend price move is more likely to be noise than a weekday one. If that noise also fades during the weekend, there could be many chances a week instead of one.</p>
+  </section>
+
+  <section id="reversal">
+    <h2>Do weekend prices reverse</h2>
+    <p>I measured how much of a one-hour price move was undone in the following hour, for each stock compared with the average stock. I left a gap of one hour in between, so that prices bouncing between the buying and selling price are not mistaken for a reversal.</p>
+    <table>
+      <thead><tr><th>Time of week</th><th class="num">Typical hourly move</th><th class="num">Share undone</th><th class="num">t</th></tr></thead>
+      <tbody>{Object.entries(d.reverse_1h).map(([k, [b, t]]) => <tr><td>{names[k]}</td><td class="num">{Math.round(d.vol[k as keyof typeof d.vol])} bp</td><td class="num">{neg((b * 100).toFixed(1))}%</td><td class="num">{neg((-t).toFixed(1))}</td></tr>)}</tbody>
+    </table>
+    <p>The weekend is the only time with clear evidence of a reversal. Over eight hours the effect is larger, with {Math.round(d.reverse_8h[0] * 100)}% of the move undone and t = {Math.abs(d.reverse_8h[1]).toFixed(1)}. The moves themselves are small, though. A typical weekend hour moves a price by {Math.round(d.vol.weekend)}&nbsp;<Term k="bp">bp</Term>, against {Math.round(d.vol.rth)}&nbsp;bp while the market is open.</p>
+  </section>
+
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <ol>
+      <li>During the weekend, rank the stocks by how far they moved over the last few hours compared with the average stock.</li>
+      <li>Wait one hour. Then buy the fifth that fell the most and <Term k="short">sell</Term> the fifth that rose the most.</li>
+      <li>Close the trades after a fixed number of hours, and no later than 19:00 New York time on Sunday, so the trade never overlaps with the reopening.</li>
+    </ol>
+    <p>I tried 1, 2, 4, 8 and 16 hours for both the look-back and the holding time, which gives 25 versions. Each trade pays the fee and <Term k="halfspread">half the spread</Term> going in and coming out.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>Before costs, {d.all.rules.filter((r) => r.gross > 0).length} of the 25 versions made money, with a middle result of {d.all.gross_med}&nbsp;bp a trade. Costs average about {Math.round(d.all.cost_med)}&nbsp;bp, so {d.all.positive === 1 ? "only one version was" : `${d.all.positive} versions were`} still positive after them.</p>
+    <figure>
+      <Bars bars={d.all.rules.map((r) => ({ v: r.net, tip: `${r.look} h look-back, ${r.hold} h hold\n${sg(r.net, 1)} bp after costs\nt = ${neg(r.t.toFixed(1))}` }))} min={-15} max={10} ticks={[-15, -10, -5, 0, 5]} unit=" bp" height="15rem" gap={14}
+        label={`Average result after costs for 25 versions of the trade. One is positive, at ${best.net} bp.`} />
+      <figcaption>Average result per trade after costs, for all 25 versions, best to worst.</figcaption>
+    </figure>
+    <p>The one positive version looks back {best.look} hours and holds for {best.hold}. It made {best.net}&nbsp;bp a trade with t = {best.t}, which is well within what luck can produce when you try 25 versions.</p>
+    <p>I also ran the test on the stocks that cost 4&nbsp;bp or less to trade. {d.liquid.positive} of the 25 versions were positive there and the best made {lb.net}&nbsp;bp a trade, but with t = {lb.t} it falls short of the 3 I ask for.</p>
+  </section>
+
+  <section id="when">
+    <h2>When the reversal happens</h2>
+    <p>I then followed the whole weekend move past its end. In the two hours around the return of the outside price feed, {Math.round(d.reopen_share * 100)}% of it was undone, with t = {Math.abs(d.reopen_t).toFixed(1)}. That is the moment the main weekend strategy already trades.</p>
+    <p>This fits the explanation behind that strategy. During the weekend nobody has better information than anyone else, so there is little to push a wrong price back. The correction comes when the outside feed supplies a reference.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>There are {d.weekends} weekends in the data, so the longer holding times rest on few separate observations.</li>
+      <li>The test uses hourly prices. A faster reversal within the hour would not show up.</li>
+      <li>Costs assume the spread I measured for each contract. I did not check how much could be traded at that spread on a weekend.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>The idea was right about the direction and wrong about the size. Weekend prices do reverse more than weekday prices, but the amount is smaller than the cost of trading it. I kept the weekend strategy as it was, trading only at the reopening.</p>
+  </section>
+</Study>

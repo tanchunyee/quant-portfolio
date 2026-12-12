@@ -1,4 +1,7 @@
-export const sg = (v: number, d = 0) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`;
+export const sg = (v: number, d = 0) => {
+  const a = Math.abs(v).toFixed(d);
+  return `${+a === 0 ? "" : v > 0 ? "+" : "−"}${a}`;
+};
 export const neg = (v: number | string) => String(v).replace("-", "−");
 export const usd = (v: number) => `${v < 0 ? "−" : "+"}$${Math.abs(v).toFixed(2)}`;
 export const num = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 0 });

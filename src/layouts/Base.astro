@@ -4,9 +4,9 @@ import "@fontsource/stix-two-text/500.css";
 import "@fontsource/stix-two-text/600.css";
 import "@fontsource-variable/archivo/index.css";
 import "../styles/global.css";
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
-const home = Astro.url.pathname === "/";
+import Nav from "../components/Nav.astro";
+interface Props { title: string; description: string; sections?: [id: string, title: string][] }
+const { title, description, sections } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -23,18 +23,15 @@ const home = Astro.url.pathname === "/";
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="page">
-      <a class="name" href="/" aria-current={home ? "page" : undefined}>Tan Chun Yee</a>
-      <nav aria-label="Main">
-        <a href="/#background">Background</a>
-        <a href="/#studies">Studies</a>
-        <a href="/#live">Results</a>
-      </nav>
-    </header>
-    <main id="main"><slot /></main>
-    <footer class="page small">
-      <p>Research by Tan Chun Yee, October to December 2026. Nothing here is investment advice.</p>
-    </footer>
+    <div class="frame">
+      <Nav sections={sections} />
+      <div class="content">
+        <main id="main"><slot /></main>
+        <footer class="page small">
+          <p>Research by Tan Chun Yee, October to December 2026. Nothing here is investment advice.</p>
+        </footer>
+      </div>
+    </div>
     <div id="tip" role="presentation" hidden></div>
     <script>
       const tip = document.getElementById("tip")!;
@@ -74,11 +71,9 @@ const home = Astro.url.pathname === "/";
   </body>
 </html>
 <style>
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.4rem; }
-  .name { font-weight: 600; white-space: nowrap; }
-  nav { display: flex; gap: clamp(0.8rem, 3vw, 1.4rem); font: 500 0.9375rem/1.4 var(--figure); }
-  nav a, .name { color: var(--text); padding-block: 0.4rem; text-decoration: none; }
-  nav a:hover, .name:hover { text-decoration: underline; }
-  @media (max-width: 24rem) { header { gap: 0.6rem; } nav { gap: 0.7rem; font-size: 0.875rem; } }
-  footer { padding-block: 3.5rem 2rem; }
+  .frame { display: grid; grid-template-columns: 19rem minmax(0, 1fr); max-width: 92rem; margin-inline: auto; }
+  .content { min-width: 0; }
+  footer { margin-top: 5rem; padding-block: 1.6rem 2rem; }
+  footer p { border-top: 1px solid var(--rule); padding-top: 1.6rem; }
+  @media (max-width: 64rem) { .frame { display: block; } }
 </style>

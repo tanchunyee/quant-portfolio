@@ -1,0 +1,66 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import d from "../../data/jumps.json";
+import { sg, neg, pct } from "../../data/format";
+const at = (s: number) => d.delays.find((x) => x.delay_s === s)!;
+const now = at(0), w = d.week2;
+const name = (s: number) => s < 0 ? `${Math.abs(s)} s before` : s === 0 ? "On arrival" : `${s} s after`;
+---
+<Study slug="price-jumps" sections={[["background", "Background"], ["method", "How I tested it"], ["results", "Results"], ["faster", "Would a faster connection help"], ["second", "A second week"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>Outside market hours, US stocks still trade at brokers while the matching contracts trade on Hyperliquid. The study of <a href="/studies/order-size">order size</a> found that the contract follows a trade at the broker, mostly within a second.</p>
+    <p>An average trade moves the contract by about 2&nbsp;<Term k="bp">bp</Term>, which is too little. A jump of 40&nbsp;bp or more leaves more room, so I tested whether the contract is slow enough to react to those.</p>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <ol>
+      <li>Find every moment when the stock’s price at the broker moved at least 40&nbsp;bp more than the contract within two seconds, with an actual trade confirming it.</li>
+      <li>Trade the contract in the direction of the jump, at the price available after a given delay.</li>
+      <li>Close 30 seconds later. Subtract <Term k="halfspread">half the spread</Term> at each end and the fees.</li>
+    </ol>
+    <p>The delay is counted from the moment the broker’s price reached my server, which is in Europe. One week of recordings gave {d.events} jumps in {d.symbols} stocks. I left out one fund, SNXX, that produced another {d.left_out} jumps by itself and would have decided the result.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <figure>
+      <Bars points bars={d.delays.map((x) => ({ v: x.net, se: 1.96 * x.se, label: x.delay_s === 0 ? "0" : neg(x.delay_s), tip: `${name(x.delay_s)}\nmove ${x.move} bp, cost ${x.cost} bp\n${sg(x.net, 1)} bp after costs` }))} min={-20} max={30} ticks={[-20, -10, 0, 10, 20, 30]} unit=" bp" height="17rem"
+        label={`Average result after costs by delay. ${d.delays.map((x) => `${name(x.delay_s)} ${x.net} bp`).join(", ")}.`} />
+      <figcaption>Average result per trade after costs, by delay in seconds. Zero is the moment the price reached my server. Negative delays were not possible for me. The vertical lines show the 95% range.</figcaption>
+    </figure>
+    <p>Trading the instant the price arrived made {now.net}&nbsp;bp on average, with t = {now.t}. The typical trade lost {Math.abs(now.median)}&nbsp;bp and only {pct(now.hit)} made money, so the average depends on a few large wins. A tenth of a second later the average is negative.</p>
+    <table>
+      <thead><tr><th>Time of the trade</th><th class="num">Contract’s move still to come</th><th class="num">Cost</th><th class="num">Result</th></tr></thead>
+      <tbody>{d.delays.map((x) => <tr><td>{name(x.delay_s)}</td><td class="num">{x.move.toFixed(1)} bp</td><td class="num">{x.cost.toFixed(1)} bp</td><td class="num">{sg(x.net, 1)} bp</td></tr>)}</tbody>
+    </table>
+  </section>
+
+  <section id="faster">
+    <h2>Would a faster connection help</h2>
+    <p>The first two points in the chart show what a trader could have made with the information earlier than I had it. The price takes about a third of a second to travel from the broker to my server, so a server closer to both ends might trade a tenth of a second before mine.</p>
+    <p>At that point the average was {sg(at(-0.1).net, 1)}&nbsp;bp with t = {at(-0.1).t.toFixed(1)}. That was the one encouraging result, and it needed a second week to confirm it.</p>
+  </section>
+
+  <section id="second">
+    <h2>A second week</h2>
+    <p>The following week, trading on arrival made {sg(w.net, 1)}&nbsp;bp, which looked better. Nearly all of it came from one moment, the market drop at 16:40 on 9 December that also stopped my <a href="/studies/simulated-fills#stop">test of waiting orders</a>. Without it, the other {w.n_ex_shock} jumps lost {Math.abs(w.net_ex_shock)}&nbsp;bp each on average.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>This is two weeks of data, and jumps come in clusters, so there are fewer independent events than the count suggests.</li>
+      <li>The test takes the best displayed price. Larger trades would pay more.</li>
+      <li>Many jumps at the broker are caused by one order in a thin market, and those have no reason to move the contract.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>The contract follows the stock, and others are already trading on it faster than I can. What is left after costs comes from rare market-wide shocks, which are hard to plan for. I dropped the idea.</p>
+  </section>
+</Study>

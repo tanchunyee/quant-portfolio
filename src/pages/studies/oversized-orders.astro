@@ -1,0 +1,69 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import d from "../../data/oversized.json";
+import { sg, neg, Word } from "../../data/format";
+
+const pos = d.ranked.filter((r) => r.test > 0).length;
+const off = d.ranked.filter((r) => Math.abs(r.test) > 150).length;
+---
+<Study slug="oversized-orders" sections={[["background", "Background"], ["strategy", "Strategy"], ["method", "How I tested it"], ["results", "Results"], ["passed", "What held up"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>Many contracts on Hyperliquid have only a few thousand dollars of orders near the current price. Someone who trades more than that at once uses up the nearby orders and gets worse and worse prices. Afterwards the price often returns to where it was.</p>
+    <p>Whoever had an order waiting far from the price gets a bargain when that happens. I wanted to know whether leaving such orders on every contract would make money.</p>
+  </section>
+
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <ol>
+      <li>For each contract, leave one order to buy below the latest price and one to sell above it, at a fixed distance.</li>
+      <li>Move both orders every five minutes as the price changes.</li>
+      <li>When an order fills, close the trade 30 minutes later.</li>
+    </ol>
+    <p>The distance matters. Too close, and ordinary price movement fills the order. Too far, and it never fills. I tried eight distances between 25 and 500&nbsp;<Term k="bp">bp</Term>.</p>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>I used {d.days} days of five-minute prices for {d.contracts} contracts. On the first half I found the most profitable distance for each contract. Then I kept that distance and measured the result on the second half, which had played no part in the choice.</p>
+    <p>The test assumes my order fills whenever the price touches it. That is generous, because other orders may be ahead of mine.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>On the first half, {d.chosen} contracts had a distance that made money, with a middle result of {sg(d.train_med, 1)}&nbsp;bp a fill. On the second half the middle result for the same {d.chosen} was {sg(d.test_med, 1)}&nbsp;bp, and {d.still} were still profitable.</p>
+    <figure>
+      <Bars bars={d.ranked.map((r) => ({ v: r.test, tip: `${r.name}\nFirst half ${sg(r.train)} bp\nSecond half ${sg(r.test)} bp` }))} min={-150} max={150} ticks={[-150, -100, -50, 0, 50, 100, 150]} unit=" bp" height="18rem" gap={6}
+        label={`Second-half result per fill for the contracts that were profitable in the first half. ${pos} are above zero.`} />
+      <figcaption>Average result per fill in the second half, for contracts that made money in the first half. Every contract here would sit above zero if the pattern had continued. {Word(off)} bars run past the edge of the chart.</figcaption>
+    </figure>
+    <p>Without any selection, {d.any_test} of all {d.contracts} contracts were profitable in the second half at their chosen distance. Being good in the first half told me very little about the second.</p>
+    <p>The losses suggest that a price which travels that far is usually reacting to something real and keeps going.</p>
+  </section>
+
+  <section id="passed">
+    <h2>What held up</h2>
+    <p>{Word(d.strong)} contracts were profitable in both halves with a <Term k="t">t-statistic</Term> of 2 or more in the second.</p>
+    <table>
+      <thead><tr><th>Contract</th><th class="num">Distance</th><th class="num">Fills</th><th class="num">Average, after costs</th><th class="num">t</th></tr></thead>
+      <tbody>{d.passed.map((r) => <tr><td>{r.name}</td><td class="num">{r.d} bp</td><td class="num">{r.fills}</td><td class="num">{sg(r.bp, 1)} bp</td><td class="num">{neg(r.t.toFixed(1))}</td></tr>)}</tbody>
+    </table>
+    <p>With {d.chosen} contracts tested, a handful would reach t = 2 by luck alone. ICE, with {d.passed[0].fills} fills and t = {d.passed[0].t}, is the one that is hard to explain that way. It is also thinly traded, and others already leave orders at similar distances.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>Five-minute prices show that a level was reached, not how much traded there or who was first in line. The real results would be worse than these.</li>
+      <li>Nine days is a short period for choosing a distance, so some good contracts may have been given the wrong one.</li>
+      <li>The test holds every trade for 30 minutes. I did not search for a better way to close.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>Leaving orders on everything loses money. I am now recording every trade and quote for about 30 contracts, so the same test can be repeated with realistic fills. The study of an <a href="/studies/indian-index">Indian index contract</a> looks at one such market in detail.</p>
+  </section>
+</Study>

@@ -1,0 +1,55 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import d from "../../data/listings.json";
+import { num } from "../../data/format";
+const all = [...d.ages, d.control];
+---
+<Study slug="new-listings" sections={[["background", "Background"], ["method", "How I measured it"], ["results", "Results"], ["money", "How much there is to earn"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>Hyperliquid lets outside companies add new markets, and over the last half year about {d.per_week} new contracts appeared each week. On the first day there are few market makers, so the gap between buying and selling prices is wide. A wide gap pays whoever quotes prices.</p>
+    <p>My question was how long that lasts, and whether it is long enough for a small trader to take part.</p>
+  </section>
+
+  <section id="method">
+    <h2>How I measured it</h2>
+    <p>I took {d.contracts} contracts listed in the last seven weeks of the data and compared them, by age, with {d.control.contracts} established contracts in the same markets.</p>
+    <p>There is no record of old quotes for new contracts, so I estimated the spread from prices. When trades alternate between the buying and the selling price, the price bounces back and forth, and the size of the bounce reveals the spread. This is Roll’s method, from 1984. I then multiplied half the spread by the value traded each day to estimate the most that all market makers together could have earned.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>The spread stays near {Math.round(d.ages[0].spread)} to {Math.round(d.ages[1].spread)}&nbsp;<Term k="bp">bp</Term> for two days, halves on the third, and is about {Math.round(d.ages[3].spread)}&nbsp;bp for the rest of the week.</p>
+    <figure>
+      <Bars bars={all.map((a) => ({ v: a.spread, label: a.label.replace("Days 4 to 7", "4–7").replace("Weeks 3 and 4", "Wk 3–4").replace("Week 2", "Wk 2").replace("First day", "Day 1").replace("Established", "Old"), tip: `${a.label}\n${a.spread} bp spread\n${a.contracts} contracts` }))} min={0} max={60} ticks={[0, 20, 40, 60]} unit=" bp" height="15rem" gap={22}
+        label={`Middle estimated spread by age of the contract: ${all.map((a) => `${a.label} ${a.spread} bp`).join(", ")}.`} />
+      <figcaption>Middle estimated spread by age of the contract. “Old” is the group of {d.control.contracts} established contracts.</figcaption>
+    </figure>
+    <p>The rise from the second week onwards covers fewer contracts each time and is partly a change in which contracts are counted, so I would not read much into it.</p>
+  </section>
+
+  <section id="money">
+    <h2>How much there is to earn</h2>
+    <table>
+      <thead><tr><th>Age</th><th class="num">Contracts</th><th class="num">Traded per day</th><th class="num">High to low in a day</th><th class="num">Available to all quoters, per day</th></tr></thead>
+      <tbody>{all.map((a) => <tr><td>{a.label}</td><td class="num">{a.contracts}</td><td class="num">${num(Math.round(a.volume / 1000))}k</td><td class="num">{(a.range / 100).toFixed(1)}%</td><td class="num">${a.pool}</td></tr>)}</tbody>
+    </table>
+    <p>In the first two days a typical new contract offered about ${d.ages[0].pool} to ${d.ages[1].pool} a day to all market makers combined, against ${d.control.pool} for an established one. The price of a new contract also moves by {Math.round(d.ages[0].range / 100)}% between the high and the low of its first day, so a market maker can lose much more than that by holding the wrong side.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>The spread is estimated from 15-minute prices. The first minutes after a listing, which may be the best ones, are invisible at that resolution.</li>
+      <li>The earnings figure is a ceiling before any losses to better-informed traders.</li>
+      <li>{d.contracts} contracts is a small group, and they differ a lot in how popular they are.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>The opportunity is real and short. To go further I would need to record quotes and trades from the first second of a listing, and to have a program ready to quote before anyone else. With about {Math.round(d.per_week)} listings a week and a few hundred dollars shared among everyone, I left it there.</p>
+  </section>
+</Study>

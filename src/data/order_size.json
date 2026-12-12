@@ -1,0 +1,158 @@
+{
+ "symbols": 82,
+ "trades": 27440015,
+ "first": "2026-10-14",
+ "last": "2026-10-19",
+ "sets": {
+  "hl_open": [
+   {
+    "label": "Smallest half",
+    "bp": 0.12,
+    "se": 0.32,
+    "average_usd": 166,
+    "n": 298639
+   },
+   {
+    "label": "50 to 80%",
+    "bp": 0.26,
+    "se": 0.29,
+    "average_usd": 1368,
+    "n": 179025
+   },
+   {
+    "label": "80 to 95%",
+    "bp": 0.13,
+    "se": 0.24,
+    "average_usd": 5554,
+    "n": 89216
+   },
+   {
+    "label": "95 to 99%",
+    "bp": 0.34,
+    "se": 0.49,
+    "average_usd": 18652,
+    "n": 23320
+   },
+   {
+    "label": "Largest 1%",
+    "bp": 0.85,
+    "se": 0.73,
+    "average_usd": 120515,
+    "n": 5120
+   }
+  ],
+  "hl_closed": [
+   {
+    "label": "Smallest half",
+    "bp": 0.14,
+    "se": 0.09,
+    "average_usd": 146,
+    "n": 459252
+   },
+   {
+    "label": "50 to 80%",
+    "bp": 0.44,
+    "se": 0.09,
+    "average_usd": 997,
+    "n": 274867
+   },
+   {
+    "label": "80 to 95%",
+    "bp": 0.57,
+    "se": 0.1,
+    "average_usd": 3507,
+    "n": 136682
+   },
+   {
+    "label": "95 to 99%",
+    "bp": 0.62,
+    "se": 0.14,
+    "average_usd": 10937,
+    "n": 34932
+   },
+   {
+    "label": "Largest 1%",
+    "bp": 1.05,
+    "se": 0.28,
+    "average_usd": 63003,
+    "n": 7233
+   }
+  ],
+  "lb_to_hl_1s": [
+   {
+    "label": "Smallest half",
+    "bp": 1.74,
+    "se": 0.28,
+    "average_usd": 719,
+    "n": 394580
+   },
+   {
+    "label": "50 to 80%",
+    "bp": 1.8,
+    "se": 0.09,
+    "average_usd": 3955,
+    "n": 234553
+   },
+   {
+    "label": "80 to 95%",
+    "bp": 1.9,
+    "se": 0.08,
+    "average_usd": 12257,
+    "n": 116908
+   },
+   {
+    "label": "95 to 99%",
+    "bp": 2.0,
+    "se": 0.11,
+    "average_usd": 29693,
+    "n": 30482
+   },
+   {
+    "label": "Largest 1%",
+    "bp": 2.56,
+    "se": 0.17,
+    "average_usd": 104244,
+    "n": 6953
+   }
+  ],
+  "lb_to_hl_60s": [
+   {
+    "label": "Smallest half",
+    "bp": 1.86,
+    "se": 0.15,
+    "average_usd": 719,
+    "n": 394514
+   },
+   {
+    "label": "50 to 80%",
+    "bp": 2.25,
+    "se": 0.12,
+    "average_usd": 3954,
+    "n": 234531
+   },
+   {
+    "label": "80 to 95%",
+    "bp": 2.33,
+    "se": 0.15,
+    "average_usd": 12257,
+    "n": 116908
+   },
+   {
+    "label": "95 to 99%",
+    "bp": 2.36,
+    "se": 0.2,
+    "average_usd": 29693,
+    "n": 30482
+   },
+   {
+    "label": "Largest 1%",
+    "bp": 3.49,
+    "se": 0.26,
+    "average_usd": 104244,
+    "n": 6953
+   }
+  ]
+ },
+ "cost_min": 2.3,
+ "cost_med": 5.1
+}

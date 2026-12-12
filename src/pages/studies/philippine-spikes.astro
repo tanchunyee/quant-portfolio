@@ -1,0 +1,74 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import Path from "../../components/Path.astro";
+import d from "../../data/philippines.json";
+import { sg, num, neg, pct } from "../../data/format";
+const b = d.base, p = d.path_median as number[];
+const day = (k: number) => (k < 0 ? `${-k} days before` : k === 0 ? "Day of the spike" : `${k} ${k === 1 ? "day" : "days"} after`);
+const worst = d.years.reduce((a, c) => (c.net! < a.net! ? c : a)), best = d.years.reduce((a, c) => (c.net! > a.net! ? c : a));
+---
+<Study slug="philippine-spikes" sections={[["background", "Background"], ["strategy", "Strategy"], ["path", "What happens after a spike"], ["results", "Results"], ["signals", "Classic chart signals"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>The Philippine Stock Exchange has fewer than 300 listed companies, and many of them barely trade. Now and then one jumps by 20% or more on far more trading than usual, sometimes without any announcement. The question is whether someone who notices can ride along.</p>
+  </section>
+
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <ol>
+      <li>Find a stock whose trading is at least five times its usual daily amount, and whose closing price is up at least 20% within three days.</li>
+      <li>Buy at the next day’s opening price.</li>
+      <li>Sell at the close five days later.</li>
+    </ol>
+    <p>I only tested buying, because there is no practical way for an individual to sell short in Manila. Costs include commission, taxes and the spread, which is wide in small stocks. They average {b.cost}% for a round trip.</p>
+    <p>The data covers {d.events} spikes in {d.stocks} stocks between February 2015 and October 2026. I removed seven that looked like share splits.</p>
+  </section>
+
+  <section id="path">
+    <h2>What happens after a spike</h2>
+    <figure>
+      <Path values={p} unit="%" max={30} ticks={[0, 10, 20, 30]} trade={[4, 8]} tradeText="Trade"
+        tips={p.map((v, k) => `${day(k - 3)}\n${sg(v, 1)}%`)} labels={[{ at: 3, text: "Spike" }, { at: 8, text: "5 days" }, { at: 13, text: "10 days" }, { at: p.length - 1, text: "20 days after" }]}
+        label={`Middle price change around a spike. Up ${p[3]}% on the day, then drifting down to ${p.at(-1)}% twenty days later.`} />
+      <figcaption>Middle price change compared with the price before the spike. The shaded days are the five that the strategy holds the stock.</figcaption>
+    </figure>
+    <p>The typical stock is up {Math.round(p[3])}% by the end of the day I would spot the spike, and then drifts down, keeping {Math.round(p.at(-1)!)}% after a month. The gain belongs to people who already owned it. Anyone who sees the spike and then buys gets the drift.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>Over {b.n} trades the average result was {neg(b.net!)}% after costs and {neg(b.gross!)}% before them. The middle trade lost {Math.abs(b.median!)}%, {pct(b.hit!)} made money, and t = {neg(b.t!)}.</p>
+    <figure>
+      <Bars bars={d.years.map((y, k) => ({ v: y.net!, label: k % 2 === 0 ? String(y.year) : undefined, tip: `${y.year}\n${sg(y.net!, 1)}% a trade\n${y.n} trades` }))} min={-15} max={0} ticks={[-15, -10, -5, 0]} unit="%" height="14rem" gap={18}
+        label={`Average result after costs by year, all negative, from ${best.net}% in ${best.year} to ${worst.net}% in ${worst.year}.`} />
+      <figcaption>Average result per trade after costs, by year.</figcaption>
+    </figure>
+    <p>Every year is negative. {best.year} came closest to breaking even, at {neg(best.net!)}%, and only because one trade that year returned {best.best_trade}%.</p>
+    <p>Waiting longer before buying, or holding for a day or a month, does not change the answer.</p>
+    <table>
+      <thead><tr><th>Buy at the open</th><th class="num">Hold 1 day</th><th class="num">Hold 5 days</th><th class="num">Hold 20 days</th></tr></thead>
+      <tbody>{[1, 2, 3].map((w) => <tr><td>{w} {w === 1 ? "day" : "days"} after the spike</td>{[1, 5, 20].map((h) => <td class="num">{neg(d.grid.find((g) => g.wait === w && g.hold === h)!.net!)}%</td>)}</tr>)}</tbody>
+    </table>
+  </section>
+
+  <section id="signals">
+    <h2>Classic chart signals</h2>
+    <p>With the data in hand I also tested {d.ta_signals} well-known signals from chart reading, such as moving-average crossings and “oversold” readings, on the stocks that trade enough. I held each for three different lengths of time, making {d.ta_rows} tests. {d.ta_net_positive === 1 ? "One" : d.ta_net_positive} made money after costs, and none did better after costs than simply owning the average stock.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>The list contains companies that are still listed today. Those that failed and were removed are missing, and including them would make the results worse.</li>
+      <li>The spread is estimated from daily prices, because I had no record of quotes.</li>
+      <li>The data is daily. Someone buying during the spike itself would have a different result, with no reliable way of knowing that a spike was under way.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>Following price spikes in Manila loses money, and this is one of the clearest results on the site, because it holds in every year and every version. I dropped it.</p>
+  </section>
+</Study>

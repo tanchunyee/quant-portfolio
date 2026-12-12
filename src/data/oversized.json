@@ -1,0 +1,1063 @@
+{
+ "contracts": 345,
+ "chosen": 200,
+ "still": 33,
+ "strong": 6,
+ "train_med": 17.2,
+ "test_med": -37.7,
+ "any_test": 47,
+ "days": 18,
+ "first": "2026-11-10",
+ "ranked": [
+  {
+   "name": "DRV",
+   "train": 37.0,
+   "test": 114.1
+  },
+  {
+   "name": "BIRD",
+   "train": 204.8,
+   "test": 109.5
+  },
+  {
+   "name": "ICE",
+   "train": 142.4,
+   "test": 107.8
+  },
+  {
+   "name": "ANTH",
+   "train": 22.3,
+   "test": 88.7
+  },
+  {
+   "name": "kLUNC",
+   "train": 18.2,
+   "test": 86.0
+  },
+  {
+   "name": "XTEN",
+   "train": 102.1,
+   "test": 77.7
+  },
+  {
+   "name": "TTWO",
+   "train": 70.1,
+   "test": 62.3
+  },
+  {
+   "name": "META",
+   "train": 26.2,
+   "test": 55.7
+  },
+  {
+   "name": "TCNT",
+   "train": 136.4,
+   "test": 53.7
+  },
+  {
+   "name": "MRNA",
+   "train": 31.2,
+   "test": 52.2
+  },
+  {
+   "name": "TTWO",
+   "train": 93.4,
+   "test": 49.1
+  },
+  {
+   "name": "SUSHI",
+   "train": 0.8,
+   "test": 36.3
+  },
+  {
+   "name": "AAPL",
+   "train": 2.7,
+   "test": 33.6
+  },
+  {
+   "name": "TWST",
+   "train": 78.2,
+   "test": 33.2
+  },
+  {
+   "name": "CVX",
+   "train": 28.6,
+   "test": 31.9
+  },
+  {
+   "name": "JIO",
+   "train": 24.9,
+   "test": 31.7
+  },
+  {
+   "name": "TLT",
+   "train": 31.4,
+   "test": 31.1
+  },
+  {
+   "name": "TOTAL2",
+   "train": 4.3,
+   "test": 29.2
+  },
+  {
+   "name": "PANW",
+   "train": 68.1,
+   "test": 26.4
+  },
+  {
+   "name": "COST",
+   "train": 17.7,
+   "test": 22.7
+  },
+  {
+   "name": "BRENTOIL",
+   "train": 12.0,
+   "test": 14.5
+  },
+  {
+   "name": "AAPL",
+   "train": 6.3,
+   "test": 12.6
+  },
+  {
+   "name": "EBAY",
+   "train": 11.9,
+   "test": 11.8
+  },
+  {
+   "name": "NIFTY",
+   "train": 14.2,
+   "test": 10.1
+  },
+  {
+   "name": "URNM",
+   "train": 8.7,
+   "test": 9.8
+  },
+  {
+   "name": "SOXL",
+   "train": 3.8,
+   "test": 6.3
+  },
+  {
+   "name": "OTHERS",
+   "train": 46.8,
+   "test": 6.2
+  },
+  {
+   "name": "CL",
+   "train": 1.6,
+   "test": 6.1
+  },
+  {
+   "name": "CBRS",
+   "train": 3.9,
+   "test": 5.0
+  },
+  {
+   "name": "MERL",
+   "train": 21.5,
+   "test": 4.8
+  },
+  {
+   "name": "HYUNDAI",
+   "train": 15.9,
+   "test": 4.5
+  },
+  {
+   "name": "ANTH",
+   "train": 12.6,
+   "test": 2.4
+  },
+  {
+   "name": "NBIS",
+   "train": 2.3,
+   "test": 0.0
+  },
+  {
+   "name": "NFLX",
+   "train": 19.3,
+   "test": -1.0
+  },
+  {
+   "name": "AMZN",
+   "train": 2.0,
+   "test": -1.7
+  },
+  {
+   "name": "SKHX",
+   "train": 61.4,
+   "test": -1.7
+  },
+  {
+   "name": "BLUR",
+   "train": 31.8,
+   "test": -1.9
+  },
+  {
+   "name": "CAMBRICON",
+   "train": 184.9,
+   "test": -3.1
+  },
+  {
+   "name": "SILVER",
+   "train": 0.7,
+   "test": -3.1
+  },
+  {
+   "name": "ANT",
+   "train": 33.5,
+   "test": -3.1
+  },
+  {
+   "name": "OAI",
+   "train": 16.6,
+   "test": -3.3
+  },
+  {
+   "name": "NCLD",
+   "train": 17.9,
+   "test": -3.5
+  },
+  {
+   "name": "LTC",
+   "train": 8.9,
+   "test": -4.5
+  },
+  {
+   "name": "kFLOKI",
+   "train": 1.3,
+   "test": -5.2
+  },
+  {
+   "name": "KAS",
+   "train": 56.9,
+   "test": -5.5
+  },
+  {
+   "name": "NVDA",
+   "train": 7.2,
+   "test": -5.8
+  },
+  {
+   "name": "PAXG",
+   "train": 0.0,
+   "test": -6.0
+  },
+  {
+   "name": "DKNG",
+   "train": 41.4,
+   "test": -7.0
+  },
+  {
+   "name": "WIF",
+   "train": 18.7,
+   "test": -7.2
+  },
+  {
+   "name": "FARTCOIN",
+   "train": 10.9,
+   "test": -8.5
+  },
+  {
+   "name": "ATOM",
+   "train": 9.0,
+   "test": -8.7
+  },
+  {
+   "name": "HO",
+   "train": 2.9,
+   "test": -9.8
+  },
+  {
+   "name": "SHEIN",
+   "train": 5.5,
+   "test": -10.0
+  },
+  {
+   "name": "AAVE",
+   "train": 4.1,
+   "test": -11.3
+  },
+  {
+   "name": "LYTE",
+   "train": 42.0,
+   "test": -11.4
+  },
+  {
+   "name": "BIO",
+   "train": 13.9,
+   "test": -12.7
+  },
+  {
+   "name": "USAR",
+   "train": 9.5,
+   "test": -13.0
+  },
+  {
+   "name": "ETHFI",
+   "train": 10.8,
+   "test": -13.9
+  },
+  {
+   "name": "NVDA",
+   "train": 7.9,
+   "test": -14.0
+  },
+  {
+   "name": "ALGO",
+   "train": 6.1,
+   "test": -14.0
+  },
+  {
+   "name": "NATGAS",
+   "train": 2.2,
+   "test": -14.2
+  },
+  {
+   "name": "JUP",
+   "train": 4.8,
+   "test": -14.8
+  },
+  {
+   "name": "MEGA",
+   "train": 14.4,
+   "test": -15.9
+  },
+  {
+   "name": "ETC",
+   "train": 14.1,
+   "test": -16.0
+  },
+  {
+   "name": "VVV",
+   "train": 89.3,
+   "test": -16.8
+  },
+  {
+   "name": "EWJ",
+   "train": 7.7,
+   "test": -16.9
+  },
+  {
+   "name": "MANTA",
+   "train": 10.9,
+   "test": -17.7
+  },
+  {
+   "name": "CRWD",
+   "train": 41.8,
+   "test": -18.6
+  },
+  {
+   "name": "XLM",
+   "train": 37.4,
+   "test": -19.5
+  },
+  {
+   "name": "HBAR",
+   "train": 14.7,
+   "test": -20.4
+  },
+  {
+   "name": "PONS",
+   "train": 4.6,
+   "test": -20.7
+  },
+  {
+   "name": "BERA",
+   "train": 2.7,
+   "test": -20.9
+  },
+  {
+   "name": "EWY",
+   "train": 3.0,
+   "test": -21.1
+  },
+  {
+   "name": "GIGADEV",
+   "train": 11.8,
+   "test": -21.6
+  },
+  {
+   "name": "XBI",
+   "train": 31.9,
+   "test": -22.0
+  },
+  {
+   "name": "MON",
+   "train": 33.5,
+   "test": -22.2
+  },
+  {
+   "name": "DOT",
+   "train": 2.8,
+   "test": -22.3
+  },
+  {
+   "name": "EWZ",
+   "train": 8.6,
+   "test": -23.0
+  },
+  {
+   "name": "CHIP",
+   "train": 25.3,
+   "test": -23.6
+  },
+  {
+   "name": "SUPER",
+   "train": 9.9,
+   "test": -24.0
+  },
+  {
+   "name": "ANIME",
+   "train": 10.7,
+   "test": -24.1
+  },
+  {
+   "name": "KR200",
+   "train": 26.6,
+   "test": -24.2
+  },
+  {
+   "name": "STX",
+   "train": 2.3,
+   "test": -24.4
+  },
+  {
+   "name": "RELIANCE",
+   "train": 20.9,
+   "test": -24.5
+  },
+  {
+   "name": "USUAL",
+   "train": 39.4,
+   "test": -24.5
+  },
+  {
+   "name": "KAITO",
+   "train": 1.2,
+   "test": -24.9
+  },
+  {
+   "name": "INIT",
+   "train": 10.9,
+   "test": -25.6
+  },
+  {
+   "name": "ZETA",
+   "train": 9.2,
+   "test": -26.4
+  },
+  {
+   "name": "XIAOMI",
+   "train": 6.5,
+   "test": -27.3
+  },
+  {
+   "name": "PLTR",
+   "train": 0.4,
+   "test": -28.5
+  },
+  {
+   "name": "2Z",
+   "train": 18.5,
+   "test": -29.4
+  },
+  {
+   "name": "HEMI",
+   "train": 6.9,
+   "test": -31.6
+  },
+  {
+   "name": "LLY",
+   "train": 6.6,
+   "test": -31.7
+  },
+  {
+   "name": "BRETT",
+   "train": 1.6,
+   "test": -33.6
+  },
+  {
+   "name": "kPEPE",
+   "train": 12.1,
+   "test": -35.1
+  },
+  {
+   "name": "NIL",
+   "train": 9.1,
+   "test": -36.0
+  },
+  {
+   "name": "COIN",
+   "train": 72.4,
+   "test": -36.6
+  },
+  {
+   "name": "COMP",
+   "train": 20.1,
+   "test": -36.8
+  },
+  {
+   "name": "MSFT",
+   "train": 17.6,
+   "test": -37.0
+  },
+  {
+   "name": "WCT",
+   "train": 23.7,
+   "test": -37.5
+  },
+  {
+   "name": "GOOGL",
+   "train": 19.5,
+   "test": -37.9
+  },
+  {
+   "name": "SNDK",
+   "train": 2.0,
+   "test": -38.4
+  },
+  {
+   "name": "BX",
+   "train": 19.6,
+   "test": -38.9
+  },
+  {
+   "name": "COPPER",
+   "train": 8.4,
+   "test": -39.8
+  },
+  {
+   "name": "SNDK",
+   "train": 1.8,
+   "test": -40.1
+  },
+  {
+   "name": "SNX",
+   "train": 12.3,
+   "test": -40.9
+  },
+  {
+   "name": "IOTA",
+   "train": 12.0,
+   "test": -41.1
+  },
+  {
+   "name": "QNT",
+   "train": 14.4,
+   "test": -41.3
+  },
+  {
+   "name": "HIMS",
+   "train": 49.0,
+   "test": -41.7
+  },
+  {
+   "name": "GPRO",
+   "train": 19.9,
+   "test": -42.5
+  },
+  {
+   "name": "NOW",
+   "train": 11.7,
+   "test": -42.7
+  },
+  {
+   "name": "TRUMP",
+   "train": 58.2,
+   "test": -44.2
+  },
+  {
+   "name": "GAS",
+   "train": 11.4,
+   "test": -44.4
+  },
+  {
+   "name": "BSV",
+   "train": 6.6,
+   "test": -45.3
+  },
+  {
+   "name": "GRAM",
+   "train": 6.4,
+   "test": -45.4
+  },
+  {
+   "name": "NET",
+   "train": 38.1,
+   "test": -46.8
+  },
+  {
+   "name": "ORCL",
+   "train": 0.0,
+   "test": -47.1
+  },
+  {
+   "name": "PRL",
+   "train": 64.3,
+   "test": -47.9
+  },
+  {
+   "name": "ZM",
+   "train": 30.6,
+   "test": -48.2
+  },
+  {
+   "name": "BCH",
+   "train": 3.6,
+   "test": -48.6
+  },
+  {
+   "name": "ZORA",
+   "train": 55.5,
+   "test": -49.0
+  },
+  {
+   "name": "BIGTIME",
+   "train": 5.7,
+   "test": -49.2
+  },
+  {
+   "name": "SOXS",
+   "train": 22.2,
+   "test": -50.1
+  },
+  {
+   "name": "SKR",
+   "train": 3.8,
+   "test": -51.7
+  },
+  {
+   "name": "TSLA",
+   "train": 6.5,
+   "test": -52.4
+  },
+  {
+   "name": "ARB",
+   "train": 17.6,
+   "test": -53.5
+  },
+  {
+   "name": "CRCL",
+   "train": 45.0,
+   "test": -55.5
+  },
+  {
+   "name": "FOGO",
+   "train": 21.7,
+   "test": -56.1
+  },
+  {
+   "name": "EWY",
+   "train": 36.0,
+   "test": -56.3
+  },
+  {
+   "name": "PEOPLE",
+   "train": 4.8,
+   "test": -57.1
+  },
+  {
+   "name": "HOOD",
+   "train": 85.4,
+   "test": -58.0
+  },
+  {
+   "name": "ZEN",
+   "train": 3.9,
+   "test": -59.3
+  },
+  {
+   "name": "CAKE",
+   "train": 12.6,
+   "test": -61.6
+  },
+  {
+   "name": "MELANIA",
+   "train": 10.2,
+   "test": -63.8
+  },
+  {
+   "name": "ARM",
+   "train": 0.3,
+   "test": -66.7
+  },
+  {
+   "name": "RDDT",
+   "train": 12.9,
+   "test": -67.9
+  },
+  {
+   "name": "AIXBT",
+   "train": 10.7,
+   "test": -70.0
+  },
+  {
+   "name": "TIA",
+   "train": 15.8,
+   "test": -72.8
+  },
+  {
+   "name": "CIFR",
+   "train": 49.0,
+   "test": -72.9
+  },
+  {
+   "name": "DASH",
+   "train": 0.6,
+   "test": -73.0
+  },
+  {
+   "name": "MOODENG",
+   "train": 7.1,
+   "test": -73.6
+  },
+  {
+   "name": "ZHIPU",
+   "train": 74.9,
+   "test": -77.1
+  },
+  {
+   "name": "BOT",
+   "train": 48.4,
+   "test": -77.7
+  },
+  {
+   "name": "TQQQ",
+   "train": 64.2,
+   "test": -79.2
+  },
+  {
+   "name": "SOFTBANK",
+   "train": 8.2,
+   "test": -80.4
+  },
+  {
+   "name": "UNI",
+   "train": 8.6,
+   "test": -81.9
+  },
+  {
+   "name": "CRCL",
+   "train": 43.2,
+   "test": -83.2
+  },
+  {
+   "name": "BANANA",
+   "train": 42.3,
+   "test": -83.3
+  },
+  {
+   "name": "REZ",
+   "train": 15.5,
+   "test": -83.5
+  },
+  {
+   "name": "RKLB",
+   "train": 83.1,
+   "test": -87.4
+  },
+  {
+   "name": "AVNT",
+   "train": 21.2,
+   "test": -88.1
+  },
+  {
+   "name": "PUMP",
+   "train": 15.0,
+   "test": -89.6
+  },
+  {
+   "name": "AVAX",
+   "train": 18.4,
+   "test": -91.0
+  },
+  {
+   "name": "WDC",
+   "train": 38.8,
+   "test": -93.1
+  },
+  {
+   "name": "LINK",
+   "train": 3.0,
+   "test": -93.3
+  },
+  {
+   "name": "MU",
+   "train": 11.2,
+   "test": -94.6
+  },
+  {
+   "name": "MEME",
+   "train": 4.6,
+   "test": -96.3
+  },
+  {
+   "name": "MOVE",
+   "train": 0.7,
+   "test": -100.7
+  },
+  {
+   "name": "CRV",
+   "train": 57.5,
+   "test": -100.9
+  },
+  {
+   "name": "WLD",
+   "train": 3.6,
+   "test": -101.0
+  },
+  {
+   "name": "INTC",
+   "train": 12.1,
+   "test": -102.5
+  },
+  {
+   "name": "ADA",
+   "train": 3.4,
+   "test": -105.2
+  },
+  {
+   "name": "UNITREE",
+   "train": 94.7,
+   "test": -106.2
+  },
+  {
+   "name": "KIOXIA",
+   "train": 65.4,
+   "test": -107.8
+  },
+  {
+   "name": "ONDO",
+   "train": 20.9,
+   "test": -109.3
+  },
+  {
+   "name": "FIL",
+   "train": 10.4,
+   "test": -109.9
+  },
+  {
+   "name": "CRDO",
+   "train": 33.8,
+   "test": -110.6
+  },
+  {
+   "name": "COHR",
+   "train": 15.5,
+   "test": -111.3
+  },
+  {
+   "name": "SAGA",
+   "train": 32.2,
+   "test": -111.4
+  },
+  {
+   "name": "STABLE",
+   "train": 1.4,
+   "test": -112.3
+  },
+  {
+   "name": "PNUT",
+   "train": 92.7,
+   "test": -112.4
+  },
+  {
+   "name": "SMH",
+   "train": 26.1,
+   "test": -112.5
+  },
+  {
+   "name": "S",
+   "train": 20.4,
+   "test": -113.6
+  },
+  {
+   "name": "TURBO",
+   "train": 9.1,
+   "test": -114.7
+  },
+  {
+   "name": "SNXX",
+   "train": 127.3,
+   "test": -115.7
+  },
+  {
+   "name": "ME",
+   "train": 49.3,
+   "test": -116.2
+  },
+  {
+   "name": "LRCX",
+   "train": 32.1,
+   "test": -122.7
+  },
+  {
+   "name": "JTO",
+   "train": 19.9,
+   "test": -123.5
+  },
+  {
+   "name": "MINA",
+   "train": 16.9,
+   "test": -124.3
+  },
+  {
+   "name": "SOFI",
+   "train": 23.9,
+   "test": -125.4
+  },
+  {
+   "name": "PYTH",
+   "train": 24.7,
+   "test": -127.5
+  },
+  {
+   "name": "HMSTR",
+   "train": 10.3,
+   "test": -138.2
+  },
+  {
+   "name": "GALA",
+   "train": 104.2,
+   "test": -140.5
+  },
+  {
+   "name": "UNITREE",
+   "train": 76.1,
+   "test": -144.0
+  },
+  {
+   "name": "AMAT",
+   "train": 130.1,
+   "test": -150.0
+  },
+  {
+   "name": "SYRUP",
+   "train": 60.7,
+   "test": -150.9
+  },
+  {
+   "name": "SHAZ",
+   "train": 55.7,
+   "test": -152.7
+  },
+  {
+   "name": "AR",
+   "train": 130.9,
+   "test": -162.9
+  },
+  {
+   "name": "SAND",
+   "train": 44.7,
+   "test": -165.8
+  },
+  {
+   "name": "ENA",
+   "train": 48.2,
+   "test": -166.3
+  },
+  {
+   "name": "UMC",
+   "train": 145.5,
+   "test": -172.9
+  },
+  {
+   "name": "AZTEC",
+   "train": 131.4,
+   "test": -174.9
+  },
+  {
+   "name": "APE",
+   "train": 11.4,
+   "test": -175.3
+  },
+  {
+   "name": "TREAD",
+   "train": 79.2,
+   "test": -184.2
+  },
+  {
+   "name": "USELESS",
+   "train": 129.6,
+   "test": -184.7
+  },
+  {
+   "name": "SPX",
+   "train": 32.1,
+   "test": -191.9
+  },
+  {
+   "name": "APT",
+   "train": 63.1,
+   "test": -195.0
+  },
+  {
+   "name": "EIGEN",
+   "train": 80.3,
+   "test": -223.2
+  },
+  {
+   "name": "INJ",
+   "train": 83.0,
+   "test": -324.7
+  },
+  {
+   "name": "NBIS",
+   "train": 36.4,
+   "test": -374.9
+  }
+ ],
+ "passed": [
+  {
+   "name": "ICE",
+   "d": 200,
+   "fills": 41,
+   "bp": 107.8,
+   "t": 7.7,
+   "cost": 17.6
+  },
+  {
+   "name": "TLT",
+   "d": 50,
+   "fills": 10,
+   "bp": 31.1,
+   "t": 6.9,
+   "cost": 1.3
+  },
+  {
+   "name": "CVX",
+   "d": 75,
+   "fills": 24,
+   "bp": 31.9,
+   "t": 2.8,
+   "cost": 10.3
+  },
+  {
+   "name": "COST",
+   "d": 50,
+   "fills": 28,
+   "bp": 22.7,
+   "t": 2.3,
+   "cost": 1.7
+  },
+  {
+   "name": "DRV",
+   "d": 300,
+   "fills": 40,
+   "bp": 114.1,
+   "t": 2.2,
+   "cost": 23.2
+  },
+  {
+   "name": "JIO",
+   "d": 100,
+   "fills": 33,
+   "bp": 31.7,
+   "t": 2.0,
+   "cost": 19.4
+  }
+ ]
+}

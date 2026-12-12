@@ -1,0 +1,55 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import d from "../../data/certificates.json";
+import { num } from "../../data/format";
+const g = d.groups;
+const rows = [["Hong Kong stocks", "Open most of the day", g.HK], ["US stocks", "Closed", g.US], ["Commodities", "Open", g.COM]] as const;
+---
+<Study slug="leveraged-certificates" sections={[["background", "Background"], ["method", "How I tested it"], ["results", "Results"], ["hk", "Hong Kong’s lunch break"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>A daily leverage certificate is a product listed on the Singapore Exchange that multiplies the daily move of a stock or index, usually by five. The issuing bank quotes its price throughout the Singapore trading day.</p>
+    <p>Some of these certificates follow US stocks such as Nvidia, whose home market is closed during the Singapore day. Hyperliquid trades a contract on the same stock at that moment. If the bank updates its price slowly, the contract shows where the certificate is about to go.</p>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>I collected five days of trades for every certificate whose underlying also has a contract, {d.certificates} certificates in all. For each pair of consecutive trades I compared the certificate’s move with the contract’s move multiplied by the certificate’s leverage.</p>
+    <p>Two numbers come out of that comparison:</p>
+    <ul>
+      <li>The immediate response. A value of 1 means the certificate moved exactly as much as it should.</li>
+      <li>The delayed response, which is how much the certificate reacts to the contract’s move over the five minutes before. A value of 0 means it had already reacted. A value clearly above 0 would be a chance to trade.</li>
+    </ul>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <table>
+      <thead><tr><th>Underlying</th><th>Home market during the Singapore day</th><th class="num">Pairs of trades</th><th class="num">Immediate response</th><th class="num">Delayed response</th></tr></thead>
+      <tbody>{rows.map(([n, h, x]) => <tr><td>{n}</td><td>{h}</td><td class="num">{num(x.pairs)}</td><td class="num">{x.same[0].toFixed(2)} ± {x.same[1].toFixed(2)}</td><td class="num">{Math.abs(x.late[0]).toFixed(2)} ± {x.late[1].toFixed(2)}</td></tr>)}</tbody>
+    </table>
+    <p class="small">The figure after ± is one standard error.</p>
+    <p>For US stocks, where I expected the problem, the immediate response is {g.US.same[0].toFixed(2)} and the delayed one is zero. The banks appear to price these certificates from the same overnight prices I was looking at.</p>
+    <p>Commodities show a delayed response of {g.COM.late[0].toFixed(2)}, but it comes from {g.COM.pairs} pairs of trades and is less than two standard errors from zero.</p>
+  </section>
+
+  <section id="hk">
+    <h2>Hong Kong’s lunch break</h2>
+    <p>Hong Kong stocks offered a second chance. Hong Kong opens half an hour after Singapore and closes for an hour at lunch, and the contracts keep trading through both. In five days the certificates traded S${(g.HK.value / 1e6).toFixed(1)} million in total, and only S${num(g.HK.shut_value)} of that fell in the hours when Hong Kong was shut. The market makers largely stop quoting until their reference market is back.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>The test needs trades, and many certificates trade a few times a day. A price that is out of date and never traded would not show up.</li>
+      <li>Five days contain no large market shock. A bank’s quotes might fall behind during one.</li>
+      <li>Trades are grouped by minute, so delays of a few seconds are not visible.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>The banks quoting these products either keep up or step away, and neither leaves anything to trade. The test needed only public data and no money, which is why I ran it before building anything.</p>
+  </section>
+</Study>

@@ -1,0 +1,418 @@
+{
+ "stages": {
+  "hedged": {
+   "trades": 3,
+   "gross": -0.26,
+   "net": -0.39,
+   "wins": 3,
+   "losses": 0,
+   "hold_s": 1829.1,
+   "after": {}
+  },
+  "first": {
+   "trades": 3,
+   "gross": 0.27,
+   "net": 0.24,
+   "wins": 3,
+   "losses": 0,
+   "hold_s": 20.9,
+   "after": {}
+  },
+  "pre": {
+   "trades": 10,
+   "gross": -1.07,
+   "net": -1.18,
+   "wins": 6,
+   "losses": 4,
+   "hold_s": 20.9,
+   "after": {
+    "10": {
+     "mean": -5.1,
+     "se": 2.3,
+     "n": 10
+    },
+    "30": {
+     "mean": -8.7,
+     "se": 3.5,
+     "n": 10
+    },
+    "60": {
+     "mean": -12.4,
+     "se": 3.7,
+     "n": 9
+    }
+   }
+  },
+  "pre2": {
+   "trades": 1,
+   "gross": -0.54,
+   "net": -0.55,
+   "wins": 0,
+   "losses": 1,
+   "hold_s": 12.6,
+   "after": {}
+  },
+  "rth5": {
+   "trades": 5,
+   "gross": 0.42,
+   "net": 0.37,
+   "wins": 5,
+   "losses": 0,
+   "hold_s": 3.5,
+   "after": {
+    "10": {
+     "mean": 0.6,
+     "se": 1.1,
+     "n": 4
+    },
+    "30": {
+     "mean": 1.9,
+     "se": 3.2,
+     "n": 4
+    },
+    "60": {
+     "mean": 8.4,
+     "se": 5.6,
+     "n": 3
+    }
+   }
+  },
+  "rth50": {
+   "trades": 50,
+   "gross": 0.07,
+   "net": -0.43,
+   "wins": 34,
+   "losses": 15,
+   "hold_s": 9.8,
+   "after": {
+    "10": {
+     "mean": -2.2,
+     "se": 0.6,
+     "n": 50
+    },
+    "30": {
+     "mean": -2.4,
+     "se": 1.2,
+     "n": 48
+    },
+    "60": {
+     "mean": -3.0,
+     "se": 1.3,
+     "n": 47
+    }
+   }
+  }
+ },
+ "trades": [
+  {
+   "sym": "NET",
+   "side": "long",
+   "pnl": 0.2,
+   "hold_s": 2.6
+  },
+  {
+   "sym": "ZM",
+   "side": "long",
+   "pnl": 0.1,
+   "hold_s": 1.7
+  },
+  {
+   "sym": "CVX",
+   "side": "short",
+   "pnl": 0.01,
+   "hold_s": 1.8
+  },
+  {
+   "sym": "LRCX",
+   "side": "short",
+   "pnl": 0.11,
+   "hold_s": 6.3
+  },
+  {
+   "sym": "RDDT",
+   "side": "long",
+   "pnl": 0.01,
+   "hold_s": 19.4
+  },
+  {
+   "sym": "GLW",
+   "side": "short",
+   "pnl": 0.01,
+   "hold_s": 2.6
+  },
+  {
+   "sym": "AMAT",
+   "side": "short",
+   "pnl": -0.29,
+   "hold_s": 31.3
+  },
+  {
+   "sym": "ZM",
+   "side": "long",
+   "pnl": 0.06,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "CVX",
+   "side": "short",
+   "pnl": -0.15,
+   "hold_s": 27.8
+  },
+  {
+   "sym": "ZM",
+   "side": "long",
+   "pnl": 0.04,
+   "hold_s": 17.7
+  },
+  {
+   "sym": "GLW",
+   "side": "long",
+   "pnl": 0.06,
+   "hold_s": 20.9
+  },
+  {
+   "sym": "HIMS",
+   "side": "long",
+   "pnl": 0.01,
+   "hold_s": 1.7
+  },
+  {
+   "sym": "BABA",
+   "side": "long",
+   "pnl": 0.03,
+   "hold_s": 1.5
+  },
+  {
+   "sym": "AMAT",
+   "side": "short",
+   "pnl": 0.04,
+   "hold_s": 32.9
+  },
+  {
+   "sym": "NOW",
+   "side": "long",
+   "pnl": -0.05,
+   "hold_s": 32.5
+  },
+  {
+   "sym": "RDDT",
+   "side": "long",
+   "pnl": 0.03,
+   "hold_s": 32.8
+  },
+  {
+   "sym": "NOW",
+   "side": "long",
+   "pnl": 0.02,
+   "hold_s": 6.2
+  },
+  {
+   "sym": "LRCX",
+   "side": "long",
+   "pnl": 0.04,
+   "hold_s": 8.7
+  },
+  {
+   "sym": "IBM",
+   "side": "long",
+   "pnl": 0.0,
+   "hold_s": 20.9
+  },
+  {
+   "sym": "ZM",
+   "side": "long",
+   "pnl": 0.03,
+   "hold_s": 0.7
+  },
+  {
+   "sym": "ZM",
+   "side": "long",
+   "pnl": 0.1,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "LRCX",
+   "side": "short",
+   "pnl": 0.16,
+   "hold_s": 16.4
+  },
+  {
+   "sym": "EBAY",
+   "side": "short",
+   "pnl": 0.01,
+   "hold_s": 33.9
+  },
+  {
+   "sym": "ZM",
+   "side": "short",
+   "pnl": 0.03,
+   "hold_s": 29.2
+  },
+  {
+   "sym": "CRWD",
+   "side": "long",
+   "pnl": 0.1,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "EBAY",
+   "side": "short",
+   "pnl": 0.05,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "BX",
+   "side": "long",
+   "pnl": -0.03,
+   "hold_s": 47.6
+  },
+  {
+   "sym": "BABA",
+   "side": "long",
+   "pnl": 0.03,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "NOW",
+   "side": "short",
+   "pnl": -0.05,
+   "hold_s": 2.7
+  },
+  {
+   "sym": "HOOD",
+   "side": "short",
+   "pnl": 0.02,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "HOOD",
+   "side": "short",
+   "pnl": 0.02,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "HOOD",
+   "side": "short",
+   "pnl": -0.02,
+   "hold_s": 6.1
+  },
+  {
+   "sym": "CVX",
+   "side": "short",
+   "pnl": 0.05,
+   "hold_s": 10.0
+  },
+  {
+   "sym": "ARM",
+   "side": "short",
+   "pnl": -0.41,
+   "hold_s": 2.8
+  },
+  {
+   "sym": "TWST",
+   "side": "short",
+   "pnl": 0.13,
+   "hold_s": 0.6
+  },
+  {
+   "sym": "HIMS",
+   "side": "long",
+   "pnl": 0.01,
+   "hold_s": 9.5
+  },
+  {
+   "sym": "EBAY",
+   "side": "short",
+   "pnl": -0.01,
+   "hold_s": 41.0
+  },
+  {
+   "sym": "ZM",
+   "side": "short",
+   "pnl": -0.02,
+   "hold_s": 44.8
+  },
+  {
+   "sym": "EBAY",
+   "side": "long",
+   "pnl": 0.01,
+   "hold_s": 15.9
+  },
+  {
+   "sym": "BX",
+   "side": "long",
+   "pnl": -0.11,
+   "hold_s": 29.7
+  },
+  {
+   "sym": "BABA",
+   "side": "short",
+   "pnl": -0.02,
+   "hold_s": 8.9
+  },
+  {
+   "sym": "CVX",
+   "side": "long",
+   "pnl": 0.09,
+   "hold_s": 33.5
+  },
+  {
+   "sym": "CRWD",
+   "side": "long",
+   "pnl": -0.51,
+   "hold_s": 46.7
+  },
+  {
+   "sym": "RDDT",
+   "side": "short",
+   "pnl": -0.02,
+   "hold_s": 80.0
+  },
+  {
+   "sym": "IBM",
+   "side": "long",
+   "pnl": 0.05,
+   "hold_s": 2.6
+  },
+  {
+   "sym": "EBAY",
+   "side": "short",
+   "pnl": 0.04,
+   "hold_s": 18.5
+  },
+  {
+   "sym": "CVX",
+   "side": "long",
+   "pnl": -0.07,
+   "hold_s": 53.1
+  },
+  {
+   "sym": "ZM",
+   "side": "long",
+   "pnl": 0.13,
+   "hold_s": 3.4
+  },
+  {
+   "sym": "TSM",
+   "side": "long",
+   "pnl": -0.13,
+   "hold_s": 23.5
+  },
+  {
+   "sym": "TWST",
+   "side": "long",
+   "pnl": 0.12,
+   "hold_s": 21.0
+  }
+ ],
+ "avg_win": 0.057,
+ "avg_loss": -0.126,
+ "hold_win": 4.8,
+ "hold_loss": 31.3,
+ "minutes": 6.5,
+ "turnover": 6852,
+ "names": 64,
+ "rest": 7.8,
+ "total_trades": 72,
+ "total_net": -1.94
+}

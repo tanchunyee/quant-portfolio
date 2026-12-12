@@ -1,0 +1,63 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import d from "../../data/order_size.json";
+import { num } from "../../data/format";
+const c = d.sets.hl_closed, o = d.sets.hl_open, s1 = d.sets.lb_to_hl_1s, s60 = d.sets.lb_to_hl_60s;
+const short = ["0–50%", "50–80%", "80–95%", "95–99%", "Top 1%"];
+const pm = (x: { bp: number; se: number }) => `${x.bp.toFixed(2)} ± ${x.se.toFixed(2)}`;
+---
+<Study slug="order-size" sections={[["background", "Background"], ["method", "How I tested it"], ["results", "Results on Hyperliquid"], ["across", "From the broker to Hyperliquid"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>Someone who buys $100,000 of a stock in one go may know something that a $100 buyer does not. If so, the price should keep rising after the large order, and watching for large orders would be a trading signal.</p>
+    <p>It is a common belief and a cheap one to test, because I was already recording every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>I used {(d.trades / 1e6).toFixed(1)} million trades over six days. For each stock I sorted the trades by size into five groups, so that “large” means large for that stock. Then I measured how far the price moved in the following minute, counting a move in the direction of the trade as positive.</p>
+    <p>For the uncertainty, all the trades in one stock on one day count together, since they are closely related.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results on Hyperliquid</h2>
+    <figure>
+      <Bars points bars={c.map((x, k) => ({ v: x.bp, se: 1.96 * x.se, label: short[k], tip: `${x.label}\naverage size $${num(x.average_usd)}\n${x.bp} bp after a minute` }))} min={0} max={3} ticks={[0, 1, 2, 3]} unit=" bp" height="16rem" rule={{ v: d.cost_min!, text: `Cheapest cost of trading, ${d.cost_min} bp` }}
+        label={`Price move one minute after a trade, by size of the trade, while the stock market is closed. It rises from ${c[0].bp} bp to ${c[4].bp} bp, below the cost of ${d.cost_min} bp.`} />
+      <figcaption>Average move in the direction of a trade one minute later, by size of the trade, while the stock market is closed. The vertical lines show the 95% range.</figcaption>
+    </figure>
+    <p>Larger orders are followed by larger moves. The difference between the smallest and the largest is about {(c[4].bp - c[0].bp).toFixed(1)}&nbsp;<Term k="bp">bp</Term>. Buying and selling again costs at least {d.cost_min}&nbsp;bp in the cheapest contract and {d.cost_med}&nbsp;bp in a typical one.</p>
+    <table>
+      <thead><tr><th>Size of the trade</th><th class="num">Average size</th><th class="num">Market closed</th><th class="num">Market open</th></tr></thead>
+      <tbody>{c.map((x, k) => <tr><td>{x.label}</td><td class="num">${num(x.average_usd)}</td><td class="num">{pm(x)} bp</td><td class="num">{pm(o[k])} bp</td></tr>)}</tbody>
+    </table>
+    <p class="small">The figure after ± is one standard error.</p>
+    <p>While the stock market is open, none of the groups can be told apart from zero with confidence.</p>
+  </section>
+
+  <section id="across">
+    <h2>From the broker to Hyperliquid</h2>
+    <p>I repeated the test across the two markets, asking whether a trade in the stock at the broker overnight is followed by a move in the contract on Hyperliquid.</p>
+    <table>
+      <thead><tr><th>Size of the trade</th><th class="num">After 1 second</th><th class="num">After 1 minute</th></tr></thead>
+      <tbody>{s1.map((x, k) => <tr><td>{x.label}</td><td class="num">{pm(x)} bp</td><td class="num">{pm(s60[k])} bp</td></tr>)}</tbody>
+    </table>
+    <p>Here there is a clear response of about 2&nbsp;bp, even after small trades. Most of it arrives within the first second, and size again adds only about {(s1[4].bp - s1[0].bp).toFixed(1)}&nbsp;bp. This raised a new question, which the study of <a href="/studies/price-jumps">price jumps</a> takes up: could I trade quickly enough if I waited for the largest moves?</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>Six days is a short sample in calendar time, although it holds many trades.</li>
+      <li>Large orders are often split into small ones, and those would be counted as small here.</li>
+      <li>I looked at the size of single trades. The balance of buying and selling over a whole minute gave a similarly small effect in a separate check.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>The belief is correct and not useful by itself. An effect of 1&nbsp;bp could help decide when to place an order that I was going to place anyway. It can’t pay for a trade.</p>
+  </section>
+</Study>

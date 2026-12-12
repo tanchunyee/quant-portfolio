@@ -1,0 +1,58 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Path from "../../components/Path.astro";
+import d from "../../data/hyundai.json";
+import { sg, num, neg } from "../../data/format";
+const last = d.share.length - 1;
+const best = d.trades.reduce((a, b) => (b.net! > a.net! ? b : a));
+---
+<Study slug="hyundai" sections={[["background", "Background"], ["method", "How I tested it"], ["first", "Which price moves"], ["trade", "Trading the gap"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>Hyundai Motor shares trade in Seoul for six and a half hours a day. The contract on Hyperliquid trades all the time, including while Seoul is open. During those hours there are two live prices for the same company, and they often differ by 20&nbsp;<Term k="bp">bp</Term> or more.</p>
+    <p>One of the two has to be out of date. If it is the contract, I could trade on Hyperliquid alone and wait for it to catch up, which is cheap. If it is the share, I would need to trade in Seoul.</p>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>I lined up both prices second by second over {d.days} days. The share price is the one Hyperliquid takes from Seoul and converts to dollars. I looked for moments when the gap was at least 20&nbsp;bp away from its average over the last half hour, and followed both prices for 15 minutes. There were {d.events} of them.</p>
+  </section>
+
+  <section id="first">
+    <h2>Which price moves</h2>
+    <figure>
+      <Path values={d.share} name="Share in Seoul" other={{ values: d.contract, name: "Contract on Hyperliquid" }} min={-5} max={30} ticks={[0, 10, 20, 30]}
+        tips={d.share.map((v, k) => `${k === 0 ? "When the gap appears" : `${k} min later`}\nshare ${sg(v, 1)} bp\ncontract ${sg(d.contract[k], 1)} bp`)}
+        labels={[{ at: 0, text: "Gap appears" }, { at: 5, text: "5 min" }, { at: 10, text: "10 min" }, { at: last, text: "15 min" }]}
+        label={`After a gap of ${d.start_gap} bp appears, the share moves ${d.share[last]} bp towards the contract within 15 minutes and the contract moves ${d.contract[last]} bp.`} />
+      <figcaption>Average price change after a gap appears, with the direction of the gap counted as up. If the share closes the gap, its line rises. If the contract does, its line falls.</figcaption>
+    </figure>
+    <p>The gap starts at {Math.round(d.start_gap)}&nbsp;bp. Within a minute the share has moved {Math.round(d.share[1])}&nbsp;bp towards the contract, and after 15 minutes {Math.round(d.share[last])}&nbsp;bp (±&nbsp;{d.se_share}). The contract ends where it began (±&nbsp;{d.se_contract}). The figures after ± are one standard error.</p>
+    <p>So the contract is ahead. This rules out the cheap version of the trade, because the contract has no catching up to do.</p>
+  </section>
+
+  <section id="trade">
+    <h2>Trading the gap</h2>
+    <p>The other version trades both sides: buy the share and sell the contract when the contract is dearer, and the reverse when it is cheaper. I tried several sizes of gap before entering.</p>
+    <table>
+      <thead><tr><th>Gap needed to enter</th><th class="num">Trades</th><th class="num">Before fees</th><th class="num">After fees</th></tr></thead>
+      <tbody>{d.trades.map((t) => <tr><td>{t.gap} bp</td><td class="num">{num(t.trades)}</td><td class="num">{sg(t.gross!, 1)} bp</td><td class="num">{sg(t.net!, 1)} bp</td></tr>)}</tbody>
+    </table>
+    <p>Fees come to {d.fees.toFixed(1)}&nbsp;bp for the round trip, and 20 of those are the Korean tax on selling shares. On top of that, the contract’s own spread is about {Math.round(d.spread)}&nbsp;bp. The best setting, a gap of {best.gap}&nbsp;bp, made {best.gross}&nbsp;bp before fees on {best.trades} trades and {neg(best.net!)} after.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>The share price comes through Hyperliquid’s feed, which adds its own delay. Some of the fast move in the first minute is the feed catching up, and a trader in Seoul would see a smaller gap than I do.</li>
+      <li>I assumed that the share trades one price step wide, and did not have its actual quotes.</li>
+      <li>The result is for one company over {d.days} days. Samsung and SK Hynix behaved similarly in a shorter check.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>I dropped the trade. The finding itself is useful for my other work in Korean stocks: while Seoul is open, a gap between the contract and the share price feed is a sign that the feed is behind, and I should not bet against the contract.</p>
+  </section>
+</Study>

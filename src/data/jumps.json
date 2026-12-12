@@ -1,0 +1,101 @@
+{
+ "events": 244,
+ "left_out": 734,
+ "symbols": 47,
+ "delays": [
+  {
+   "delay_s": -0.35,
+   "move": 30.4,
+   "cost": 11.4,
+   "net": 19.0,
+   "median": 15.8,
+   "hit": 0.7,
+   "t": 5.5,
+   "se": 3.5
+  },
+  {
+   "delay_s": -0.1,
+   "move": 20.2,
+   "cost": 13.0,
+   "net": 7.2,
+   "median": 3.8,
+   "hit": 0.56,
+   "t": 2.0,
+   "se": 3.5
+  },
+  {
+   "delay_s": 0.0,
+   "move": 16.4,
+   "cost": 13.9,
+   "net": 2.5,
+   "median": -3.0,
+   "hit": 0.46,
+   "t": 1.1,
+   "se": 3.5
+  },
+  {
+   "delay_s": 0.1,
+   "move": 13.2,
+   "cost": 14.7,
+   "net": -1.4,
+   "median": -5.1,
+   "hit": 0.41,
+   "t": -0.3,
+   "se": 3.2
+  },
+  {
+   "delay_s": 0.2,
+   "move": 11.8,
+   "cost": 14.0,
+   "net": -2.2,
+   "median": -4.8,
+   "hit": 0.4,
+   "t": -0.4,
+   "se": 3.1
+  },
+  {
+   "delay_s": 0.5,
+   "move": 7.7,
+   "cost": 13.8,
+   "net": -6.1,
+   "median": -7.0,
+   "hit": 0.36,
+   "t": -2.0,
+   "se": 2.8
+  },
+  {
+   "delay_s": 1.0,
+   "move": 3.2,
+   "cost": 12.3,
+   "net": -9.1,
+   "median": -7.7,
+   "hit": 0.36,
+   "t": -3.0,
+   "se": 2.7
+  }
+ ],
+ "sessions": [
+  {
+   "session": "overnight",
+   "n": 75,
+   "net": -1.9
+  },
+  {
+   "session": "pre",
+   "n": 105,
+   "net": 7.3
+  },
+  {
+   "session": "post",
+   "n": 64,
+   "net": -0.0
+  }
+ ],
+ "first": "2026-11-30",
+ "last": "2026-12-04",
+ "week2": {
+  "net": 5.0,
+  "net_ex_shock": -5.5,
+  "n_ex_shock": 147
+ }
+}

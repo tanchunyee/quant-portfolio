@@ -1,0 +1,65 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import d from "../../data/china_model.json";
+import { sg, num, neg, date } from "../../data/format";
+
+const all = d.models["B0 always fade"], rule = d.models["B1 NVDA rule"], model = d.models["M1 agree"];
+const terc = d.terciles["M1 agree"];
+const ends = [0, 4, 8, d.weeks.length - 1];
+---
+<Study slug="when-to-stand-aside" sections={[["background", "Background"], ["model", "The model"], ["method", "How I tested it"], ["results", "Results"], ["rule", "The Nvidia rule week by week"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>The <a href="/studies/asia-before-the-open">Asian strategy</a> bets that an overnight move in a contract will partly reverse when the stock’s home market opens. In November the Chinese and Hong Kong part of it lost money several days in a row, because the moves kept going instead of reversing.</p>
+    <p>One explanation is that some nights carry real news. On those nights a move in a Chinese chip or AI company is justified, and betting against it is a mistake. If I could recognise those nights in advance, I could skip them.</p>
+  </section>
+
+  <section id="model">
+    <h2>The model</h2>
+    <p>The model assumes every night is one of two types: a news night, when moves continue, or a noise night, when they reverse. It never sees the type directly. It estimates the chance of each from what is known before the trade, such as whether the Chinese stocks moved the same way as Nvidia overnight, whether they all moved together, and how volatile chip stocks have been.</p>
+    <p>It trades only when the expected reversal, weighted by those chances, is larger than the cost. I tried five variants, including one where last night’s type affects tonight’s.</p>
+    <p>For comparison I used two simpler approaches. One takes every trade. The other skips a trade when the stock moved the same way as Nvidia on a night when Nvidia moved a lot.</p>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>The data covers five stocks and {d.trades} trades on {d.nights} nights where the overnight move was at least 100&nbsp;<Term k="bp">bp</Term>. From 1 September I refitted the model every week using only earlier nights and applied it to the week ahead, which left {all.trades} trades to judge it on. Trades on the same night count as one observation.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <table>
+      <thead><tr><th>Approach</th><th class="num">Trades</th><th class="num">Average, after costs</th><th class="num">t</th><th class="num">Sum of all trades</th></tr></thead>
+      <tbody>{([["Take every trade", all], ["All five model variants", model], ["Nvidia rule", rule]] as const).map(([n, m]) => <tr><td>{n}</td><td class="num">{m.trades}</td><td class="num">{sg(m.bp, 1)} bp</td><td class="num">{m.t}</td><td class="num">{sg(m.total / 100, 1)}%</td></tr>)}</tbody>
+    </table>
+    <p>The model never skipped a trade. Every time I refitted it, both types of night came out as nights when moves reverse, one strongly and the other weakly. Even the weak type was expected to cover its costs, so there was never a reason to stand aside.</p>
+    <p>Its estimates also failed to rank the nights. I split the trades into three equal groups by how likely the model thought news was. From least to most likely, they made {Math.round(terc[0])}, {Math.round(terc[1])} and {Math.round(terc[2])}&nbsp;bp a trade. If the model worked, the figures would fall steadily.</p>
+  </section>
+
+  <section id="rule">
+    <h2>The Nvidia rule week by week</h2>
+    <p>The Nvidia rule has the highest average per trade, because it takes fewer trades. Its total is lower, so the trades it skipped were profitable ones overall. The chart shows what the rule added or cost each week.</p>
+    <figure>
+      <Bars bars={d.weeks.map((w, k) => ({ v: w.diff, label: ends.includes(k) ? date(w.week) : undefined, tip: `Week of ${date(w.week)}\n${sg(w.diff)} bp against taking every trade` }))} min={-1500} max={2000} ticks={[-1000, 0, 1000, 2000]} unit=" bp" height="15rem" gap={16}
+        label={`Weekly difference between the Nvidia rule and taking every trade. One week in November adds ${Math.max(...d.weeks.map((w) => w.diff))} bp; most other weeks are negative.`} />
+      <figcaption>Nvidia rule minus taking every trade, in total bp per week. Above zero, the rule helped.</figcaption>
+    </figure>
+    <p>Up to 12 November the rule cost {num(Math.abs(d.rule.before))}&nbsp;bp in total. After that it saved {num(d.rule.after)}&nbsp;bp, nearly all of it in one week. I noticed the rule because of that week, so the week can’t also be used as evidence for it.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>There are {d.nights} nights in the data. That is few for estimating a model with two hidden types, and a real but uncommon news type could be missed.</li>
+      <li>I checked only signals that come from prices. A separate look at news headlines did not produce a usable filter either.</li>
+      <li>The good average for “take every trade” includes September and October. The recent weeks, which include my live losses, were negative.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>I added no filter. When a strategy has just lost money it is easy to find a rule that would have avoided the loss, and this test showed that the rule I found would have cost more than it saved. Trading in Chinese and Hong Kong stocks stayed paused.</p>
+  </section>
+</Study>

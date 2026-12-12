@@ -1,0 +1,83 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import d from "../../data/market_making.json";
+import { usd, num, neg } from "../../data/format";
+
+const r = d.stages.rth50, p = d.stages.pre;
+const cents = (v: number) => `${(Math.abs(v) * 100).toFixed(1)} cents`;
+const rows = [
+  ["Before the open, with a hedge", d.stages.hedged], ["Before the open, no hedge", { trades: d.stages.first.trades + p.trades + d.stages.pre2.trades, gross: d.stages.first.gross + p.gross + d.stages.pre2.gross, net: d.stages.first.net + p.net + d.stages.pre2.net }],
+  ["Market open, first try", d.stages.rth5], [`Market open, ${d.names} stocks`, r],
+] as const;
+---
+<Study slug="market-making" sections={[["background", "Background"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["after", "What happens after a fill"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>At any moment a stock has a best price at which you can buy and a slightly lower one at which you can sell. A market maker leaves orders on both sides. If both are filled, it keeps the difference, which is called the spread.</p>
+    <p>The risk is in between. After buying, the market maker owns the stock until somebody buys it back, and the price can move in that time. It also does not choose who it trades with. Sometimes the person on the other side has seen something it has not.</p>
+    <p>My earlier test of <a href="/studies/simulated-fills">waiting orders</a> showed that simulations are a poor guide to which orders get filled, so I tested this one with real orders from the start, one share at a time.</p>
+  </section>
+
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <ol>
+      <li>Watch a list of US stocks. Look for ones where the spread is at least three cents.</li>
+      <li>Compare the stock with its contract on Hyperliquid, which gives an independent estimate of the fair price. Skip the stock if that price has just moved sharply.</li>
+      <li>Leave an order to buy one share one cent above the best buying price, or to sell one share one cent below the best selling price, as long as that is better than the fair price.</li>
+      <li>Once filled, leave an order on the opposite side to close the trade at a profit.</li>
+      <li>If that order has not filled after two and a half minutes, or the fair price moves 15&nbsp;<Term k="bp">bp</Term> the wrong way, close the trade at the market price.</li>
+    </ol>
+  </section>
+
+  <section id="runs">
+    <h2>The runs</h2>
+    <p>All the runs took place on 11 December 2026. I started before the market opened, where spreads are wider, and first tried <Term k="hedge">hedging</Term> each share on Hyperliquid.</p>
+    <table>
+      <thead><tr><th>Run</th><th class="num">Trades</th><th class="num">Before fees</th><th class="num">After fees</th></tr></thead>
+      <tbody>
+        {rows.map(([n, x]) => <tr><td>{n}</td><td class="num">{x.trades}</td><td class="num">{usd(x.gross)}</td><td class="num">{usd(x.net)}</td></tr>)}
+        <tr><td>All runs</td><td class="num">{d.total_trades}</td><td></td><td class="num">{usd(d.total_net)}</td></tr>
+      </tbody>
+    </table>
+    <p>The amounts are small because each trade is one share. The US charge on selling shares is rounded up to one cent, which matters at this size and would fade with larger orders. The result before fees is the more useful figure.</p>
+  </section>
+
+  <section id="trades">
+    <h2>The longest run</h2>
+    <p>The last run watched {d.names} stocks and made {r.trades} trades in about {Math.round(d.minutes!)} minutes, worth ${num(d.turnover)} in total. It ended {usd(r.gross)} before fees.</p>
+    <figure>
+      <Bars real bars={d.trades.map((t, k) => ({ v: t.pnl, label: k === 0 || k === 24 || k === 49 ? String(k + 1) : undefined, tip: `${t.sym}, ${t.side === "long" ? "bought first" : "sold first"}\n${usd(t.pnl)}\nheld ${Math.round(t.hold_s)} seconds` }))} min={-0.6} max={0.3} ticks={[-0.6, -0.4, -0.2, 0, 0.2]} prefix="$" height="16rem" gap={14}
+        label={`Profit or loss on each of ${r.trades} real trades, in order. ${r.wins} small gains and ${r.losses} losses, the largest ${Math.min(...d.trades.map((t) => t.pnl))} dollars.`} />
+      <figcaption>Profit or loss on each trade before fees, in the order they happened. <span class="real">Real trades</span></figcaption>
+    </figure>
+    <p>{r.wins} trades made money, {r.losses} lost and {r.trades - r.wins - r.losses} came out even. The average gain was {cents(d.avg_win)} and the average loss {cents(d.avg_loss)}. Winning trades closed after about {Math.round(d.hold_win!)} seconds. Losing ones stayed open for about {Math.round(d.hold_loss!)}, waiting for a buyer or seller who did not come.</p>
+  </section>
+
+  <section id="after">
+    <h2>What happens after a fill</h2>
+    <p>To see why, I recorded where the Hyperliquid price went after each fill. If fills were random, it would move in my favour about as often as against me.</p>
+    <table>
+      <thead><tr><th>Time after the fill</th><th class="num">Before the open, {p.trades} trades</th><th class="num">Market open, {r.trades} trades</th></tr></thead>
+      <tbody>{(["10", "30", "60"] as const).map((h) => <tr><td>{h} seconds</td><td class="num">{neg(p.after[h].mean)} ± {p.after[h].se} bp</td><td class="num">{neg(r.after[h].mean)} ± {r.after[h].se} bp</td></tr>)}</tbody>
+    </table>
+    <p class="small">The figure after ± is one standard error.</p>
+    <p>It moved against me in both runs. People traded with my order mostly when the price was about to go the wrong way for me. This is called adverse selection, and it explains why many wins added up to almost nothing.</p>
+    <p>I also checked whether a different way of closing would have helped. Holding winners for longer and cutting losers sooner both came out worse on these trades. The loss is decided mostly by which orders get filled, so changing the exit can’t repair it.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>This is {d.total_trades} trades on a single day. It is enough to see the pattern after each fill, and too few to measure profit.</li>
+      <li>One share at the front of the queue is easier to fill than a larger order would be.</li>
+      <li>My program reaches the exchange through a retail broker. A professional market maker can cancel an order much faster when the price starts to move.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>With the settings I used, the spread about covers the cost of trading with better-informed people and leaves nothing over. The next version quotes only where the spread is wider, at least 12&nbsp;bp, so that each fill starts with more room. It had not run when I wrote this.</p>
+  </section>
+</Study>

@@ -1,0 +1,39 @@
+{
+ "home": {
+  "rules": {
+   "2": {
+    "trades": 397,
+    "total": 803
+   },
+   "4": {
+    "trades": 150,
+    "total": 646
+   },
+   "6": {
+    "trades": 63,
+    "total": 412
+   }
+  },
+  "changes": 0.131
+ },
+ "server": {
+  "rules": {
+   "2": {
+    "trades": 124,
+    "total": 167
+   },
+   "4": {
+    "trades": 20,
+    "total": 83
+   },
+   "6": {
+    "trades": 7,
+    "total": 44
+   }
+  },
+  "changes": 0.397
+ },
+ "stocks": 19,
+ "minutes": 30,
+ "date": "2026-10-21"
+}

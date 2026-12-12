@@ -4,19 +4,23 @@ import Term from "../components/Term.astro";
 import Bars from "../components/Bars.astro";
 import WeekendPath from "../components/WeekendPath.astro";
 import live from "../data/live.json";
-import { studies, probeCost } from "../data/studies";
+import { groups, studies, probeCost } from "../data/studies";
+import mm from "../data/market_making.json";
 import { usd, num, date, books } from "../data/format";
 
+const main = studies.filter((s) => s.group === "main");
+const rest = groups.filter((g) => g.id !== "main");
 const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
 ---
-<Base title="Quantitative trading research by Tan Chun Yee" description="Five studies of short-term trading strategies: the question, the backtest, the checks, and what happened with real money.">
+<Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the question, the backtest, the checks, and what happened with real money.`}>
   <section class="page top">
     <h1>Quantitative trading research</h1>
     <div class="intro">
       <p class="lede">I’m Tan Chun Yee. In my own time I look for short-term patterns in market prices, test whether they would make money after costs, and trade the promising ones with small amounts of my own money.</p>
       <div>
-        <p>This site covers five studies from October to December 2026. Four of them found a strategy that was profitable on historical data. I traded three of those with real money, and all three lost money and have been stopped or paused.</p>
-        <p>Each study explains the question, how I tested it, what happened and what I decided. The next two sections cover what you need to follow them. If you already know the field, you can <a href="#studies">go straight to the studies</a>.</p>
+        <p>This site covers {studies.length} studies from October to December 2026. Five of them are the main ones, and four of those found a strategy that was profitable on historical data. I traded three of the four with real money. All three lost money and have been stopped or paused.</p>
+        <p>The other {studies.length - main.length} are shorter. Most of them ended with a clear no, and I include them because ruling an idea out is most of the work.</p>
+        <p>The next two sections cover what you need to follow the studies. If you already know the field, you can <a href="#studies">go straight to them</a>. The menu lists every study.</p>
       </div>
     </div>
   </section>
@@ -56,10 +60,10 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   </section>
 
   <section class="page" id="studies">
-    <h2>The five studies</h2>
-    <p class="measure">They are in the order I did them, and each leads to the next. You can also read any one on its own. If you only have time for one, I suggest the last, which compares a simulation with real orders.</p>
+    <h2>{groups[0].title}</h2>
+    <p class="measure">{groups[0].about}</p>
     <ol class="list">
-      {studies.map((s, k) => (
+      {main.map((s, k) => (
         <li>
           <div>
             <h3><a href={`/studies/${s.slug}`}><span>{k + 1}.</span> {s.title}</a></h3>
@@ -74,6 +78,27 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
         </li>
       ))}
     </ol>
+  </section>
+
+  <section class="page" id="shorter">
+    <h2>Shorter studies</h2>
+    {rest.map((g) => (
+      <div class="group">
+        <div>
+          <h3>{g.title}</h3>
+          <p>{g.about}</p>
+        </div>
+        <ul>
+          {studies.filter((s) => s.group === g.id).map((s) => (
+            <li>
+              <h4><a href={`/studies/${s.slug}`}>{s.title}</a></h4>
+              <p class="q">{s.question}</p>
+              <p>{s.answer}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </section>
 
   <section class="page" id="live">
@@ -93,7 +118,7 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
       <figure>
         <Bars real bars={live.sessions.map((s, k) => ({ v: s.pnl, label: k === 0 || k === 4 || k === live.sessions.length - 1 ? date(s.session) : undefined, tip: `${date(s.session)}, ${books[s.book]}\n${usd(s.pnl)}` }))} min={-235} max={70} ticks={[-200, -150, -100, -50, 0, 50]} prefix="$" height="18rem"
           label={`Profit or loss in each of ${live.sessions.length} live sessions, totalling ${live.total} dollars.`} />
-        <figcaption>Profit or loss in each session, after fees. The waiting-orders test ran on another account and cost about ${probeCost} more. Across the site, <span class="real">solid orange</span> means real money and <span class="sim">blue outlines</span> mean a backtest or simulation.</figcaption>
+        <figcaption>Profit or loss in each session, after fees. Two tests ran on other accounts. The waiting orders cost about ${probeCost} and the market making ${Math.abs(mm.total_net!).toFixed(2)}. Across the site, <span class="real">solid orange</span> means real money and <span class="sim">blue outlines</span> mean a backtest or simulation.</figcaption>
       </figure>
     </div>
   </section>
@@ -108,7 +133,9 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem 4.5rem; margin-top: clamp(1.6rem, 3vw, 2.4rem); }
   .lede { font-size: clamp(1.3rem, 2.2vw, 1.65rem); line-height: 1.4; }
   .intro p + p { margin-top: 0.9rem; }
-  section:not(.top) { margin-top: clamp(4rem, 8vw, 6.5rem); scroll-margin-top: 1.5rem; }
+  .top { padding-bottom: clamp(3rem, 5vw, 4.5rem); }
+  section:not(.top) { padding-block: clamp(3rem, 5vw, 4.5rem); position: relative; }
+  section:not(.top)::before { content: ""; position: absolute; top: 0; left: clamp(1.25rem, 4vw, 4rem); right: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
   h2 + * { margin-top: 1.4rem; }
   h3 { font: 600 1.0625rem/1.3 var(--figure); letter-spacing: 0; }
   h3 + p { margin-top: 0.45rem; }
@@ -125,6 +152,15 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   .list h3 { font: 500 clamp(1.4rem, 2.4vw, 1.75rem)/1.15 var(--prose); letter-spacing: -0.014em; }
   .list p { margin-top: 0.7rem; }
   .list h3 + p { color: var(--text-2); }
+  .group { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 1rem 4rem; padding-block: 2rem; border-top: 1px solid var(--rule); }
+  .group > div p { color: var(--text-2); font-size: 1.0625rem; }
+  .group ul { list-style: none; padding: 0; }
+  .group li { padding-block: 1.2rem; border-top: 1px solid var(--rule); }
+  .group li:first-child { border: 0; padding-top: 0; }
+  .group li:last-child { padding-bottom: 0; }
+  h4 { margin: 0; font: 500 1.3125rem/1.2 var(--prose); letter-spacing: -0.01em; }
+  .group li p { margin-top: 0.5rem; }
+  .group .q { color: var(--text-2); }
   dl { margin: 0.2rem 0 0; font: 400 0.9375rem/1.4 var(--figure); }
   dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: 0.5rem; border-bottom: 1px solid var(--rule); }
   dl div:first-child { padding-top: 0.2rem; }
@@ -136,7 +172,7 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   .livegrid table { margin-top: 1.4rem; }
   .livegrid tr:last-child td { border-bottom: 0; font-weight: 600; }
   @media (max-width: 56rem) {
-    .intro, .three, .livegrid, .list li { grid-template-columns: minmax(0, 1fr); }
+    .intro, .three, .livegrid, .list li, .group { grid-template-columns: minmax(0, 1fr); }
     .steps li { grid-template-columns: 1.4rem minmax(0, 1fr); }
     .steps p { grid-column: 2; }
   }

@@ -1,0 +1,70 @@
+{
+ "ages": [
+  {
+   "label": "First day",
+   "contracts": 25,
+   "spread": 55.0,
+   "volume": 188547,
+   "pool": 344,
+   "range": 870
+  },
+  {
+   "label": "Day 2",
+   "contracts": 25,
+   "spread": 59.3,
+   "volume": 458529,
+   "pool": 395,
+   "range": 742
+  },
+  {
+   "label": "Day 3",
+   "contracts": 25,
+   "spread": 30.8,
+   "volume": 250468,
+   "pool": 155,
+   "range": 637
+  },
+  {
+   "label": "Days 4 to 7",
+   "contracts": 25,
+   "spread": 19.6,
+   "volume": 199194,
+   "pool": 98,
+   "range": 479
+  },
+  {
+   "label": "Week 2",
+   "contracts": 22,
+   "spread": 27.6,
+   "volume": 182963,
+   "pool": 101,
+   "range": 615
+  },
+  {
+   "label": "Weeks 3 and 4",
+   "contracts": 18,
+   "spread": 39.3,
+   "volume": 130023,
+   "pool": 152,
+   "range": 642
+  },
+  {
+   "label": "Later",
+   "contracts": 12,
+   "spread": 36.3,
+   "volume": 66609,
+   "pool": 34,
+   "range": 613
+  }
+ ],
+ "control": {
+  "label": "Established",
+  "contracts": 40,
+  "spread": 11.8,
+  "volume": 440682,
+  "pool": 85,
+  "range": 605
+ },
+ "contracts": 25,
+ "per_week": 4.6
+}

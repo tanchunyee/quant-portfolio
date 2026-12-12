@@ -1,0 +1,156 @@
+{
+ "ideas": [
+  {
+   "id": "D01",
+   "name": "Cross-venue funding carry HL vs Binance (weekly, persistence + basis filters)",
+   "trades": 0,
+   "periods": 0,
+   "period": "week",
+   "gross": null,
+   "net": null,
+   "t": null,
+   "verdict": "UNTESTABLE",
+   "per_year": null
+  },
+  {
+   "id": "D02",
+   "name": "Sunday-reopen residual reversal, cross-sectional \u03b2-neutral",
+   "trades": 184,
+   "periods": 21,
+   "period": "weekend",
+   "gross": 55.3,
+   "net": 51.3,
+   "t": 1.6,
+   "verdict": "DEAD",
+   "per_year": 0.4
+  },
+  {
+   "id": "D03",
+   "name": "Intra-weekend flow-shock snap-back (1 h residual + volume spike fade)",
+   "trades": 10,
+   "periods": 7,
+   "period": "weekend",
+   "gross": -4.3,
+   "net": -5.5,
+   "t": -0.2,
+   "verdict": "DEAD",
+   "per_year": -0.0
+  },
+  {
+   "id": "D04",
+   "name": "Off-hours oracle-premium spike fade, cross-sectional \u03b2-neutral",
+   "trades": 2362,
+   "periods": 103,
+   "period": "day",
+   "gross": 1.1,
+   "net": -0.9,
+   "t": -1.1,
+   "verdict": "DEAD",
+   "per_year": -0.1
+  },
+  {
+   "id": "D05",
+   "name": "US-open idiosyncratic overreaction fade (09\u201310 ET bar, exit 11:00)",
+   "trades": 0,
+   "periods": 0,
+   "period": "day",
+   "gross": null,
+   "net": null,
+   "t": null,
+   "verdict": "UNTESTABLE",
+   "per_year": null
+  },
+  {
+   "id": "D06",
+   "name": "Overnight-flow reversal at the pre-market open (20:00\u219204:00 residual, fade 04:00\u219210:00 ET)",
+   "trades": 304,
+   "periods": 62,
+   "period": "day",
+   "gross": -2.1,
+   "net": -5.4,
+   "t": 0.2,
+   "verdict": "DEAD",
+   "per_year": 0.1
+  },
+  {
+   "id": "D07",
+   "name": "Within-HL cross-sectional funding+premium carry (weekly Mon\u2192Fri, \u03b2-neutral)",
+   "trades": 101,
+   "periods": 14,
+   "period": "week",
+   "gross": -9.9,
+   "net": -10.3,
+   "t": -1.1,
+   "verdict": "DEAD",
+   "per_year": -0.7
+  },
+  {
+   "id": "D08",
+   "name": "Cross-sectional HL crypto funding carry (weekly, dollar- and BTC-\u03b2-neutral)",
+   "trades": 0,
+   "periods": 0,
+   "period": "week",
+   "gross": null,
+   "net": null,
+   "t": null,
+   "verdict": "UNTESTABLE",
+   "per_year": null
+  },
+  {
+   "id": "D09",
+   "name": "Ex-dividend basis capture (short into ex-date, XYZ100-hedged)",
+   "trades": 15,
+   "periods": 8,
+   "period": "week",
+   "gross": 10.4,
+   "net": 6.1,
+   "t": 1.7,
+   "verdict": "DEAD",
+   "per_year": 0.1
+  },
+  {
+   "id": "D10",
+   "name": "HL spot\u2013perp cash-and-carry (long spot, short perp, top-3 trailing funding)",
+   "trades": 294,
+   "periods": 22,
+   "period": "week",
+   "gross": 10.7,
+   "net": -4.6,
+   "t": -2.3,
+   "verdict": "DEAD",
+   "per_year": -0.0
+  },
+  {
+   "id": "D11",
+   "name": "Weekend index-vs-constituent basis convergence (XYZ100 / SP500 vs NNLS basket)",
+   "trades": 6,
+   "periods": 6,
+   "period": "weekend",
+   "gross": 11.9,
+   "net": 8.7,
+   "t": 0.8,
+   "verdict": "DEAD",
+   "per_year": 0.0
+  },
+  {
+   "id": "D12",
+   "name": "Weekend cross-sectional dispersion convergence (tercile book at the Sun 20:00 reopen, \u2264 4 h)",
+   "trades": 0,
+   "periods": 0,
+   "period": "weekend",
+   "gross": null,
+   "net": null,
+   "t": null,
+   "verdict": "UNTESTABLE",
+   "per_year": null
+  }
+ ],
+ "hold_all": {
+  "net": -6.1,
+  "t": -0.2
+ },
+ "wider": {
+  "net": 19.3,
+  "t": 3.0
+ }
+}

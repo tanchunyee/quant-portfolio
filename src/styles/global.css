@@ -12,8 +12,8 @@
   --link: #ff79c6;     /* Pink */
   --prose: "STIX Two Text", Georgia, serif;
   --figure: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
-  --page: 74rem;
-  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --page: 66rem;
+  --gutter: clamp(1.25rem, 3vw, 2.5rem);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -32,7 +32,7 @@ a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 ::selection { background: var(--text); color: var(--ground); }
-.page { max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+.page { max-width: var(--page); padding-inline: clamp(1.25rem, 4vw, 4rem); }
 .small, figcaption { font-family: var(--figure); font-size: 0.875rem; line-height: 1.45; color: var(--text-2); }
 figcaption { margin-top: 0.75rem; max-width: 48rem; }
 .sim, .real { white-space: nowrap; color: var(--text); }
