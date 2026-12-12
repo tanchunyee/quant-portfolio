@@ -1,8 +1,4 @@
 ---
-import "@fontsource/stix-two-text/400.css";
-import "@fontsource/stix-two-text/400-italic.css";
-import "@fontsource/stix-two-text/500.css";
-import "@fontsource/stix-two-text/600.css";
 import "@fontsource-variable/archivo/index.css";
 import "../styles/global.css";
 interface Props { title: string; description: string }
@@ -19,7 +15,7 @@ const home = Astro.url.pathname === "/";
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="theme-color" content="#14261f" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -32,7 +28,7 @@ const home = Astro.url.pathname === "/";
       </nav>
     </header>
     <main id="main"><slot /></main>
-    <footer class="page fig-text">
+    <footer class="page small">
       <p>Research by Tan Chun Yee, October to December 2026. Nothing here is investment advice.</p>
     </footer>
     <div id="tip" role="presentation" hidden></div>
@@ -63,11 +59,10 @@ const home = Astro.url.pathname === "/";
   </body>
 </html>
 <style>
-  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.5rem; }
-  .name { font-weight: 600; text-decoration: none; }
-  nav { display: flex; gap: 1.4rem; font: 500 0.9375rem/1.4 var(--figure); }
-  nav a, .name { padding-block: 0.4rem; }
-  nav a { text-decoration: none; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.1rem; font-size: 0.9375rem; }
+  .name { font-weight: 620; }
+  nav { display: flex; gap: 1.25rem; }
+  nav a, .name { padding-block: 0.4rem; text-decoration: none; }
   nav a:hover, .name:hover { text-decoration: underline; }
-  footer { padding-block: 5rem 2.5rem; }
+  footer { padding-block: 3.5rem 2rem; }
 </style>

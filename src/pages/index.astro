@@ -1,9 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import Orders from "../components/Orders.astro";
+import Fills from "../components/Fills.astro";
 import Bars from "../components/Bars.astro";
 import Intervals from "../components/Intervals.astro";
-import DotStack from "../components/DotStack.astro";
+import sim from "../data/sim.json";
 import probe from "../data/probe.json";
 import reopen from "../data/reopen.json";
 import asia from "../data/asia.json";
@@ -26,133 +26,164 @@ const weekendBars = wk.map((w) => {
 const c = asia.classes;
 const classRows = [
   { name: "Normal day", k: c.normal }, { name: "After a weekend", k: c.weekend },
-  { name: "After a holiday", k: c.holiday }, { name: "Market stays shut", k: c.placebo },
+  { name: "After a holiday", k: c.holiday }, { name: "Home market closed", k: c.placebo },
 ].map(({ name, k }) => ({ name, note: `${k.n} trades`, mean: k.mean, se: k.se, tip: `${name}\n${sg(k.mean)} bp average, ${k.n} trades\nt = ${k.t.toFixed(1).replace("-", "−")}, ${Math.round(k.hit * 100)}% won` }));
 const asiaPnl = live.by_book.krjp + live.by_book.cn;
-const books: Record<string, string> = { reopen: "Weekend fade", krjp: "Korea and Japan", cn: "China and Hong Kong" };
-const verdict: Record<string, string> = { DEAD: "No edge after costs", WEAK: "Weak", PROMISING: "Passed", "ETF-LIKE": "Real, but the return is too low", UNTESTABLE: "Too little data" };
+const books: Record<string, string> = { reopen: "Weekend, US stocks", krjp: "Korea and Japan", cn: "China and Hong Kong" };
+const verdict: Record<string, string> = { DEAD: "No edge after costs", WEAK: "Weak", PROMISING: "Passed", "ETF-LIKE": "Return on capital too low", UNTESTABLE: "Too little data" };
 const positive = exdiv.years.filter((y) => y.net_bp > 0).length;
+const ranked = [...screen.tests].sort((a, b) => b.t - a.t);
+const short = (n: string) => n.replace(/ \(.*/, "");
+const tv = (t: number) => t.toFixed(1).replace("-", "−");
+const sessions = (b: string) => live.sessions.filter((x) => x.book === b).length;
+const probeCost = Math.round((Math.abs(probe.pnl_before_commission) + probe.commission_usd + probe.hedge_fee_usd) / 10) * 10;
 ---
-<Base title="Tan Chun Yee, quantitative research" description="Five studies of trading strategies: what the backtests promised, what happened with real money, and when I stopped.">
-  <section class="page hero">
-    <h1>My simulator said all {probe.through} of these orders would fill. The market filled {probe.filled}.</h1>
-    <div class="intro">
-      <p>I’m Tan Chun Yee. I look for trading edges in my own time, test them on real market data, much of it recorded by my own system, and put small amounts of my own money behind the ones that survive.</p>
-      <p>Most don’t survive. These five studies show what I tried, what the evidence said and when I stopped.</p>
-    </div>
-    <figure>
-      <Orders animate />
-      <figcaption class="fig-text">
-        Each vial is an order for one share that the market traded straight through, between 7 and 9 December 2026. Solid ones filled. Hollow ones filled only in the simulator.{" "}
-        <b>The same rule holds in every chart here: solid is real money, hollow is simulated or backtested.</b>
-      </figcaption>
-    </figure>
-    <p class="more"><a href="/studies/simulated-fills">Read the study: a simulated edge that didn’t fill</a></p>
+<Base title="Quantitative research by Tan Chun Yee" description="Five studies of short-term trading strategies, with the backtest and, where real orders were placed, the live result.">
+  <section class="page top">
+    <h1>Quantitative trading research</h1>
+    <p>I test short-term trading strategies in my own time. These are five studies from October to December 2026. Three of them got as far as real orders, using small amounts of my own money, and I have since stopped all three.</p>
+    <div class="scroll index"><table>
+      <thead><tr><th>Study</th><th>Backtest, after costs</th><th>Live result</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#fills">Passive orders outside market hours</a></td><td>{Math.round(sim["75"].net_bp)} bp a fill, {sim["75"].fills} fills</td><td>{probe.filled} of {probe.through} orders filled, −${probeCost}</td><td>Dropped</td></tr>
+        <tr><td><a href="#weekend">Weekend moves in US stock perpetuals</a></td><td>{Math.round(reopen.test.net_bp)} bp a trade, t = {reopen.test.t.toFixed(1)}</td><td>{usd(live.by_book.reopen)} in {sessions("reopen")} sessions</td><td>Stopped</td></tr>
+        <tr><td><a href="#asia">Asian stocks before the home open</a></td><td>{Math.round(asia.net_bp)} bp a trade, t = {asia.t.toFixed(1)}</td><td>{usd(asiaPnl)} in {sessions("cn") + sessions("krjp")} sessions</td><td>Stopped</td></tr>
+        <tr><td><a href="#sgx">Ex-dividend openings in Singapore</a></td><td>{Math.round(exdiv.net_bp)} bp an event, t = {exdiv.t.toFixed(1)}</td><td>Not traded</td><td>Too small</td></tr>
+        <tr><td><a href="#screen">Screen of 50 strategies</a></td><td>{screen.verdicts.PROMISING} passed, {screen.verdicts.DEAD} had no edge</td><td>Not traded separately</td><td>Finished</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small key">In the charts, <span class="sim">blue</span> is simulated or backtested and <span class="real">yellow</span> is real orders. A basis point (bp) is 0.01%.</p>
   </section>
 
-  <section class="page" id="studies">
-    <h2 class="vh">Four more studies</h2>
+  <section class="page" id="fills">
+    <h2>Passive orders outside market hours</h2>
+    <div class="cols2">
+      <p>This strategy leaves buy and sell orders well away from the current price in US stocks before the open, after the close and overnight. When one fills, it hedges on Hyperliquid, an exchange where contracts on the same stocks trade around the clock. In simulation it made {Math.round(sim["75"].net_bp)}&nbsp;bp a fill after costs.</p>
+      <p>The simulator counted an order as filled whenever a trade printed past its price. I checked that with one-share orders for two and a half days. The market traded past {probe.through} of them and {probe.filled} filled. None of the {probe.sessions.overnight.through} overnight orders did. <a href="/studies/simulated-fills">Full study</a></p>
+    </div>
+    <figure>
+      <Fills />
+      <figcaption>All {probe.through} orders in time order, 7 to 9 December 2026. Height is how far past my price the market traded.<br /><span class="real">Filled</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>
+    </figure>
+  </section>
 
-    <article>
-      <div class="words">
-        <h3>The weekend fade that wore out</h3>
-        <p>Hyperliquid lists contracts on US stocks that keep trading all weekend, while the stock market is shut. I bet against those weekend moves in the hour the outside price feed came back on Sunday night.</p>
-        <p>Over {reopen.test.n_periods} weekends it made {Math.round(reopen.test.net_bp)}&nbsp;bp a trade after costs, with a t-statistic of {reopen.test.t.toFixed(1)}. Then the reversal shrank: {Math.round(reopen.first_half)}&nbsp;bp in the first half of the sample, {Math.round(reopen.last8)}&nbsp;bp in the last eight weekends.</p>
-        <p class="status">Traded live on three weekends, then stopped. Result:&nbsp;{usd(live.by_book.reopen)}.</p>
-      </div>
+  <section class="page" id="weekend">
+    <h2>Weekend moves in US stock perpetuals</h2>
+    <figure>
+      <Bars bars={weekendBars} min={-70} max={155} ticks={[-50, 0, 50, 100, 150]} unit=" bp" height="17rem"
+        refs={[{ from: 0, to: half, v: reopen.first_half, text: `First ${half} weekends average ${Math.round(reopen.first_half)} bp` }, { from: wk.length - 8, to: wk.length, v: reopen.last8, text: `Last 8 average ${Math.round(reopen.last8)} bp` }]}
+        label={`Average reversal for each of ${wk.length} weekends. The first half averages ${reopen.first_half} bp and the last eight ${reopen.last8} bp.`} />
+      <figcaption>Average reversal across stocks in the hour after the Sunday reopen, before costs, for {wk.length} weekends in 2026.</figcaption>
+    </figure>
+    <div class="cols2 after">
+      <p>Hyperliquid’s US stock contracts trade through the weekend while the stock market is closed. At 20:00 New York time on Sunday the outside price feed returns, and the strategy bets that part of the weekend move will reverse in the next hour. It made {Math.round(reopen.test.net_bp)}&nbsp;bp a trade after costs over {reopen.test.n_periods} weekends.</p>
+      <p>The reversal has been shrinking. It averaged {Math.round(reopen.first_half)}&nbsp;bp before costs in the first {half} weekends and {Math.round(reopen.last8)}&nbsp;bp in the last eight. I traded it on three weekends, lost ${Math.abs(live.by_book.reopen).toFixed(2)} and stopped.</p>
+    </div>
+  </section>
+
+  <div class="page pair">
+    <section id="asia">
+      <h2>Asian stocks before the home open</h2>
+      <p>Hyperliquid also lists Korean, Japanese, Chinese and Hong Kong shares, which keep trading there when the home exchange is closed. The strategy bets against the overnight move in the hour before the home market opens. It made {Math.round(asia.net_bp)}&nbsp;bp a trade after costs over {asia.trades} trades.</p>
+      <p>As a check, I ran the same rule on days when the home market stayed closed and found no reversal. There were only {c.placebo.n} of those trades, so I treat that as a hint that the opening matters.</p>
       <figure>
-        <Bars bars={weekendBars} min={-70} max={150} ticks={[-50, 0, 50, 100, 150]} unit=" bp"
-          refs={[{ from: 0, to: half, v: reopen.first_half, text: `First ${half} weekends average ${Math.round(reopen.first_half)} bp` }, { from: wk.length - 8, to: wk.length, v: reopen.last8, text: `Last 8 average ${Math.round(reopen.last8)} bp` }]}
-          label={`Average reversal for each of ${wk.length} weekends. The first half averages ${reopen.first_half} bp and the last eight ${reopen.last8} bp.`} />
-        <figcaption class="fig-text">How far the average stock reversed in the hour after the reopen, for {wk.length} weekends in 2026, before costs.</figcaption>
+        <Intervals rows={classRows} min={-40} max={230} ticks={[0, 100, 200]}
+          label={`Average reversal by type of day. Normal ${c.normal.mean} bp, after a weekend ${c.weekend.mean}, after a holiday ${c.holiday.mean}, home market closed ${c.placebo.mean}.`} />
+        <figcaption>Average reversal per trade before costs, with 95% intervals.</figcaption>
       </figure>
-    </article>
-
-    <article>
-      <div class="words">
-        <h3>Overnight noise in Asian stocks</h3>
-        <p>The same exchange lists Korean, Japanese and Chinese shares, and their prices drift while the home market sleeps. I bet that the drift reverses in the hour before the home market opens.</p>
-        <p>It made {Math.round(asia.net_bp)}&nbsp;bp a trade after costs over {asia.trades} trades (t&nbsp;=&nbsp;{asia.t.toFixed(1)}). On days when the home market stayed shut, there was no reversal. That suggests the opening causes it, though I only have {c.placebo.n} such trades.</p>
-        <p class="status">Traded live in 12 sessions, then paused. Result:&nbsp;{usd(asiaPnl)}.</p>
-      </div>
+    </section>
+    <section id="sgx">
+      <h2>Ex-dividend openings in Singapore</h2>
+      <p>A Singapore share that goes ex-dividend typically opens lower by about {Math.round(exdiv.drop * 100)}% of the dividend instead of the full amount. Buying at the previous close and selling in the opening auction made {Math.round(exdiv.net_bp)}&nbsp;bp after fees over {exdiv.events} events, and {positive} of {exdiv.years.length} years were positive.</p>
+      <p>I haven’t traded it. The median opening auction is only about S$19,000, and I estimate that limits the strategy to about S$6,000 to S$9,000 of profit a year.</p>
       <figure>
-        <Intervals rows={classRows} min={-60} max={240} ticks={[0, 100, 200]}
-          label={`Average reversal by type of day. Normal ${c.normal.mean} bp, after a weekend ${c.weekend.mean}, after a holiday ${c.holiday.mean}, market stays shut ${c.placebo.mean}.`} />
-        <figcaption class="fig-text">Average reversal per trade before costs, with 95% intervals.</figcaption>
-      </figure>
-    </article>
-
-    <article>
-      <div class="words">
-        <h3>Singapore dividends, priced late</h3>
-        <p>When a Singapore share goes ex-dividend, its opening auction typically drops by only {Math.round(exdiv.drop * 100)}% of the dividend. Buying at the close the day before and selling in that auction made {Math.round(exdiv.net_bp)}&nbsp;bp after fees over {exdiv.events} events (t&nbsp;=&nbsp;{exdiv.t.toFixed(1)}), and made money in {positive} of {exdiv.years.length} years.</p>
-        <p>The catch is size. The median opening auction is about S$19,000, so I estimate the whole trade is worth S$6,000 to S$9,000 a year.</p>
-        <p class="status">Not traded. Real, but too small.</p>
-      </div>
-      <figure>
-        <Bars bars={exdiv.years.map((y) => ({ v: y.net_bp, se: y.se, label: `’${String(y.year).slice(2)}`, tip: `${y.year}\n${sg(y.net_bp)} bp after fees\n${y.n} events` }))} min={-30} max={90} ticks={[-25, 0, 25, 50, 75]} unit=" bp"
+        <Bars points bars={exdiv.years.map((y, k) => ({ v: y.net_bp, se: y.se, label: k % 2 ? undefined : String(y.year), tip: `${y.year}\n${sg(y.net_bp)} bp after fees\n${y.n} events` }))} min={-35} max={85} ticks={[-25, 0, 25, 50, 75]} unit=" bp" height="15.6rem"
           label={`Average return per event after fees by year, 2015 to 2026. ${positive} of ${exdiv.years.length} years are positive.`} />
-        <figcaption class="fig-text">Average return per event after fees, 2015 to 2026. Lines show one standard error.</figcaption>
+        <figcaption>Average return per event after fees, with one standard error either side.</figcaption>
       </figure>
-    </article>
+    </section>
+  </div>
 
-    <article>
-      <div class="words">
-        <h3>Fifty published ideas, {screen.verdicts.DEAD} dead</h3>
-        <p>I took 50 strategies, most of them from academic papers, and ran them all on Hyperliquid data with the same cost model. {screen.verdicts.DEAD} had no edge after costs.</p>
-        <p>With 50 tries, a few will look good by luck, so I set the bar at t&nbsp;=&nbsp;3 instead of the usual 2. Two passed, both versions of the weekend fade. A third cleared the bar but earned too little on its capital to bother with.</p>
-        <p class="status">One result fed straight into the strategy I traded.</p>
-      </div>
-      <figure>
-        <DotStack dots={screen.tests.map((t) => ({ v: t.t, tip: `${t.name.replace(/ \(.*/, "")}\nt = ${t.t.toFixed(1).replace("-", "−")}\n${verdict[t.verdict]}` }))} min={-6} max={6} bin={0.5} floor
-          ticks={[-6, -4, -2, 0, 2, 4, 6]} lines={[{ v: 3, text: "Bar: t = 3", side: "right" }]} head="2.2rem"
-          label="The t-statistics of 50 strategies after costs. Three are above 3." />
-        <figcaption class="fig-text">One dot per strategy, by the t-statistic of its return after costs. Below zero means it lost money. {screen.tests.filter((t) => t.t < -6).length} strategies below −6 are stacked at the left edge.</figcaption>
-      </figure>
-    </article>
-  </section>
-
-  <section class="page live" id="live">
-    <div class="words">
-      <h2>What finding out cost me</h2>
-      <p>I traded two of these strategies live between 8&nbsp;November and 3&nbsp;December 2026. I put in ${live.deposits.toLocaleString("en-US", { maximumFractionDigits: 0 })} and had ${live.equity.toLocaleString("en-US", { maximumFractionDigits: 0 })} at the end, a loss of {Math.round((1 - live.equity / live.deposits) * 100)}%.</p>
-      <p>Most of it came from one session in Chinese AI stocks on 19&nbsp;November. The backtests did not predict a loss, and {live.sessions.length} sessions are too few to say whether the edges died or I was unlucky. Both strategies are now switched off.</p>
-    </div>
+  <section class="page" id="screen">
+    <h2>Screen of 50 strategies</h2>
+    <p class="measure">I ran 50 strategies, most of them from published papers, on Hyperliquid data with one cost model. Some of 50 tests will look good by chance, so I asked for a t-statistic above 3. Three cleared it: two versions of the weekend strategy, and a funding carry whose return on capital was too low to pursue. {screen.verdicts.DEAD} had no edge after costs.</p>
     <figure>
-      <Bars solid bars={live.sessions.map((s, k) => ({ v: s.pnl, label: k === 0 || k === live.sessions.length - 1 ? date(s.session) : undefined, tip: `${date(s.session)}\n${books[s.book]}\n${usd(s.pnl)}` }))} min={-240} max={80} ticks={[-200, -100, 0, 50]} prefix="$"
-        label={`Profit or loss in each of ${live.sessions.length} live sessions, totalling ${live.total} dollars.`} />
-      <figcaption class="fig-text">Profit or loss after fees in each of the {live.sessions.length} live sessions. Total: {usd(live.total)}. The order-fill test above was a separate account.</figcaption>
+      <Bars bars={ranked.map((t) => ({ v: t.t, tip: `${short(t.name)}\nt = ${tv(t.t)}\n${verdict[t.verdict]}` }))} min={-8} max={7} ticks={[-8, -4, 0, 4]} height="15rem" gap={14} rule={{ v: 3, text: "t = 3" }}
+        label="The t-statistics of 50 strategies after costs, from highest to lowest. Three are above 3." />
+      <figcaption>t-statistic of each strategy’s return after costs, highest to lowest. {ranked.filter((t) => t.t < -8).length} bars run past the bottom of the chart, the furthest to {tv(ranked.at(-1)!.t)}.</figcaption>
+      <details>
+        <summary>All 50 strategies</summary>
+        <div class="scroll"><table>
+          <thead><tr><th>Strategy</th><th class="num">t</th><th>Result</th></tr></thead>
+          <tbody>{ranked.map((t) => <tr><td>{short(t.name)}</td><td class="num">{tv(t.t)}</td><td>{verdict[t.verdict]}</td></tr>)}</tbody>
+        </table></div>
+      </details>
     </figure>
   </section>
 
-  <section class="page who">
-    <h2>Who did what</h2>
-    <p>I chose the questions, set the rules for each test, and decided what to trade and when to stop. I worked with Claude, an AI model, which wrote most of the code and ran much of the analysis.</p>
+  <section class="page" id="live">
+    <h2>Live results</h2>
+    <div class="livegrid">
+      <div>
+        <p>I ran the weekend and Asian strategies with real money from 8 November to 3 December 2026. I put in ${live.deposits.toLocaleString("en-US", { maximumFractionDigits: 0 })} and had ${live.equity.toLocaleString("en-US", { maximumFractionDigits: 0 })} at the end, a loss of {Math.round((1 - live.equity / live.deposits) * 100)}%.</p>
+        <p>Most of the loss came from Chinese and Hong Kong shares on 19 November. The backtests had these strategies making money, and {live.sessions.length} sessions are too few to tell a bad backtest from bad luck.</p>
+        <table>
+          <thead><tr><th>Strategy</th><th class="num">Sessions</th><th class="num">Profit or loss</th></tr></thead>
+          <tbody>
+            {["reopen", "krjp", "cn"].map((b) => <tr><td>{books[b]}</td><td class="num">{sessions(b)}</td><td class="num">{usd(live.by_book[b as keyof typeof live.by_book])}</td></tr>)}
+            <tr><td>Total</td><td class="num">{live.sessions.length}</td><td class="num">{usd(live.total)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure>
+        <Bars real bars={live.sessions.map((s, k) => ({ v: s.pnl, label: k === 0 || k === 4 || k === live.sessions.length - 1 ? date(s.session) : undefined, tip: `${date(s.session)}, ${books[s.book]}\n${usd(s.pnl)}` }))} min={-235} max={70} ticks={[-200, -150, -100, -50, 0, 50]} prefix="$" height="18rem"
+          label={`Profit or loss in each of ${live.sessions.length} live sessions, totalling ${live.total} dollars.`} />
+        <figcaption>Profit or loss after fees, session by session. The order-fill test used a separate account and isn’t included.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="page">
+    <h2>Use of AI</h2>
+    <p class="measure">I chose the questions, set the rules for each test, and decided what to trade and when to stop. Claude, an AI model, wrote most of the code and ran much of the analysis.</p>
   </section>
 </Base>
 <style>
-  .hero { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.5rem; padding-top: clamp(1.5rem, 5vw, 4rem); }
-  .hero h1 { grid-column: 1 / 9; }
-  .intro { grid-column: 9 / -1; align-self: end; font-size: 1.0625rem; line-height: 1.5; display: grid; gap: 0.7rem; }
-  .hero figure { grid-column: 1 / -1; margin-top: clamp(2.25rem, 5vw, 4rem); }
-  .hero figcaption { margin-top: 1.5rem; max-width: 46rem; }
-  figcaption b { color: var(--ink); font-weight: 600; }
-  .more { grid-column: 1 / -1; margin-top: 1.5rem; font-size: 1.3rem; }
-  article, .live { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem clamp(2rem, 6vw, 5rem); align-items: start; }
-  #studies { padding-top: clamp(5rem, 11vw, 9rem); display: grid; gap: clamp(5rem, 10vw, 8rem); scroll-margin-top: 0; }
-  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  h3 { font-size: clamp(1.6rem, 2.9vw, 2.15rem); line-height: 1.14; }
-  .words { display: grid; gap: 0.9rem; max-width: 34rem; }
-  .words p { font-size: 1.125rem; line-height: 1.52; }
-  .words .status { font: 600 0.9375rem/1.45 var(--figure); }
-  article figure, .live figure { padding-top: 0.6rem; min-width: 0; }
-  article figcaption, .live figcaption { margin-top: 1rem; }
-  .live { margin-top: clamp(5rem, 11vw, 9rem); }
-  .who { margin-top: clamp(5rem, 10vw, 8rem); }
-  .who p { max-width: 38rem; margin-top: 0.9rem; }
-  @media (max-width: 60rem) {
-    .hero h1, .intro { grid-column: 1 / -1; }
-    .intro { margin-top: 1.5rem; max-width: 36rem; }
-    article, .live { grid-template-columns: 1fr; }
+  .top { padding-top: clamp(1.25rem, 3vw, 2.25rem); }
+  .top > p { max-width: 44rem; margin-top: 0.8rem; }
+  .index { margin-top: 1.75rem; max-height: none; }
+  .index td:first-child { min-width: 13rem; }
+  .index td:not(:first-child) { white-space: nowrap; }
+  .key { margin-top: 0.9rem !important; }
+  section:not(.top), .pair { margin-top: clamp(3rem, 5.5vw, 4.25rem); scroll-margin-top: 1rem; }
+  .pair section { margin-top: 0; }
+  h2 + * { margin-top: 0.7rem; }
+  .measure { max-width: 44rem; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2.5rem; }
+  .cols2 + figure, .measure + figure { margin-top: 1.75rem; }
+  h2 + figure { margin-top: 1.4rem; }
+  .after { margin-top: 1.4rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 3.5rem; }
+  .pair section { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 0; }
+  .pair section > p + p { margin-top: 0.8rem; }
+  .pair figure { margin-top: 1.4rem; }
+  .livegrid { display: grid; grid-template-columns: 5fr 6fr; gap: 2rem 3.5rem; }
+  .livegrid p + p { margin-top: 0.8rem; }
+  .livegrid table { margin-top: 1.2rem; }
+  tr:last-child td { border-bottom: 0; }
+  .livegrid tr:last-child td { font-weight: 600; }
+  @media (max-width: 52rem) {
+    .cols2, .pair, .livegrid { grid-template-columns: minmax(0, 1fr); }
+    .pair section { display: block; }
+    .index table, .index tbody, .index tr, .index td { display: block; }
+    .index thead { display: none; }
+    .index tr { border-bottom: 1px solid var(--rule); padding-block: 0.6rem; }
+    .index td { border: 0; padding: 0; }
+    .index td:not(:first-child) { white-space: normal; display: grid; grid-template-columns: 5.5rem 1fr; }
+    .index td:not(:first-child)::before { color: var(--text-2); }
+    .index td:nth-child(2)::before { content: "Backtest"; }
+    .index td:nth-child(3)::before { content: "Live"; }
+    .index td:nth-child(4)::before { content: "Status"; }
+    .index td:first-child { padding-bottom: 0.25rem; }
   }
 </style>

@@ -1,0 +1,53 @@
+---
+// Every order the market traded through, in time order. Height is how far past the price it traded.
+import probe from "../data/probe.json";
+const names: Record<string, string> = { pre: "Pre-market, 04:00–09:30 ET", post: "Post-market, 16:00–20:00 ET", overnight: "Overnight, 20:00–04:00 ET" };
+const max = 28, ticks = [0, 10, 20];
+const groups = ["pre", "post", "overnight"].map((s) => {
+  const rows = probe.events.filter((e) => e.session === s).sort((a, b) => a.t.localeCompare(b.t));
+  return { s, rows, filled: rows.filter((e) => e.filled).length };
+});
+const day = (t: string) => `${Number(t.slice(8, 10))} Dec, ${t.slice(11, 16)} ET`;
+---
+<div class="fills" role="img" aria-label={`Orders the market traded through, by session. ${groups.map((g) => `${names[g.s]}: ${g.filled} of ${g.rows.length} filled.`).join(" ")}`}>
+  {groups.map((g) => (
+    <div class="group" style={`--n:${g.rows.length}`}>
+      <p><b>{g.filled} of {g.rows.length} filled</b><br />{names[g.s]}</p>
+      <div class="plot">
+        {ticks.map((t) => <div class:list={["tick", { zero: !t }]} style={`bottom:${(t / max) * 100}%`}><span>{t}{t === 20 ? " bp" : ""}</span></div>)}
+        <div class="cols">
+          {g.rows.map((e) => (
+            <div class:list={["col", { filled: e.filled }]} style={`--v:${(e.through_bp / max) * 100}%`}
+              data-tip={`${e.sym} ${e.side} order, ${day(e.t)}\nMarket traded ${e.through_bp} bp past my price\n${e.filled ? "Filled" : "Not filled"}`}><i></i></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+<style>
+  .fills { display: flex; gap: 1.5rem; padding-left: 2.6rem; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .group { flex: var(--n) 1 0; min-width: 0; }
+  p { color: var(--text-2); min-height: 4.2em; }
+  b { color: var(--text); font-weight: 600; }
+  .plot { position: relative; height: 12rem; }
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tick.zero { border-color: var(--text-2); }
+  .tick span { display: none; position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; font-size: 0.8125rem; color: var(--text-2); }
+  .group:first-child .tick span { display: block; }
+  .cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+  .col { position: relative; }
+  .col::before { content: ""; position: absolute; left: calc(50% - 1px); width: 2px; bottom: 0; height: var(--v); background: var(--sim); }
+  .col i { position: absolute; left: 50%; bottom: var(--v); width: 9px; height: 9px; transform: translate(-50%, 50%); background: var(--ground); border: 2px solid var(--sim); }
+  .filled::before { background: var(--real); }
+  .filled i { background: var(--real); border-color: var(--real); }
+  .col:hover { background: var(--raise); }
+  @media (max-width: 48rem) {
+    .fills { flex-direction: column; gap: 1.25rem; }
+    .group { flex: none; }
+    p { min-height: 0; margin-bottom: 0.6rem; }
+    .plot { height: 7.5rem; }
+    .group .tick span { display: block; }
+    .cols { grid-template-columns: repeat(29, 1fr); }
+  }
+</style>
