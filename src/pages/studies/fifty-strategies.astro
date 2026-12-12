@@ -1,0 +1,95 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import { plain, families, verdict } from "../../data/screen-names";
+import screen from "../../data/screen.json";
+import reopen from "../../data/reopen.json";
+import { neg, word, Word } from "../../data/format";
+
+const ranked = [...screen.tests].sort((a, b) => b.t - a.t);
+const tv = (t: number) => neg(t.toFixed(1));
+const paper = (s: string) => s.replace(/^[^:]*: (?=[A-Z])/, "").match(/^.*?\(\d{4}/)?.[0].replace(/ \((\d{4})$/, ", $1") ?? "";
+const by = Object.entries(families).map(([k, [name, what]]) => {
+  const g = ranked.filter((t) => t.family === k);
+  return { name, what, n: g.length, best: g[0] };
+});
+const lost = ranked.filter((t) => t.gross_bp > 0 && t.net_bp < 0);
+const eg = ranked.find((t) => t.id === "D9")!, eg2 = ranked.find((t) => t.id === "A3")!;
+const carry = ranked.find((t) => t.id === "A7")!;
+const plainRule = reopen.checks.find((c) => c.name === "plain")!;
+const off = ranked.filter((t) => t.t < -8).length;
+---
+<Study slug="fifty-strategies" sections={[["background", "Background"], ["strategies", "What I tested"], ["method", "How I tested it"], ["results", "Results"], ["passed", "What passed"], ["failed", "Why the others failed"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>The <a href="/studies/weekend-moves">weekend study</a> tested one idea I had thought of myself. This one takes 50 ideas, most of them from published research on stocks, futures, currencies and crypto, and runs them all on Hyperliquid data with the same costs and the same pass mark.</p>
+    <p>Testing many ideas brings its own problem. A strategy with no real edge can still look good by chance, and with 50 attempts that becomes likely. At the usual bar of t = 2, about one worthless strategy in 50 would be expected to pass. I used a <Term k="t">t-statistic</Term> of 3, which Harvey, Liu and Zhu (2016) recommend for research that tests many ideas.</p>
+  </section>
+
+  <section id="strategies">
+    <h2>What I tested</h2>
+    <p>The 50 strategies fall into five groups.</p>
+    <table>
+      <thead><tr><th>Group</th><th>Idea</th><th class="num">Tests</th><th class="num">Best t</th></tr></thead>
+      <tbody>{by.map((f) => <tr><td>{f.name}</td><td>{f.what}</td><td class="num">{f.n}</td><td class="num">{tv(f.best.t)}</td></tr>)}</tbody>
+    </table>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>I wrote one test program, so every strategy follows the same rules:</p>
+    <ul>
+      <li>A signal uses only data available at the time, and the trade starts at a later price.</li>
+      <li>Each trade pays the exchange fee and <Term k="halfspread">half the spread</Term>, both when it opens and when it closes, with the spread measured separately for each contract.</li>
+      <li>Trades made in the same day or week count as one observation, because they tend to win or lose together.</li>
+      <li>To pass, a strategy needed a t-statistic of at least 3, a profit in both halves of the data, and a return of at least 25% a year on the money set aside for it.</li>
+    </ul>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>{Word(screen.verdicts.PROMISING)} strategies passed, {word(screen.verdicts.WEAK)} were weak, {screen.verdicts.DEAD} had no edge, one returned too little and one had too little data to judge.</p>
+    <figure>
+      <Bars bars={ranked.map((t) => ({ v: t.t, tip: `${plain[t.id]}\nt = ${tv(t.t)}\n${verdict[t.verdict]}` }))} min={-8} max={7} ticks={[-8, -4, 0, 4]} height="18rem" gap={14} rule={{ v: 3, text: "Pass mark, t = 3" }}
+        label="The t-statistics of 50 strategies after costs, from highest to lowest. Three are above 3." />
+      <figcaption>Each bar is one strategy, ranked by t-statistic after costs. Point at a bar to see which it is. {Word(off)} bars run past the bottom of the chart, the furthest to {tv(ranked.at(-1)!.t)}.</figcaption>
+    </figure>
+    <details>
+      <summary>All 50 strategies, with the research behind each</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Strategy</th><th>Related paper</th><th class="num">t</th><th>Result</th></tr></thead>
+        <tbody>{ranked.map((t) => <tr><td>{plain[t.id]}</td><td>{paper(t.literature)}</td><td class="num">{tv(t.t)}</td><td>{verdict[t.verdict]}</td></tr>)}</tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section id="passed">
+    <h2>What passed</h2>
+    <p>Both strategies that passed bet against weekend moves. One is my original rule, run again as a benchmark. The other adds a market adjustment. If the index contract rises over the weekend, a stock that usually moves with it should rise too, so only the difference counts as a move to bet against.</p>
+    <p>On the same data, the adjustment raised the average trade from {Math.round(plainRule.net_bp)} to {Math.round(reopen.test.net_bp)}&nbsp;<Term k="bp">bp</Term> after costs. I switched to that version on 26 October, before trading any real money.</p>
+    <p>A third strategy had the highest t-statistic of all, {tv(carry.t)}. It holds a stock, sells the matching contract, and collects the funding payments that buyers of the contract make to sellers. The profit was steady but small, at about 8% a year on the money set aside, so it failed the return requirement.</p>
+  </section>
+
+  <section id="failed">
+    <h2>Why the others failed</h2>
+    <p>Costs explain part of it. {Word(lost.length)} strategies made money before costs and lost it after. Trading the same stock on different parts of Hyperliquid made {eg.gross_bp.toFixed(1)}&nbsp;bp a trade before costs and {tv(eg.net_bp)}&nbsp;bp after. Collecting the funding gap between Hyperliquid and Binance went from {eg2.gross_bp.toFixed(1)} to {tv(eg2.net_bp)}&nbsp;bp.</p>
+    <p>The most negative bars in the chart belong mainly to strategies that trade very often. They lose a small, steady amount on each trade, and a steady loss gives a large negative t-statistic.</p>
+    <p>Most of the rest, including trend following, pairs trading and buying low-risk stocks, gave results that can’t be told apart from luck in this data.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>Most tests cover about seven months. A strategy that trades once a week has only about 30 observations, so a failure here says little about the original paper, which often used decades of data.</li>
+      <li>I tested one version of each idea, with settings close to the paper. I did not search for better ones.</li>
+      <li>The weekend strategy was already known to work on this data, so its pass was expected. The market adjustment was new.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>Known strategies did not carry over to this exchange once costs were included. What survived depends on something particular to Hyperliquid, which is that its stock contracts keep trading when the outside price feed is off.</p>
+    <p>The screen gave me a better weekend rule and a test program I could reuse. I next looked for a pattern in a different kind of market, the <a href="/studies/singapore-dividends">Singapore Exchange</a>.</p>
+  </section>
+</Study>

@@ -1,0 +1,9 @@
+---
+import Path from "./Path.astro";
+import a from "../data/asia.json";
+const at = (h: number) => `${String((16 + h) % 24).padStart(2, "0")}:00`;
+const tips = a.path.map((v, h) => `${at(h)} in Seoul and Tokyo\n${Math.round(v)} bp from the afternoon price`);
+---
+<Path values={a.path} tips={tips} max={310} ticks={[0, 100, 200, 300]} trade={[16, 17]} tradeText="Trade: 08:00 to 09:00"
+  labels={[{ at: 0, text: "16:00" }, { at: 8, text: "Midnight" }, { at: 16, text: "08:00" }, { at: 22, text: "14:00" }]}
+  label={`Average price path for Korean and Japanese stocks. The overnight move builds to ${Math.round(a.path[15])} bp by 07:00 and falls from ${Math.round(a.path[16])} to ${Math.round(a.path[17])} bp between 08:00 and 09:00.`} />

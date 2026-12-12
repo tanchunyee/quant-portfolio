@@ -1,0 +1,10 @@
+---
+// A technical term with its meaning on hover, tap or keyboard focus.
+import { terms } from "../data/terms";
+interface Props { k: keyof typeof terms }
+const { k } = Astro.props;
+---
+<dfn tabindex="0" data-tip={terms[k]}><slot /></dfn>
+<style>
+  dfn { font-style: normal; cursor: help; text-decoration: underline dotted 1px; text-underline-offset: 0.22em; text-decoration-color: var(--text-2); }
+</style>

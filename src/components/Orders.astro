@@ -1,9 +1,7 @@
 ---
 // The 61 orders the market traded through. Each vial is one real order: solid = it filled,
-// hollow = it did not. The simulator counts every one as filled, so on load all start full.
+// hollow = it did not. The simulator counts every one as filled.
 import probe from "../data/probe.json";
-interface Props { animate?: boolean }
-const { animate = false } = Astro.props;
 const names: Record<string, string> = { pre: "Pre-market", post: "Post-market", overnight: "Overnight" };
 const hours: Record<string, string> = { pre: "04:00 to 09:30", post: "16:00 to 20:00", overnight: "20:00 to 04:00" };
 let i = 0;
@@ -13,7 +11,7 @@ const groups = ["pre", "post", "overnight"].map((s) => {
 });
 const day = (t: string) => `${Number(t.slice(8, 10))} Dec, ${t.slice(11, 16)} ET`;
 ---
-<div class:list={["orders", { animate }]} role="img"
+<div class="orders" role="img"
   aria-label={`61 orders the market traded through, and how many filled. ${groups.map((g) => `${names[g.s]}: ${g.filled} of ${g.rows.length}.`).join(" ")}`}>
   {groups.map((g) => (
     <div class="group" style={`--n:${g.rows.length}`}>
@@ -23,7 +21,7 @@ const day = (t: string) => `${Number(t.slice(8, 10))} Dec, ${t.slice(11, 16)} ET
             data-tip={`${e.sym} ${e.side} order\n${day(e.t)}\nMarket traded ${e.through_bp} bp past my price\n${e.filled ? "Filled" : "Did not fill"}`}><i></i></span>
         ))}
       </div>
-      <p><b>{names[g.s]}</b> {g.filled} of {g.rows.length} filled<br /><span>{hours[g.s]} ET</span></p>
+      <p><b>{names[g.s]}</b> {g.filled} of {g.rows.length} filled<br /><span>{hours[g.s]} New York</span></p>
     </div>
   ))}
 </div>
@@ -36,15 +34,10 @@ const day = (t: string) => `${Number(t.slice(8, 10))} Dec, ${t.slice(11, 16)} ET
   .vial i::after { content: ""; position: absolute; inset: -2px; background: var(--real); transform: scaleY(0); transform-origin: bottom; }
   .vial.filled i { border-color: var(--real); }
   .vial.filled i::after { transform: none; }
-  .animate .vial:not(.filled) i::after { background: var(--sim); }
   .vial:hover i { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--text); }
   p { margin-top: 0.9rem; font: 400 0.9375rem/1.45 var(--figure); font-variant-numeric: tabular-nums; }
   p b { font-weight: 600; display: block; }
   p span { color: var(--text-2); font-size: 0.875rem; }
-  @media (prefers-reduced-motion: no-preference) {
-    .animate .vial:not(.filled) i::after { animation: drain 1.1s cubic-bezier(0.5, 0, 0.3, 1) both; animation-delay: calc(0.7s + var(--i) * 14ms); }
-    @keyframes drain { from { transform: none; } to { transform: scaleY(0); } }
-  }
   @media (max-width: 44rem) {
     .orders { flex-direction: column; gap: 1.5rem; }
     .group { flex: none; }

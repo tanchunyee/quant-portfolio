@@ -1,0 +1,128 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import Checks from "../../components/Checks.astro";
+import WeekendPath from "../../components/WeekendPath.astro";
+import r from "../../data/reopen.json";
+import live from "../../data/live.json";
+import { sg, usd, num, pct, date, long } from "../../data/format";
+
+const bp = (v: number) => Math.round(v);
+const e = r.example;
+const text: Record<string, string> = {
+  rule: "The rule as described", plain: "Without the market adjustment", first: "First half of the weekends", second: "Second half of the weekends",
+  thr25: "Trade moves of 25 bp or more", thr100: "Trade moves of 100 bp or more", beta20: "Beta from 20 days instead of 60", beta120: "Beta from 120 days instead of 60",
+  sp500: "S&P 500 contract as the market", cost3: "Costs three times as high",
+};
+const checks = Object.entries(text).map(([k, t]) => ({ ...r.checks.find((c) => c.name === k)!, text: t }));
+const get = (k: string) => r.checks.find((c) => c.name === k)!;
+const wk = r.weekends, half = Math.floor(wk.length / 2);
+const seen = new Set<string>();
+const weekendBars = wk.map((w) => {
+  const m = date(w.friday).split(" ")[1], first = !seen.has(m); seen.add(m);
+  return { v: w.fade_bp, label: first ? m : undefined, tip: `Weekend of ${date(w.friday)}\nReversed ${sg(w.fade_bp)} bp on average\n${w.n} stocks` };
+});
+const bookMean = r.book.reduce((a, b) => a + b.pnl, 0) / r.book.length;
+const bookWon = r.book.filter((b) => b.pnl > 0).length;
+const mine = live.sessions.filter((s) => s.book === "reopen");
+const pc = (v: number) => (Math.abs(v) / 100).toFixed(1) + "%";
+---
+<Study slug="weekend-moves" sections={[["background", "Background"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["decay", "Weakening over time"], ["live", "Live trading"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>Hyperliquid is an online exchange that lists <Term k="perp">perpetual contracts</Term> on US stocks. They follow the stock’s price and trade at all hours, including weekends.</p>
+    <p>During the week, an outside price feed keeps each contract close to the price of the real stock. The feed stops at 20:00 New York time on Friday and returns at 20:00 on Sunday. In between, the price depends only on the people trading the contract. I expected some of that weekend movement to be noise, which would disappear once the outside price was back.</p>
+    <figure>
+      <WeekendPath />
+      <figcaption>Average price of the {r.test.n_trades} trades in the backtest, measured against the average stock. Falling prices are flipped so that every weekend move points up. The rise is there by construction, because I only picked stocks that had moved. What I was testing is the fall after 20:00 on Sunday.</figcaption>
+    </figure>
+  </section>
+
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <p>The same rule applies to every stock and every weekend:</p>
+    <ol>
+      <li>At 19:00 on Sunday, measure how far each stock has moved since 20:00 on Friday.</li>
+      <li>Remove the part explained by the whole market. This is the stock’s <Term k="beta">beta</Term> multiplied by the move in a contract on an index of 100 large US companies.</li>
+      <li>Compare what is left with the other stocks. If a stock is at least 50&nbsp;<Term k="bp">bp</Term> (0.5%) higher than the rest, sell it at 20:00. If it is at least 50&nbsp;bp lower, buy it.</li>
+      <li>Close every trade at 21:00, one hour later.</li>
+    </ol>
+    <p>The live version held equal dollar amounts of bought and sold stocks, so that a move in the whole market would largely cancel out.</p>
+  </section>
+
+  <section id="example">
+    <h2>One trade as an example</h2>
+    <p>Nvidia over the weekend of 21 August. I chose it because its result is close to the average trade.</p>
+    <table>
+      <tbody>
+        <tr><th>Price on Friday at 20:00</th><td class="num">${e.px[0].toFixed(2)}</td></tr>
+        <tr><th>Price on Sunday at 19:00</th><td class="num">${e.px[1].toFixed(2)}, up {pc(e.move_bp)}</td></tr>
+        <tr><th>Index contract over the same time</th><td class="num">down {pc(e.index_bp)}</td></tr>
+        <tr><th>Too high compared with other stocks, after the market adjustment</th><td class="num">{Math.abs(e.signal_bp)} bp</td></tr>
+        <tr><th>Sell on Sunday at 20:00</th><td class="num">${e.px[2].toFixed(2)}</td></tr>
+        <tr><th>Buy back on Sunday at 21:00</th><td class="num">${e.px[3].toFixed(2)}</td></tr>
+        <tr><th>Fall compared with the average stock</th><td class="num">{Math.abs(e.relative_bp)} bp</td></tr>
+        <tr><th>Result after {bp(e.cost_bp)} bp of costs</th><td class="num"><strong>{sg(e.net_bp)} bp</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>I used hourly prices for {r.stocks} stocks over {r.test.n_periods} weekends, from the weekend of {long(r.first)} to the weekend of {long(r.last)} 2026. Three choices were meant to keep the result from looking better than it was:</p>
+    <ul>
+      <li>The signal uses the 19:00 price and the trade starts at 20:00. If both used the same price, one odd print would create a false signal and then a false profit.</li>
+      <li>Every trade pays the exchange fee and <Term k="halfspread">half the spread</Term> on the way in and out, measured from order books I recorded. That averages {bp(r.cost_bp)} bp for the two sides together.</li>
+      <li>Trades on the same weekend tend to win or lose together, so the <Term k="t">t-statistic</Term> counts {r.test.n_periods} weekends and not {r.test.n_trades} trades.</li>
+    </ul>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>The rule made {bp(r.test.net_bp)} bp a trade after costs, with a t-statistic of {r.test.t.toFixed(1)}. It won {pct(r.test.hit)} of its trades. In the chart above, the traded stocks give back {bp(r.path[48] - r.path[49])} bp of their weekend move in the hour of the trade.</p>
+    <p>I then changed one thing at a time to see whether the result depended on a lucky setting.</p>
+    <Checks rows={checks} unit="Trades" />
+    <p>The result holds in both halves and for every setting I tried. It is sensitive to costs. If trading cost three times as much, the profit would fall to {bp(get("cost3").net_bp)} bp and I could no longer tell it from luck.</p>
+    <p>The market adjustment came out of my <a href="/studies/fifty-strategies">screen of 50 strategies</a>. Without it the rule made {bp(get("plain").net_bp)} bp. A simulated account of $17,000, trading with three times leverage, made ${num(bookMean)} a weekend on average and gained on {bookWon} of {r.book.length} weekends.</p>
+  </section>
+
+  <section id="decay">
+    <h2>Weakening over time</h2>
+    <p>In November I repeated the test with newer data, one weekend at a time. The reversal had been shrinking. It averaged {bp(r.first_half)} bp before costs in the first {half} weekends and {bp(r.last8)} bp in the last eight, which is less than the cost of trading.</p>
+    <figure>
+      <Bars bars={weekendBars} min={-70} max={155} ticks={[-50, 0, 50, 100, 150]} unit=" bp" height="17rem"
+        refs={[{ from: 0, to: half, v: r.first_half, text: `First ${half} weekends average ${bp(r.first_half)} bp` }, { from: wk.length - 8, to: wk.length, v: r.last8, text: `Last 8 average ${bp(r.last8)} bp` }]}
+        label={`Average reversal for each of ${wk.length} weekends. The first half averages ${r.first_half} bp and the last eight ${r.last8} bp.`} />
+      <figcaption>Average reversal in the hour after 20:00 on Sunday, before costs, for {wk.length} weekends in 2026.</figcaption>
+    </figure>
+    <p>Splitting the weekend into shorter periods showed that more of the reversal was happening before 20:00, ahead of my trade. Entering earlier on Sunday did better in the backtest. I stopped before trading that version live.</p>
+  </section>
+
+  <section id="live">
+    <h2>Live trading</h2>
+    <p>I wrote a program to run the rule and started with a dry run, which uses live prices but sends no orders. On 25 October it lost $350 on paper. Most of that came from a fund of Brazilian shares whose price was stuck at the limit the exchange allows over a weekend, so it could not reverse. I added a check that skips any contract at its limit.</p>
+    <p>I then traded it on three weekends in November with an account of about $775.</p>
+    <table>
+      <thead><tr><th>Weekend ending</th><th class="num">Profit or loss</th></tr></thead>
+      <tbody>{mine.map((s) => <tr><td>{long(s.session)}</td><td class="num">{usd(s.pnl)}</td></tr>)}<tr><td><strong>Total</strong></td><td class="num"><strong>{usd(live.by_book.reopen)}</strong></td></tr></tbody>
+    </table>
+    <p>On the first weekend the largest trade, in Nvidia, was missed. Other buyers took the available contracts less than two seconds after 20:00, and my price had moved out of reach by the time the order arrived.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>{r.test.n_periods} weekends is a short history, all from one year.</li>
+      <li>I chose the market adjustment after seeing the simpler version on the same weekends. The t-statistic of {r.test.t.toFixed(1)} is therefore somewhat flattering.</li>
+      <li>The backtest uses the last price of each hour. At 20:00 on Sunday the price moves within seconds, so a real order can get a worse one.</li>
+      <li>Three small live weekends are too few to say anything about the strategy’s true return.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>Weekend moves in these contracts did partly reverse in 2026, and the pattern held up when I varied the rule. By November most of it had gone from the hour I was trading. I stopped on 26 November.</p>
+    <p>The study raised two questions that the next ones take up. The first is whether other known strategies would do as well on the same exchange. The second is whether the same reversal happens <a href="/studies/asia-before-the-open">every night in Asian stocks</a>.</p>
+  </section>
+</Study>

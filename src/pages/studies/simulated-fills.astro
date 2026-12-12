@@ -1,6 +1,7 @@
 ---
-import Base from "../../layouts/Base.astro";
-import Fills from "../../components/Fills.astro";
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Orders from "../../components/Orders.astro";
 import Bars from "../../components/Bars.astro";
 import probe from "../../data/probe.json";
 import sim from "../../data/sim.json";
@@ -21,124 +22,106 @@ const hist = Array.from({ length: (hi - lo) / w }, (_, k) => {
   return { v: n, label: a % 15 === 0 ? neg(a) : undefined, tip: `${neg(a)} to ${neg(a + w)} bp\n${n} ${n === 1 ? "fill" : "fills"}` };
 });
 ---
-<Base title="Passive orders outside market hours, by Tan Chun Yee" description={`A strategy that made ${Math.round(s.net_bp)} bp a fill in simulation. With real orders, ${probe.filled} of ${probe.through} filled where the simulator assumed all of them would.`}>
-  <article class="page">
-    <h1>Passive orders outside market hours: simulated and real fills</h1>
-    <p class="lede">In simulation this strategy made {Math.round(s.net_bp)}&nbsp;bp a fill over {s.fills} fills. The result depended on how often passive orders fill, so before trading at size I tested that with real one-share orders, at a cost of about ${total}. The simulator would have filled all {probe.through} orders that the market traded past. {probe.filled} of them filled, and I dropped the strategy.</p>
+<Study slug="simulated-fills" sections={[["background", "Background"], ["strategy", "Strategy"], ["simulation", "Simulation"], ["problem", "The weak assumption"], ["test", "Testing it with real orders"], ["filled", "How many orders filled"], ["edge", "Profit on the orders that filled"], ["stop", "The stop on 9 December"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>US stocks trade before the market opens, after it closes and overnight. Far fewer people trade at those times, so one large order can push a price away from its fair value for a short while.</p>
+    <p>There are two ways to trade. You can accept a price that someone is already offering, which happens immediately. Or you can leave an order at a price you choose and wait for someone to trade with you. A waiting order gets a better price, but it may never be filled. This study is about waiting orders.</p>
+  </section>
 
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <ol>
+      <li>Work out a fair price for each US stock from its contract on Hyperliquid, which trades at all hours and has a smaller gap between buying and selling prices at these times.</li>
+      <li>Leave an order to buy 75&nbsp;<Term k="bp">bp</Term> (0.75%) below that price, or to sell 75&nbsp;bp above it. Move the order as the fair price moves.</li>
+      <li>If someone trades against the order, immediately make the opposite trade on Hyperliquid. This <Term k="hedge">hedge</Term> means a later move in the stock matters very little.</li>
+      <li>Close both trades as the stock returns to its fair price.</li>
+    </ol>
+  </section>
+
+  <section id="simulation">
+    <h2>Simulation</h2>
+    <p>I recorded trades and quotes from both markets for a week that played no part in designing the strategy, then replayed them. The simulated strategy made {Math.round(s.net_bp)}&nbsp;bp a fill after costs, over {s.fills} fills. With money limited to $7,700 it took {s.cap_fills} of those and made ${num(s.cap_pnl)} in five days, or 32%.</p>
     <figure>
-      <Fills />
-      <figcaption>All {probe.through} orders in time order, 7 to 9 December 2026. Height is how far past my price the market traded.<br /><span class="real">Filled</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>
+      <Bars bars={s.days.map((d) => ({ v: d.pnl, label: `${weekday(d.day)} ${day(d.day)}`, tip: `${day(d.day)}\n$${d.pnl} simulated profit` }))} min={0} max={750} ticks={[0, 250, 500, 750]} prefix="$" height="13rem" gap={25}
+        label={`Simulated profit per day, totalling ${s.cap_pnl} dollars over five days.`} />
+      <figcaption>Simulated profit per day after costs, with $7,700 of capital.</figcaption>
+    </figure>
+    <p>A return that high usually points to a mistake in the simulation, so I went looking for one.</p>
+  </section>
+
+  <section id="problem">
+    <h2>The weak assumption</h2>
+    <p>The simulation used real recorded prices, but it had to guess which of my orders would be filled. It assumed that if the market traded at a price beyond mine, my order was filled too.</p>
+    <p>During normal hours that is reasonable. US rules stop a trade from skipping a better price shown on another exchange. Outside normal hours that protection does not apply. A trade can happen at a worse price in one place while my order waits in another.</p>
+    <p>Every profit figure above rests on this assumption, and recorded data can’t settle it. Only real orders can.</p>
+  </section>
+
+  <section id="test">
+    <h2>Testing it with real orders</h2>
+    <p>I kept real orders for one share each waiting on up to 12 stocks, and logged every time the market traded past one of them. The rule for continuing was set in advance: at least 30 orders traded past, and most of them filled. The test would also stop itself after losing $60.</p>
+    <p>I counted a trade only if my broker’s own order book showed that the price had reached my order. This favours the simulator, because it leaves out trades in places my order could not have reached.</p>
+    <p>I started 75&nbsp;bp from the fair price and moved to 40&nbsp;bp after the first morning, because at 75&nbsp;bp it would have taken weeks to collect 30 cases. Over two and a half days the program placed {num(probe.orders)} orders and changed their prices {num(probe.replaces)} times.</p>
+  </section>
+
+  <section id="filled">
+    <h2>How many orders filled</h2>
+    <p>The market traded past {probe.through} of my orders. The simulator would have filled all {probe.through}. In the real market {probe.filled} of them filled within five seconds.</p>
+    <figure>
+      <Orders />
+      <figcaption>Each bar is one order that the market traded past. <span class="real">Filled in the market</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>
       <details>
         <summary>The {probe.through} orders as a table</summary>
         <div class="scroll"><table>
-          <thead><tr><th>Time (ET)</th><th>Stock</th><th>Side</th><th>Session</th><th class="num">Traded past my price</th><th>Filled</th></tr></thead>
+          <thead><tr><th>Time (New York)</th><th>Stock</th><th>Side</th><th>Session</th><th class="num">Traded past my price by</th><th>Filled</th></tr></thead>
           <tbody>{probe.events.map((e) => <tr><td>{day(e.t)}, {e.t.slice(11)}</td><td>{e.sym}</td><td>{e.side}</td><td>{names[e.session]}</td><td class="num">{e.through_bp.toFixed(1)} bp</td><td>{e.filled ? "Yes" : "No"}</td></tr>)}</tbody>
         </table></div>
       </details>
     </figure>
+    <p>That is {pct(probe.filled / probe.through)}, which fails the rule I had set. With a sample this small the true rate could be anywhere from {Math.round(probe.ci[0] * 100)}% to {pct(probe.ci[1])}. Waiting an hour instead of five seconds only raises the count to {probe.grace["3600"]}.</p>
+    <table>
+      <thead><tr><th>Session</th><th class="num">Traded past</th><th class="num">Filled</th><th class="num">Rate</th><th class="num">95% interval</th></tr></thead>
+      <tbody>{groups.map((g) => <tr><td>{g.name}</td><td class="num">{g.through}</td><td class="num">{g.filled}</td><td class="num">{pct(g.filled / g.through)}</td><td class="num">{Math.round(g.ci[0] * 100)}–{pct(g.ci[1])}</td></tr>)}</tbody>
+    </table>
+    <p>No overnight order filled at any point in the test. The simulator was also wrong in the other direction. Of my {probe.n_fills} fills in total, {probe.fills_without_through} came without a confirmed trade past my price beforehand, so the simulator would have missed them.</p>
+  </section>
 
-    <section>
-      <h2>Strategy</h2>
-      <div>
-        <p>US stocks trade before the open, after the close and overnight, with far fewer buyers and sellers than in normal hours. A large order in that market can push the price away from fair value for a short time.</p>
-        <p>The strategy rests an order 75 bp from fair value (a basis point is 0.01%) and waits for someone to push the price into it. Fair value comes from Hyperliquid, where contracts on the same stocks trade around the clock with tighter spreads. After a fill it hedges on Hyperliquid straight away, then closes both sides as the price recovers.</p>
-      </div>
-    </section>
+  <section id="edge">
+    <h2>Profit on the orders that filled</h2>
+    <p>Most orders were placed {probe.quoted_bp}&nbsp;bp from the fair price. By the time they filled, the fair price had usually moved towards mine, and the average advantage left was {Math.round(probe.edge_mean)}&nbsp;bp. In {probe.edge_nonpos} of the {probe.n_fills} fills there was none.</p>
+    <figure>
+      <Bars real edge bars={hist} min={0} max={14} ticks={[0, 5, 10]} gap={3} height="14rem"
+        vlines={[{ at: (probe.edge_mean - lo) / (hi - lo), text: `Average ${Math.round(probe.edge_mean)} bp`, side: "left" }, { at: (probe.quoted_bp - lo) / (hi - lo), text: `Quoted ${probe.quoted_bp} bp` }]}
+        label={`Histogram of distance from fair price at each of ${probe.n_fills} fills. The average is ${probe.edge_mean} bp against ${probe.quoted_bp} bp quoted.`} />
+      <figcaption>Number of fills by distance from the fair price at the moment of the fill, in bp.</figcaption>
+    </figure>
+    <p>This happens because the orders most likely to fill are the ones whose price has just become out of date. Traders call it adverse selection.</p>
+    <p>Hedging cost another {Math.round(probe.hedge_slip_mean)}&nbsp;bp on average. Commission came to {Math.round(probe.commission_bp)}&nbsp;bp because my broker charges at least $0.99 an order, which is a lot on one share. Larger orders would cut the commission but leave the fill rate as it is.</p>
+  </section>
 
-    <section>
-      <h2>Simulation</h2>
-      <div>
-        <p>I recorded trades and quotes from both markets for a week that played no part in designing the strategy, then replayed them. It made {Math.round(s.net_bp)}&nbsp;bp a fill after costs. With capital limited to $7,700 it took {s.cap_fills} fills and made ${num(s.cap_pnl)} in five days, or 32%.</p>
-        <figure>
-          <Bars bars={s.days.map((d) => ({ v: d.pnl, label: `${weekday(d.day)} ${day(d.day)}`, tip: `${day(d.day)}\n$${d.pnl} simulated profit` }))} min={0} max={750} ticks={[0, 250, 500, 750]} prefix="$" height="12rem" gap={25}
-            label={`Simulated profit per day, totalling ${s.cap_pnl} dollars over five days.`} />
-          <figcaption>Simulated profit per day after costs, with $7,700 of capital.</figcaption>
-        </figure>
-        <p>A return that high usually points to a mistake in the simulation. Prices came from recorded data, but fills were assumed: if a trade printed past my price, the simulator filled my order.</p>
-        <p>That assumption is weak outside normal hours. The US rule that stops a trade from skipping a better displayed price on another exchange applies only during the regular session. At other times a trade can print at a worse price than mine on one venue while my order waits on another.</p>
-      </div>
-    </section>
+  <section id="stop">
+    <h2>The stop on 9 December</h2>
+    <p>The market dropped at 16:40 New York time and seven of my buy orders filled within {probe.burst_span_s} seconds. Four of the hedges for them did not go through, the loss went over the $60 limit, and the program shut itself down as designed.</p>
+    <table>
+      <thead><tr><th>Time</th><th>Stock</th><th class="num">Distance from fair price at the fill</th></tr></thead>
+      <tbody>{probe.burst.map((b) => <tr><td>{b.t}</td><td>{b.sym}</td><td class="num">{neg(b.edge_bp.toFixed(1))} bp</td></tr>)}</tbody>
+    </table>
+    <p>The strategy will always be exposed to this. When one large order moves one stock, the price tends to come back. When the whole market moves, every order on that side fills together and there may be no recovery.</p>
+  </section>
 
-    <section>
-      <h2>Live test</h2>
-      <div>
-        <p>I kept one-share orders resting on up to 12 stocks and logged every trade that went past them. The rule for continuing was set in advance: at least 30 orders traded past, and most of them filled. The test would also stop itself after losing $60.</p>
-        <p>A trade counted only if my broker’s own order book showed that the price had reached my order. This favours the simulator, since it leaves out trades reported from venues my order could not have reached.</p>
-        <p>I started at 75 bp from fair value and moved to 40 bp after the first morning, because at 75 bp it would have taken weeks to collect 30 cases. Over two and a half days the program placed {num(probe.orders)} orders and changed prices {num(probe.replaces)} times.</p>
-      </div>
-    </section>
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>The test covers {probe.through} orders over two and a half days, and {net} of them were in one stock, Cloudflare (NET).</li>
+      <li>The real orders sat mostly 40&nbsp;bp from the fair price and the simulated ones 75&nbsp;bp. I assumed the share that fill does not depend much on that distance and did not test it.</li>
+      <li>The simulated week and the live days were different days.</li>
+      <li>It covers one broker. The overnight result may reflect where that broker sends its orders.</li>
+    </ul>
+  </section>
 
-    <section>
-      <h2>Fill rate</h2>
-      <div>
-        <p>The market traded past {probe.through} orders and {probe.filled} filled within five seconds. That is {pct(probe.filled / probe.through)}, with a 95% interval of {Math.round(probe.ci[0] * 100)}–{pct(probe.ci[1])}, which fails the rule above. Allowing an hour instead of five seconds raises the count to {probe.grace["3600"]}.</p>
-        <table class="fit">
-          <thead><tr><th>Session</th><th class="num">Traded past</th><th class="num">Filled</th><th class="num">Rate</th><th class="num">95% interval</th></tr></thead>
-          <tbody>{groups.map((g) => <tr><td>{g.name}</td><td class="num">{g.through}</td><td class="num">{g.filled}</td><td class="num">{pct(g.filled / g.through)}</td><td class="num">{Math.round(g.ci[0] * 100)}–{pct(g.ci[1])}</td></tr>)}</tbody>
-        </table>
-        <p>No overnight order filled at any point in the test. The simulator also missed fills: of {probe.n_fills} in total, {probe.fills_without_through} came without a confirmed trade past my price beforehand.</p>
-      </div>
-    </section>
-
-    <section>
-      <h2>Edge on the fills</h2>
-      <div>
-        <p>Most orders were placed {probe.quoted_bp}&nbsp;bp from fair value. By the time they filled, fair value had usually moved towards my price, and the average edge was {Math.round(probe.edge_mean)}&nbsp;bp. In {probe.edge_nonpos} of {probe.n_fills} fills it was zero or negative.</p>
-        <figure>
-          <Bars real edge bars={hist} min={0} max={14} ticks={[0, 5, 10]} gap={3} height="13rem"
-            vlines={[{ at: (probe.edge_mean - lo) / (hi - lo), text: `Average ${Math.round(probe.edge_mean)} bp`, side: "left" }, { at: (probe.quoted_bp - lo) / (hi - lo), text: `Quoted ${probe.quoted_bp} bp` }]}
-            label={`Histogram of edge against fair value at each of ${probe.n_fills} fills. The average is ${probe.edge_mean} bp against ${probe.quoted_bp} bp quoted.`} />
-          <figcaption>Number of fills by distance from fair value at the moment of the fill, in bp.</figcaption>
-        </figure>
-        <p>Hedging cost another {Math.round(probe.hedge_slip_mean)}&nbsp;bp on average. Commission came to {Math.round(probe.commission_bp)}&nbsp;bp because my broker charges at least $0.99 an order, which is a lot on one share. Larger orders would cut the commission but leave the fill rate as it is.</p>
-      </div>
-    </section>
-
-    <section>
-      <h2>Stop on 9 December</h2>
-      <div>
-        <p>The market dropped at 16:40 ET and seven of my buy orders filled within {probe.burst_span_s} seconds. Four of the hedges for them did not go through, the loss went over the $60 limit, and the program shut itself down.</p>
-        <table class="fit">
-          <thead><tr><th>Time (ET)</th><th>Stock</th><th class="num">Edge at fill</th></tr></thead>
-          <tbody>{probe.burst.map((b) => <tr><td>{b.t}</td><td>{b.sym}</td><td class="num">{neg(b.edge_bp.toFixed(1))} bp</td></tr>)}</tbody>
-        </table>
-        <p>The strategy is exposed to this by design. When one large order moves one stock, the price tends to come back. When the whole market moves, every order on that side fills together and there may be no recovery.</p>
-      </div>
-    </section>
-
-    <section>
-      <h2>Limits of the test</h2>
-      <ul>
-        <li>It covers {probe.through} orders over two and a half days, and {net} of them were in one stock, Cloudflare (NET).</li>
-        <li>The live orders sat mostly 40 bp from fair value and the simulated ones 75 bp. I assumed the fill rate does not depend much on that distance and did not test it.</li>
-        <li>The simulated week and the live days were different days.</li>
-        <li>It covers one broker. The overnight result may reflect where that broker sends its orders.</li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Conclusion</h2>
-      <div>
-        <p>I dropped the strategy. The test cost about ${total}, of which ${Math.round(probe.commission_usd)} was commission, and the next step would have been to trade with up to $5,000.</p>
-        <p>I had worked on how the strategy closes its trades before checking whether its orders would fill at all. The fill assumption should have been tested first, because every other number depended on it.</p>
-      </div>
-    </section>
-
-    <p class="back"><a href="/">All studies</a></p>
-  </article>
-</Base>
-<style>
-  article { padding-top: clamp(1.25rem, 3vw, 2.25rem); }
-  h1 { font-size: clamp(2.1rem, 4.8vw, 3.6rem); max-width: 16em; }
-  .lede { max-width: 48rem; margin-top: 1.4rem; font-size: clamp(1.2rem, 1.9vw, 1.375rem); line-height: 1.45; }
-  article > figure { margin-top: 2.5rem; }
-  section { display: grid; grid-template-columns: 13rem minmax(0, 44rem); gap: 0.7rem 2.5rem; margin-top: 2.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
-  h2 { font-size: 1.5rem; line-height: 1.2; }
-  section p + p { margin-top: 0.85rem; }
-  section figure, .fit { margin-block: 1.4rem; }
-  ul { padding-left: 1.1rem; display: grid; gap: 0.5rem; }
-  li::marker { color: var(--text-2); }
-  .back { margin-top: 3rem; }
-  @media (max-width: 52rem) { section { grid-template-columns: minmax(0, 1fr); } .fit { font-size: 0.8125rem; } .fit th { font-size: 0.8125rem; } .fit th, .fit td { padding-right: 0.7rem; } .fit th { white-space: normal; vertical-align: bottom; } section figure, section div { min-width: 0; } }
-</style>
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>I dropped the strategy. The test cost about ${total}, of which ${Math.round(probe.commission_usd)} was commission, and the next step would have been to trade with up to $5,000.</p>
+    <p>I had worked on how the strategy closes its trades before checking whether its orders would fill at all. The fill assumption should have been tested first, because every other number depended on it.</p>
+  </section>
+</Study>

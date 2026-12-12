@@ -1,0 +1,92 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import Checks from "../../components/Checks.astro";
+import d from "../../data/exdiv.json";
+import { sg, num, pct, long } from "../../data/format";
+
+const bp = (v: number) => Math.round(v);
+const e = d.example;
+const positive = d.years.filter((y) => y.net_bp > 0).length;
+const text: Record<string, string> = {
+  rule: "The rule as described", early: "2015 to 2020", late: "2021 to 2026", no_best5: "Without the five stocks that made the most",
+  other: "Companies only", reit: "Property and other trusts only", close: "Sell at the end of the day instead of the opening",
+};
+const checks = Object.entries(text).map(([k, t]) => ({ ...d.checks.find((c) => c.name === k)!, text: t }));
+---
+<Study slug="singapore-dividends" sections={[["background", "Background"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["size", "How much it could make"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>When a company pays a dividend, only people who hold its shares before a set date receive it. That date is called the ex-dividend date. A share bought on or after it no longer comes with the payment, so in theory its price should open lower by the amount of the dividend.</p>
+    <p>If the price falls by less than that, someone who buys the day before and sells at the opening keeps the difference. They lose a little on the share and receive a larger dividend.</p>
+    <p>The Singapore Exchange suits this trade because it starts and ends each day with an auction. All orders in an auction trade at one price, so there is no gap between buying and selling prices to pay. The only cost is the fee.</p>
+  </section>
+
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <ol>
+      <li>Find shares that go ex-dividend tomorrow, pay at least 2% of their price, and normally trade at least S$1&nbsp;million a day.</li>
+      <li>Buy in today’s closing auction.</li>
+      <li>Sell in tomorrow’s opening auction, and receive the dividend later.</li>
+    </ol>
+  </section>
+
+  <section id="example">
+    <h2>One trade as an example</h2>
+    <p>The bank OCBC went ex-dividend on {long(e.ex)} 2026. I chose it because its result is close to the average.</p>
+    <table>
+      <tbody>
+        <tr><th>Buy at the previous day’s close</th><td class="num">S${e.close.toFixed(2)}</td></tr>
+        <tr><th>Sell at the opening</th><td class="num">S${e.open.toFixed(2)}</td></tr>
+        <tr><th>Loss on the share</th><td class="num">S${(e.close - e.open).toFixed(2)}, or {pct(e.drop)} of the dividend</td></tr>
+        <tr><th>Dividend received</th><td class="num">S${e.dividend.toFixed(2)}</td></tr>
+        <tr><th>Gain per share before fees</th><td class="num">S${(e.dividend - (e.close - e.open)).toFixed(2)}, or {e.gross_bp} bp</td></tr>
+        <tr><th>Result after {e.gross_bp - e.net_bp} bp of fees</th><td class="num"><strong>{sg(e.net_bp)} bp</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>This was one of 25 ideas I tested on the Singapore market, covering index funds, foreign shares listed in Singapore, shares quoted in two currencies, and gold. It was the only one with a clear profit after costs.</p>
+    <p>I collected about 40,000 company announcements from the exchange and extracted the dividend dates and amounts. I checked those against a second source, Yahoo Finance, and kept only the stocks where the two agreed on at least half of their dividends. That left {num(d.universe)} dividend events in 321 stocks, and {d.events} of them met the rule.</p>
+    <p>Every trade pays 16&nbsp;<Term k="bp">bp</Term> (0.16%) in fees. The main risk in the test is that a listed opening price may not be one I could have traded at, which is why the rule leaves out shares that rarely trade.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>The rule made {bp(d.net_bp)}&nbsp;bp an event after fees, with a <Term k="t">t-statistic</Term> of {d.t.toFixed(1)}. {pct(d.hit)} of the trades made money, and {positive} of the {d.years.length} years were profitable.</p>
+    <figure>
+      <Bars points bars={d.years.map((y) => ({ v: y.net_bp, se: y.se, label: `’${String(y.year).slice(2)}`, tip: `${y.year}\n${sg(y.net_bp)} bp after fees\n${y.n} events` }))} min={-35} max={85} ticks={[-25, 0, 25, 50, 75]} unit=" bp" height="16rem"
+        label={`Average return per event after fees by year, 2015 to 2026. ${positive} of ${d.years.length} years are positive.`} />
+      <figcaption>Average return per event after fees in each year from 2015 to 2026. The lines show one standard error either side, a measure of how uncertain each average is.</figcaption>
+    </figure>
+    <p>The opening price typically fell by {pct(d.drop)} of the dividend. The rest of the fall came during the day, which is why selling at the end of the day makes nothing.</p>
+    <Checks rows={checks} unit="Events" />
+    <p>I picked the 2% limit after looking at part of the same data, so this is not a clean test of it. To see how much the choice mattered, I tried {d.grid_late.cells} combinations of the two limits on the years from 2021. All of them were profitable, between {bp(d.grid_late.min_bp)} and {bp(d.grid_late.max_bp)}&nbsp;bp an event.</p>
+  </section>
+
+  <section id="size">
+    <h2>How much it could make</h2>
+    <p>The trade has to be done in the opening auction, and in most of these stocks that auction is small. The median is about S${num(Math.round(d.auction_median_sgd / 1000) * 1000)}. A larger order would push the price down and use up the profit.</p>
+    <p>I estimated the yearly profit from the size of each stock’s usual auction. Taking a fifth of the auction gives about S${num(d.capacity_sgd_year[0])} a year. Taking half gives about S${num(d.capacity_sgd_year[1])}, though an order that large would probably move the price.</p>
+    <p>The largest auctions are in companies such as DBS and Singtel, where the effect was weakest.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>I have not traded this, so I don’t know what prices real orders would get.</li>
+      <li>The auction sizes come from five ordinary trading days. Auctions on ex-dividend days may be larger, which would raise the estimate above.</li>
+      <li>Five stocks made a large share of the profit. Without them the average falls to {bp(d.checks.find((c) => c.name === "no_best5")!.net_bp)}&nbsp;bp.</li>
+      <li>About two thirds of the events fall in April, May, July and August, so the money would sit unused for much of the year.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>Singapore shares do tend to open too high on ex-dividend days. The effect lasted through 12 years of data and did not depend on the exact limits I chose. It is too small to be more than a side project, so I did not trade it.</p>
+    <p>I went back to Hyperliquid for the next study, where the <a href="/studies/asia-before-the-open">weekend idea might apply every night</a>.</p>
+  </section>
+</Study>

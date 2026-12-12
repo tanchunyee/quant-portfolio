@@ -1,0 +1,10 @@
+---
+// Shared by the home page and the weekend study.
+import Path from "./Path.astro";
+import r from "../data/reopen.json";
+const days = ["Friday", "Saturday", "Sunday", "Monday"];
+const tips = r.path.map((v, h) => `${days[Math.floor((20 + h) / 24)]} ${String((20 + h) % 24).padStart(2, "0")}:00 New York time\n${Math.round(v)} bp from Friday's price`);
+---
+<Path values={r.path} tips={tips} max={125} ticks={[0, 50, 100]} trade={[48, 49]} tradeText="Trade: 20:00 to 21:00"
+  labels={[{ at: 0, text: "Fri 20:00" }, { at: 24, text: "Sat 20:00" }, { at: 48, text: "Sun 20:00" }, { at: 60, text: "Mon 08:00" }]}
+  label={`Average price path of the traded stocks. The move builds to ${Math.round(r.path[47])} bp by 19:00 on Sunday, then falls from ${Math.round(r.path[48])} to ${Math.round(r.path[49])} bp between 20:00 and 21:00.`} />

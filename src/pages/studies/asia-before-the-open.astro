@@ -1,0 +1,145 @@
+---
+import Study from "../../layouts/Study.astro";
+import Term from "../../components/Term.astro";
+import Bars from "../../components/Bars.astro";
+import Intervals from "../../components/Intervals.astro";
+import Checks from "../../components/Checks.astro";
+import AsiaPath from "../../components/AsiaPath.astro";
+import a from "../../data/asia.json";
+import live from "../../data/live.json";
+import { asiaPnl } from "../../data/studies";
+import { sg, usd, neg, long, date, books } from "../../data/format";
+
+const bp = (v: number) => Math.round(v);
+const e = a.example;
+const get = (k: string) => a.checks.find((c) => c.name === k)!;
+const company: Record<string, string> = {
+  HYUNDAI: "Hyundai Motor", SKHX: "SK Hynix", SMSN: "Samsung Electronics", SOFTBANK: "SoftBank", KIOXIA: "Kioxia",
+  CXMT: "CXMT", UNITREE: "Unitree", ZHIPU: "Zhipu", MINIMAX: "MiniMax", GIGADEV: "GigaDevice",
+};
+const worst = get("worst_leave_one_out") as { without?: string };
+const text: Record<string, string> = {
+  rule: "The rule as described", first: "First half of the days", second: "Second half of the days", krjp: "Korea and Japan only", cn: "China and Hong Kong only",
+  thr150: "Trade moves of 150 bp or more", thr200: "Trade moves of 200 bp or more", cost3: "Costs three times as high", worst_leave_one_out: `Leaving out ${company[worst.without!]}, which hurts t the most`,
+};
+const checks = Object.entries(text).map(([k, t]) => ({ ...get(k), text: t }));
+const c = a.classes;
+const classRows = [
+  { name: "Normal day", k: c.normal }, { name: "After a weekend", k: c.weekend }, { name: "After a holiday", k: c.holiday }, { name: "Market closed", k: c.placebo },
+].map(({ name, k }) => ({ name, note: `${k.n} trades`, mean: k.mean, se: k.se, tip: `${name}\n${sg(k.mean)} bp average, ${k.n} trades\nt = ${neg(k.t.toFixed(1))}, ${Math.round(k.hit * 100)}% won` }));
+const mine = live.sessions.filter((s) => s.book !== "reopen");
+const of = (b: string) => mine.filter((s) => s.book === b);
+const bad = mine.reduce((p, s) => (s.pnl < p.pnl ? s : p));
+const avgCost = (get("rule").net_bp - get("cost3").net_bp) / 2;
+---
+<Study slug="asia-before-the-open" sections={[["background", "Background"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["closed", "A test with the market closed"], ["live", "Live trading"], ["luck", "Bad luck or no edge"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+  <section id="background">
+    <h2>Background</h2>
+    <p>The <a href="/studies/weekend-moves">weekend study</a> found that when a stock’s contract trades on Hyperliquid without an outside price, part of its movement later reverses. US stocks are in that position only at weekends. Korean, Japanese, Chinese and Hong Kong stocks are in it every night, for about 17 hours, because their home exchanges keep shorter hours.</p>
+    <p>If the same thing happens overnight, there would be a chance to trade it almost every day.</p>
+    <figure>
+      <AsiaPath />
+      <figcaption>Average price of {a.path_n} trades in Korean and Japanese stocks, after removing the part explained by the local index. Times are for Seoul and Tokyo, and trades after a weekend are left out. As in the weekend chart, every overnight move is flipped to point up, so only the fall after 08:00 is a result.</figcaption>
+    </figure>
+  </section>
+
+  <section id="strategy">
+    <h2>Strategy</h2>
+    <p>The rule is the same for all ten stocks. For Korea and Japan, in local time:</p>
+    <ol>
+      <li>At 07:00, measure how far the stock’s contract has moved since 16:00 the previous day.</li>
+      <li>Remove the part explained by a contract on the local index, based on how the two moved together over the last 40 days.</li>
+      <li>If what is left is 100&nbsp;<Term k="bp">bp</Term> (1%) or more, bet against it at 08:00. Early orders and trading in the home market start around then.</li>
+      <li>Close the trade at 09:00, when the home exchange opens.</li>
+    </ol>
+    <p>Chinese and Hong Kong stocks use the hour from 09:00 to 10:00 in Hong Kong. Their exchanges open at 09:30, so these trades are held through the opening. They also use a US index, because no local one was available.</p>
+  </section>
+
+  <section id="example">
+    <h2>One trade as an example</h2>
+    <p>The Korean chip maker SK Hynix on {long(e.day)}. I chose it because its result is close to the average trade.</p>
+    <table>
+      <tbody>
+        <tr><th>Contract’s overnight move</th><td class="num">{sg(e.move_bp / 100, 1)}%</td></tr>
+        <tr><th>Korean index contract over the same time</th><td class="num">{sg(e.index_bp / 100, 1)}%</td></tr>
+        <tr><th>Part the index doesn’t explain, given that the stock usually moves {e.beta.toFixed(1)} times as much</th><td class="num">{sg(e.signal_bp / 100, 1)}%</td></tr>
+        <tr><th>Trade at 08:00</th><td class="num">Sell</td></tr>
+        <tr><th>Price change from 08:00 to 09:00</th><td class="num">{sg(e.hour_bp / 100, 1)}%</td></tr>
+        <tr><th>Result after {bp(e.cost_bp)} bp of costs</th><td class="num"><strong>{sg(e.net_bp)} bp</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="method">
+    <h2>How I tested it</h2>
+    <p>I used hourly prices from {long(a.first)} to {long(a.last)} 2026. The method follows the weekend study. The signal is fixed an hour before the trade, each stock pays its own fee and <Term k="halfspread">spread</Term>, and the <Term k="t">t-statistic</Term> counts days instead of trades.</p>
+    <p>All ten stocks share one rule, so none of them got settings chosen to suit it.</p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>The rule made {bp(a.net_bp)} bp a trade after costs over {a.trades} trades, with a t-statistic of {a.t.toFixed(1)}. A typical trade made less than that. The median was {bp(a.median_bp)} bp, because a small number of large wins pull the average up.</p>
+    <Checks rows={checks} unit="Trades" />
+    <p>The result does not depend on one stock, one half of the period or low costs. All ten stocks were profitable on average, but several are thinly traded, and the strongest results came from some of the thinnest.</p>
+    <details>
+      <summary>Results for each stock</summary>
+      <div class="scroll"><table>
+        <thead><tr><th>Stock</th><th class="num">Trades</th><th class="num">Average before costs</th><th class="num">Costs</th></tr></thead>
+        <tbody>{a.names.map((n) => <tr><td>{company[n.name]}</td><td class="num">{n.n}</td><td class="num">{n.gross} bp</td><td class="num">{n.cost.toFixed(1)} bp</td></tr>)}</tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section id="closed">
+    <h2>A test with the market closed</h2>
+    <p>My explanation is that prices reverse because the home market is about to open. If so, nothing should happen at the same hour on days when the home market stays closed for a holiday. I ran the same rule on those days.</p>
+    <figure>
+      <Intervals rows={classRows} min={-40} max={230} ticks={[0, 100, 200]}
+        label={`Average reversal by type of day. Normal ${c.normal.mean} bp, after a weekend ${c.weekend.mean}, after a holiday ${c.holiday.mean}, home market closed ${c.placebo.mean}.`} />
+      <figcaption>Average reversal per trade before costs. Each line is a 95% interval, the range that the true average is likely to be in.</figcaption>
+    </figure>
+    <p>There was no reversal on those days, which fits the explanation. There were only {c.placebo.n} such trades, so I treat this as supporting evidence and not as proof.</p>
+  </section>
+
+  <section id="live">
+    <h2>Live trading</h2>
+    <p>I traded the rule with real money from 18 November to 3 December, first with about $775 and then with about $3,100. It lost ${Math.abs(asiaPnl).toFixed(2)} over {mine.length} sessions.</p>
+    <figure>
+      <Bars real bars={mine.map((s, k) => ({ v: s.pnl, label: k === 0 || k === 2 || k === mine.length - 1 ? date(s.session) : undefined, tip: `${date(s.session)}, ${books[s.book]}\n${usd(s.pnl)}` }))} min={-235} max={70} ticks={[-200, -150, -100, -50, 0, 50]} prefix="$" height="16rem"
+        label={`Profit or loss in each of ${mine.length} live sessions, totalling ${asiaPnl.toFixed(2)} dollars.`} />
+      <figcaption>Profit or loss in each session after fees.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th>Group</th><th class="num">Sessions</th><th class="num">Profit or loss</th></tr></thead>
+      <tbody>{(["krjp", "cn"] as const).map((b) => <tr><td>{books[b]}</td><td class="num">{of(b).length}</td><td class="num">{usd(live.by_book[b])}</td></tr>)}</tbody>
+    </table>
+    <p>Most of the loss came from one session. On {long(bad.session)} the strategy had bought four Chinese and Hong Kong stocks. When Hong Kong opened at 09:30, two artificial intelligence companies, Zhipu and MiniMax, fell sharply, and the session lost ${Math.abs(bad.pnl).toFixed(0)}. I cut the size of those trades that day and paused the group on 20 November.</p>
+    <p>Costs were also higher than I had assumed. Opening and closing a trade cost about 19 bp in total, measured up to 26 November, against an average of {bp(avgCost)} bp in the backtest. The main reason was that my orders were large compared with what was on offer in the thinner stocks.</p>
+  </section>
+
+  <section id="luck">
+    <h2>Bad luck or no edge</h2>
+    <p>Korea and Japan ended with five losing sessions in a row. Before pausing I checked three things:</p>
+    <ul>
+      <li>Was it my trading program? No. Running the backtest rule on the same days gave a similar loss, so the program had done what the rule said.</li>
+      <li>Was the loss unusually large? No. In the backtest, about one time in four a run of nine sessions contained a fall at least that big. A run of five losses was rare, at about 1%.</li>
+      <li>Does it prove the edge is gone? No. Nine sessions slightly favour “no edge” over “full edge”, by about two to one. I estimated that it would take around 46 sessions to tell them apart.</li>
+    </ul>
+    <p>I paused Korea and Japan on 3 December.</p>
+  </section>
+
+  <section id="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>The backtest uses hourly prices. I had recorded order books for only 23 of the Korean and Japanese trades. Those made about 48 bp at prices I could have traded at, which is positive but too few to rely on.</li>
+      <li>The Chinese and Hong Kong stocks had only 37 to 71 days of history each.</li>
+      <li>The test includes nights with company results. Those moves often reflect real news and don’t reverse.</li>
+    </ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>Conclusion</h2>
+    <p>The backtest was the strongest of the five studies and the live result was the worst. With {mine.length} sessions I can’t say which is closer to the truth. Live trading did show two weaknesses that the backtest had understated. Costs in thin stocks were higher, and a single bad opening could undo many small gains.</p>
+    <p>In the next study I tested the weakest assumption with real orders <a href="/studies/simulated-fills">before trading at size</a>.</p>
+  </section>
+</Study>

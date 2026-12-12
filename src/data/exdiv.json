@@ -1,4 +1,65 @@
 {
+ "checks": [
+  {
+   "name": "rule",
+   "n": 355,
+   "net_bp": 34.0,
+   "t": 5.8
+  },
+  {
+   "name": "early",
+   "n": 142,
+   "net_bp": 26.1,
+   "t": 2.7
+  },
+  {
+   "name": "late",
+   "n": 213,
+   "net_bp": 39.3,
+   "t": 5.3
+  },
+  {
+   "name": "no_best5",
+   "n": 311,
+   "net_bp": 18.6,
+   "t": 3.6
+  },
+  {
+   "name": "reit",
+   "n": 89,
+   "net_bp": 15.6,
+   "t": 1.9
+  },
+  {
+   "name": "other",
+   "n": 266,
+   "net_bp": 40.1,
+   "t": 5.5
+  },
+  {
+   "name": "close",
+   "n": 355,
+   "net_bp": -4.3,
+   "t": -0.4
+  }
+ ],
+ "grid_late": {
+  "min_bp": 19.8,
+  "max_bp": 84.3,
+  "min_t": 2.0,
+  "cells": 16
+ },
+ "example": {
+  "name": "OCBC",
+  "ex": "2026-04-23",
+  "dividend": 0.58,
+  "close": 22.59,
+  "open": 22.12,
+  "drop": 0.81,
+  "gross_bp": 49,
+  "net_bp": 33
+ },
+ "hit": 0.64,
  "events": 355,
  "universe": 3762,
  "stocks": 67,

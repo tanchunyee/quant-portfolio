@@ -26,8 +26,9 @@ const home = Astro.url.pathname === "/";
     <header class="page">
       <a class="name" href="/" aria-current={home ? "page" : undefined}>Tan Chun Yee</a>
       <nav aria-label="Main">
+        <a href="/#background">Background</a>
         <a href="/#studies">Studies</a>
-        <a href="/#live">Live results</a>
+        <a href="/#live">Results</a>
       </nav>
     </header>
     <main id="main"><slot /></main>
@@ -56,16 +57,28 @@ const home = Astro.url.pathname === "/";
         tip.hidden = false;
         place(e.clientX, e.clientY);
       });
-      addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+      const focused = () => {
+        const m = document.activeElement;
+        if (!m?.matches("dfn[data-tip]")) return false;
+        tip.textContent = m.getAttribute("data-tip");
+        tip.hidden = false;
+        const r = m.getBoundingClientRect();
+        place(r.left + r.width / 2, r.top);
+        return true;
+      };
+      document.addEventListener("focusin", focused);
+      document.addEventListener("focusout", () => (tip.hidden = true));
+      addEventListener("scroll", () => { if (!focused()) tip.hidden = true; }, { passive: true });
       document.documentElement.addEventListener("pointerleave", () => (tip.hidden = true));
     </script>
   </body>
 </html>
 <style>
   header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.4rem; }
-  .name { font-weight: 600; }
-  nav { display: flex; gap: 1.4rem; font: 500 0.9375rem/1.4 var(--figure); }
+  .name { font-weight: 600; white-space: nowrap; }
+  nav { display: flex; gap: clamp(0.8rem, 3vw, 1.4rem); font: 500 0.9375rem/1.4 var(--figure); }
   nav a, .name { color: var(--text); padding-block: 0.4rem; text-decoration: none; }
   nav a:hover, .name:hover { text-decoration: underline; }
+  @media (max-width: 24rem) { header { gap: 0.6rem; } nav { gap: 0.7rem; font-size: 0.875rem; } }
   footer { padding-block: 3.5rem 2rem; }
 </style>
