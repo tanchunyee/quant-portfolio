@@ -1,0 +1,37 @@
+---
+// Mean and 95% interval per group, on one horizontal axis.
+interface Row { name: string; note: string; mean: number; se: number; tip: string }
+interface Props { rows: Row[]; min: number; max: number; ticks: number[]; label: string }
+const { rows, min, max, ticks, label } = Astro.props;
+const x = (v: number) => ((v - min) / (max - min)) * 100;
+const s = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v))}`;
+---
+<div class="iv" role="img" aria-label={label}>
+  {rows.map((r) => (
+    <div class="row" data-tip={r.tip}>
+      <p><b>{r.name}</b><span>{r.note}</span></p>
+      <div class="track">
+        <em style={`left:${x(0)}%`}></em>
+        <u style={`left:${x(r.mean - 1.96 * r.se)}%;width:${x(r.mean + 1.96 * r.se) - x(r.mean - 1.96 * r.se)}%`}></u>
+        <i style={`left:${x(r.mean)}%`}></i>
+        <strong style={`left:${x(r.mean)}%`}>{s(r.mean)}</strong>
+      </div>
+    </div>
+  ))}
+  <div class="row axis"><p></p><div class="track">{ticks.map((t) => <span style={`left:${x(t)}%`}>{s(t)}{t === ticks.at(-1) ? " bp" : ""}</span>)}</div></div>
+</div>
+<style>
+  .iv { font: 400 0.875rem/1.35 var(--figure); font-variant-numeric: tabular-nums; }
+  .row { display: grid; grid-template-columns: 11.5rem 1fr; gap: 1rem; align-items: center; min-height: 4.1rem; }
+  .row p { font: inherit; }
+  .row b { display: block; font-weight: 600; }
+  .row p span, .axis { color: var(--ink-2); }
+  .track { position: relative; align-self: stretch; margin-right: 1.5rem; }
+  .track em { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--ink); }
+  .track u { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--ink); }
+  .track i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+  .track strong { position: absolute; top: 50%; transform: translate(-50%, -1.9rem); font-weight: 600; background: var(--paper); padding-inline: 0.2rem; }
+  .axis { min-height: 1.6rem; }
+  .axis .track span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  @media (max-width: 34rem) { .row { grid-template-columns: 7.2rem 1fr; gap: 0.6rem; } }
+</style>

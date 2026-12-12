@@ -1,0 +1,99 @@
+{
+ "trades": 421,
+ "days": 128,
+ "net_bp": 105.6,
+ "median_bp": 59.0,
+ "t": 6.0,
+ "classes": {
+  "normal": {
+   "n": 325,
+   "mean": 101.9,
+   "se": 16.9,
+   "t": 6.0,
+   "hit": 0.68
+  },
+  "weekend": {
+   "n": 93,
+   "mean": 147.1,
+   "se": 36.2,
+   "t": 4.1,
+   "hit": 0.7
+  },
+  "holiday": {
+   "n": 19,
+   "mean": 64.3,
+   "se": 45.2,
+   "t": 1.4,
+   "hit": 0.74
+  },
+  "placebo": {
+   "n": 22,
+   "mean": -3.4,
+   "se": 10.6,
+   "t": -0.3,
+   "hit": 0.36
+  }
+ },
+ "names": [
+  {
+   "name": "ZHIPU",
+   "n": 41,
+   "gross": 347,
+   "cost": 5.0
+  },
+  {
+   "name": "MINIMAX",
+   "n": 42,
+   "gross": 135,
+   "cost": 5.4
+  },
+  {
+   "name": "HYUNDAI",
+   "n": 48,
+   "gross": 133,
+   "cost": 12.3
+  },
+  {
+   "name": "SOFTBANK",
+   "n": 42,
+   "gross": 104,
+   "cost": 15.6
+  },
+  {
+   "name": "CXMT",
+   "n": 26,
+   "gross": 101,
+   "cost": 4.3
+  },
+  {
+   "name": "GIGADEV",
+   "n": 33,
+   "gross": 86,
+   "cost": 17.4
+  },
+  {
+   "name": "KIOXIA",
+   "n": 59,
+   "gross": 73,
+   "cost": 2.7
+  },
+  {
+   "name": "UNITREE",
+   "n": 9,
+   "gross": 70,
+   "cost": 3.9
+  },
+  {
+   "name": "SKHX",
+   "n": 63,
+   "gross": 56,
+   "cost": 2.7
+  },
+  {
+   "name": "SMSN",
+   "n": 58,
+   "gross": 49,
+   "cost": 3.6
+  }
+ ]
+}

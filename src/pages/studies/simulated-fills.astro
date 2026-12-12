@@ -1,0 +1,145 @@
+---
+import Base from "../../layouts/Base.astro";
+import Orders from "../../components/Orders.astro";
+import Bars from "../../components/Bars.astro";
+import DotStack from "../../components/DotStack.astro";
+import probe from "../../data/probe.json";
+import sim from "../../data/sim.json";
+
+const s = sim["75"];
+const day = (d: string) => new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const weekday = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+const num = (v: number) => v.toLocaleString("en-US");
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+const neg = (v: number | string) => String(v).replace("-", "−");
+const names: Record<string, string> = { pre: "Pre-market", post: "Post-market", overnight: "Overnight" };
+const groups = (["pre", "post", "overnight"] as const).map((k) => ({ name: names[k], ...probe.sessions[k] }));
+const net = probe.events.filter((e) => e.sym === "NET").length;
+const total = Math.round((Math.abs(probe.pnl_before_commission) + probe.commission_usd + probe.hedge_fee_usd) / 10) * 10;
+---
+<Base title="A simulated edge that didn’t fill, by Tan Chun Yee" description={`A strategy that earned ${s.net_bp} bp a fill in simulation. With real orders, ${probe.filled} of ${probe.through} filled where the simulator assumed all of them would.`}>
+  <article class="page study">
+    <header>
+      <h1>A simulated edge that didn’t fill</h1>
+      <p class="lede">A strategy earned {Math.round(s.net_bp)} bp a fill over {s.fills} simulated fills. Before trading it at size, I spent about ${total} testing the one assumption it depended on. Where the simulator assumed every order filled, the market filled {probe.filled} of {probe.through}. I dropped the strategy.</p>
+    </header>
+
+    <figure class="wide">
+      <Orders />
+      <figcaption class="fig-text">All {probe.through} orders that the market traded through. Solid vials filled. Hollow vials filled only in the simulator.</figcaption>
+      <details class="data">
+        <summary>Show the {probe.through} orders as a table</summary>
+        <div class="scroll"><table>
+          <thead><tr><th>Time (ET)</th><th>Stock</th><th>Side</th><th>Session</th><th class="num">Traded past my price</th><th>Filled</th></tr></thead>
+          <tbody>{probe.events.map((e) => <tr><td>{day(e.t)}, {e.t.slice(11)}</td><td>{e.sym}</td><td>{e.side}</td><td>{names[e.session]}</td><td class="num">{e.through_bp.toFixed(1)} bp</td><td>{e.filled ? "Yes" : "No"}</td></tr>)}</tbody>
+        </table></div>
+      </details>
+    </figure>
+
+    <section>
+      <h2>The idea</h2>
+      <p>US stocks trade before and after normal hours, and overnight, but there are few buyers and sellers. When somebody sends a large order into that thin market, it can push the price well away from where the stock is really worth, and the price then snaps back.</p>
+      <aside>A basis point, or bp, is 0.01%. On a $1,000 trade, 10 bp is $1.</aside>
+      <p>I wanted to be on the other side of those orders. The plan was to leave a resting order far from fair value, at 75 bp, and wait for someone to push the price into it. For fair value I used Hyperliquid, where contracts on the same stocks trade around the clock with tighter spreads. Once filled, I would hedge there at once, then close both sides as the price recovered.</p>
+    </section>
+
+    <section>
+      <h2>What the simulator said</h2>
+      <p>I recorded a week of trades and quotes from both markets that the strategy had never seen, and replayed it. It made {Math.round(s.net_bp)} bp a fill after costs. Limited to $7,700 of capital, it took {s.cap_fills} fills and made ${num(s.cap_pnl)} in five days.</p>
+      <figure>
+        <Bars bars={s.days.map((d) => ({ v: d.pnl, label: `${weekday(d.day)} ${day(d.day)}`, tip: `${day(d.day)}\n$${d.pnl} simulated profit` }))} min={0} max={750} ticks={[0, 250, 500, 750]} prefix="$" height="13rem"
+          label={`Simulated profit per day, totalling ${s.cap_pnl} dollars over five days.`} />
+        <figcaption class="fig-text">Simulated profit per day after costs, with $7,700 of capital.</figcaption>
+      </figure>
+      <p>That is a 32% return in a week, which is a reason to look for the mistake. Most of the simulation rested on recorded prices. One part was an assumption: if a trade printed past my price, my order would have filled.</p>
+      <aside>During normal hours, US rules stop trades from skipping past a better displayed price on another exchange. Outside those hours, that protection doesn’t apply.</aside>
+      <p>Outside normal hours that is a real leap. A trade can happen on one venue at a worse price than mine while my order sits untouched on another.</p>
+    </section>
+
+    <section>
+      <h2>The test</h2>
+      <p>A better simulator can’t settle this. Only real orders can. So I built a probe that kept one-share orders resting on up to 12 stocks, and logged every trade that went past them.</p>
+      <p>I wrote down the pass mark before I had results: collect at least 30 orders that the market traded through, and go ahead only if most of them filled. I also set a $60 loss limit that would stop the probe by itself.</p>
+      <p>I only counted a trade if my broker’s own order book confirmed that the price had really reached my order. That rule favours the simulator, because it throws out odd trades reported from elsewhere that I had no chance of catching.</p>
+      <aside>I moved the orders from 75 bp to 40 bp from fair value after the first morning. At 75 bp, collecting 30 cases would have taken weeks.</aside>
+      <p>The probe ran for two and a half days, placed {num(probe.orders)} orders and changed their prices {num(probe.replaces)} times.</p>
+    </section>
+
+    <section>
+      <h2>Fewer than half filled</h2>
+      <p>Of {probe.through} orders the market traded through, {probe.filled} filled within five seconds. That is {pct(probe.filled / probe.through)}, with a 95% range of {pct(probe.ci[0])} to {pct(probe.ci[1])}. The test failed.</p>
+      <div class="scroll fit"><table>
+        <thead><tr><th>Session</th><th class="num">Traded through</th><th class="num">Filled</th><th class="num">Rate</th><th class="num">95% range</th></tr></thead>
+        <tbody>{groups.map((g) => <tr><td>{g.name}</td><td class="num">{g.through}</td><td class="num">{g.filled}</td><td class="num">{pct(g.filled / g.through)}</td><td class="num">{Math.round(g.ci[0] * 100)}–{pct(g.ci[1])}</td></tr>)}</tbody>
+      </table></div>
+      <p>The five-second window isn’t the reason. Allowing a full hour only raises the count to {probe.grace["3600"]}.</p>
+      <p>The overnight result is the starkest. Not one order filled in {probe.sessions.overnight.through} tries, and the probe never got an overnight fill of any kind.</p>
+      <p>The simulator was wrong in the other direction too. I had {probe.n_fills} fills in total, and {probe.fills_without_through} of them came with no confirmed trade past my price beforehand. Trades on the tape were a poor guide to my own fills, both ways.</p>
+    </section>
+
+    <section>
+      <h2>The fills I got were worse than quoted</h2>
+      <p>I placed orders {probe.quoted_bp} bp from fair value. By the time they filled, fair value had usually moved towards my price, and the average edge left was {Math.round(probe.edge_mean)} bp. In {probe.edge_nonpos} of the {probe.n_fills} fills there was none left at all.</p>
+      <figure>
+        <DotStack solid dots={probe.fills.map((f) => ({ v: f.edge_bp, tip: `${f.sym} ${f.side}\n${day(f.t)}, ${f.t.slice(11, 16)} ET\n${neg(f.edge_bp.toFixed(1))} bp from fair value` }))} min={-35} max={55} bin={5} ticks={[-30, -15, 0, 15, 30, 45]} unit=" bp"
+          lines={[{ v: probe.edge_mean, text: `Average ${Math.round(probe.edge_mean)}`, side: "left" }, { v: probe.quoted_bp, text: `Quoted ${probe.quoted_bp}`, side: "right" }]}
+          label={`Edge against fair value at the moment of each of ${probe.n_fills} fills. The average is ${probe.edge_mean} bp against ${probe.quoted_bp} bp quoted.`} />
+        <figcaption class="fig-text">Distance from fair value when each of the {probe.n_fills} real fills happened. Below zero, the trade had already gone against me.</figcaption>
+      </figure>
+      <p>Hedging then cost another {Math.round(probe.hedge_slip_mean)} bp per hedge on average. Commission was {Math.round(probe.commission_bp)}&nbsp;bp, but that is mostly because a $0.99 minimum fee is huge on a single share. Trading larger would shrink that cost. It wouldn’t bring back the missed fills.</p>
+    </section>
+
+    <section>
+      <h2>How it ended</h2>
+      <p>At 16:40 ET on 9 December the market dropped, and seven of my buy orders filled within {probe.burst_span_s} seconds. Four of the hedges that should have covered them didn’t go through. The probe hit its loss limit and shut itself down, as designed.</p>
+      <ol class="burst">
+        {probe.burst.map((b) => <li><span>{b.t}</span><b>{b.sym}</b><span>{b.side === "buy" ? "bought" : "sold"}, {Math.abs(b.edge_bp).toFixed(1)} bp {b.edge_bp > 0 ? "better" : "worse"} than fair value</span></li>)}
+      </ol>
+      <p>This is the risk the idea always carried. One large order in one stock snaps back. A drop across the whole market doesn’t, and it fills every order at once.</p>
+    </section>
+
+    <section>
+      <h2>What this doesn’t prove</h2>
+      <ul>
+        <li>The sample is small: {probe.through} orders over two and a half days, and {net} of them in one stock, Cloudflare (NET).</li>
+        <li>The orders sat 40 bp from fair value and the simulated ones 75 bp. I assumed that fill rates don’t depend much on that distance, but I didn’t test it.</li>
+        <li>The simulated week and the live days were different days.</li>
+        <li>It covers one broker. The overnight result may come from where that broker sends its orders. Another broker could do better.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What I took from it</h2>
+      <p>I had spent days improving how the simulated strategy closed its trades before checking whether it could open them. That was the wrong way round. The lesson is to list what a backtest assumes but never measures, and to test those assumptions first, with real orders if that is the only way.</p>
+      <p>It cost about ${total}, of which ${Math.round(probe.commission_usd)} was commission. The next step in the plan was to trade it with up to $5,000.</p>
+    </section>
+
+    <p class="back"><a href="/#studies">See the other four studies</a></p>
+  </article>
+</Base>
+<style>
+  .study { padding-top: clamp(1.5rem, 5vw, 4rem); }
+  header h1 { max-width: 15em; }
+  .lede { max-width: 40rem; margin-top: 1.6rem; font-size: clamp(1.25rem, 2vw, 1.45rem); line-height: 1.45; }
+  .wide { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+  figcaption { margin-top: 1rem; max-width: 42rem; }
+  section { display: grid; grid-template-columns: minmax(0, 38rem) minmax(0, 15rem); column-gap: clamp(2rem, 6vw, 5rem); row-gap: 1.1rem; margin-top: clamp(3rem, 6vw, 4.5rem); }
+  section > * { grid-column: 1; min-width: 0; }
+  section figure { margin-block: 1.25rem; }
+  section > aside { grid-column: 2; height: 0; font: 400 0.875rem/1.5 var(--figure); color: var(--ink-2); padding-top: 0.35rem; }
+  ul { padding-left: 1.1rem; display: grid; gap: 0.6rem; }
+  li::marker { color: var(--ink-3); }
+  .fit { max-height: none; margin-block: 0.5rem; }
+  .fit table { width: 100%; }
+  .fit td { white-space: nowrap; }
+  .fit th:last-child, .fit td:last-child { padding-right: 0; }
+  .burst { list-style: none; padding: 0; font: 400 0.9375rem/1.4 var(--figure); font-variant-numeric: tabular-nums; display: grid; gap: 0.35rem; margin-block: 0.4rem; }
+  .burst li { display: grid; grid-template-columns: 6rem 4rem 1fr; gap: 0.75rem; }
+  .burst span { color: var(--ink-2); }
+  .burst b { font-weight: 600; }
+  .back { margin-top: 4.5rem; font-size: 1.3rem; }
+  @media (max-width: 60rem) {
+    section { grid-template-columns: minmax(0, 38rem); }
+    section > aside { grid-column: 1; height: auto; padding: 0 0 0 1.1rem; }
+  }
+</style>

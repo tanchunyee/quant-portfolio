@@ -1,0 +1,976 @@
+{
+ "start": "2026-12-07 03:53:28",
+ "halt": "2026-12-09 16:40:11",
+ "halt_usd": -60.47,
+ "orders": 10770,
+ "replaces": 15037,
+ "symbols": 12,
+ "through": 61,
+ "filled": 27,
+ "ci": [
+  0.325,
+  0.567
+ ],
+ "sessions": {
+  "post": {
+   "through": 29,
+   "filled": 18,
+   "ci": [
+    0.44,
+    0.773
+   ]
+  },
+  "overnight": {
+   "through": 19,
+   "filled": 0,
+   "ci": [
+    0.0,
+    0.168
+   ]
+  },
+  "pre": {
+   "through": 13,
+   "filled": 9,
+   "ci": [
+    0.424,
+    0.873
+   ]
+  }
+ },
+ "grace": {
+  "2": 27,
+  "5": 27,
+  "30": 29,
+  "300": 30,
+  "3600": 30
+ },
+ "events": [
+  {
+   "t": "2026-12-07 19:39:23",
+   "sym": "CRWD",
+   "side": "buy",
+   "session": "post",
+   "filled": false,
+   "through_bp": 2.5
+  },
+  {
+   "t": "2026-12-07 21:00:16",
+   "sym": "MU",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 11.3
+  },
+  {
+   "t": "2026-12-08 09:01:01",
+   "sym": "NBIS",
+   "side": "buy",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 5.3
+  },
+  {
+   "t": "2026-12-08 09:25:03",
+   "sym": "SNDK",
+   "side": "buy",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 1.1
+  },
+  {
+   "t": "2026-12-08 09:25:20",
+   "sym": "MU",
+   "side": "buy",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 0.1
+  },
+  {
+   "t": "2026-12-08 09:27:41",
+   "sym": "NBIS",
+   "side": "sell",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 7.4
+  },
+  {
+   "t": "2026-12-08 09:27:45",
+   "sym": "BE",
+   "side": "sell",
+   "session": "pre",
+   "filled": false,
+   "through_bp": 3.0
+  },
+  {
+   "t": "2026-12-08 16:49:40",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 1.9
+  },
+  {
+   "t": "2026-12-08 16:50:05",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 2.4
+  },
+  {
+   "t": "2026-12-08 17:04:29",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 6.5
+  },
+  {
+   "t": "2026-12-08 17:24:59",
+   "sym": "NET",
+   "side": "sell",
+   "session": "post",
+   "filled": true,
+   "through_bp": 18.9
+  },
+  {
+   "t": "2026-12-08 17:25:23",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": false,
+   "through_bp": 0.6
+  },
+  {
+   "t": "2026-12-08 17:32:51",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 5.4
+  },
+  {
+   "t": "2026-12-08 17:45:00",
+   "sym": "NET",
+   "side": "sell",
+   "session": "post",
+   "filled": true,
+   "through_bp": 3.5
+  },
+  {
+   "t": "2026-12-08 17:45:56",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 5.5
+  },
+  {
+   "t": "2026-12-08 17:50:20",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": false,
+   "through_bp": 2.2
+  },
+  {
+   "t": "2026-12-08 18:10:18",
+   "sym": "CBRS",
+   "side": "buy",
+   "session": "post",
+   "filled": false,
+   "through_bp": 5.3
+  },
+  {
+   "t": "2026-12-08 18:40:52",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 2.2
+  },
+  {
+   "t": "2026-12-08 18:44:03",
+   "sym": "NET",
+   "side": "sell",
+   "session": "post",
+   "filled": false,
+   "through_bp": 25.2
+  },
+  {
+   "t": "2026-12-08 18:45:19",
+   "sym": "NET",
+   "side": "sell",
+   "session": "post",
+   "filled": false,
+   "through_bp": 1.1
+  },
+  {
+   "t": "2026-12-08 18:52:03",
+   "sym": "NET",
+   "side": "sell",
+   "session": "post",
+   "filled": true,
+   "through_bp": 0.8
+  },
+  {
+   "t": "2026-12-08 18:52:53",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 7.0
+  },
+  {
+   "t": "2026-12-08 19:02:07",
+   "sym": "SOXL",
+   "side": "sell",
+   "session": "post",
+   "filled": true,
+   "through_bp": 3.1
+  },
+  {
+   "t": "2026-12-08 19:21:38",
+   "sym": "LRCX",
+   "side": "sell",
+   "session": "post",
+   "filled": false,
+   "through_bp": 15.9
+  },
+  {
+   "t": "2026-12-08 19:22:51",
+   "sym": "CBRS",
+   "side": "sell",
+   "session": "post",
+   "filled": false,
+   "through_bp": 7.5
+  },
+  {
+   "t": "2026-12-08 19:22:52",
+   "sym": "LITE",
+   "side": "sell",
+   "session": "post",
+   "filled": true,
+   "through_bp": 9.9
+  },
+  {
+   "t": "2026-12-08 19:28:24",
+   "sym": "NET",
+   "side": "sell",
+   "session": "post",
+   "filled": true,
+   "through_bp": 4.9
+  },
+  {
+   "t": "2026-12-08 20:01:33",
+   "sym": "BE",
+   "side": "sell",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 5.4
+  },
+  {
+   "t": "2026-12-08 20:17:12",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 8.3
+  },
+  {
+   "t": "2026-12-08 20:49:50",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 5.2
+  },
+  {
+   "t": "2026-12-08 20:50:52",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 1.4
+  },
+  {
+   "t": "2026-12-08 21:01:00",
+   "sym": "MRVL",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 25.5
+  },
+  {
+   "t": "2026-12-08 21:01:00",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 8.3
+  },
+  {
+   "t": "2026-12-08 21:01:04",
+   "sym": "SNDK",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 7.9
+  },
+  {
+   "t": "2026-12-08 21:10:09",
+   "sym": "BE",
+   "side": "sell",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 20.9
+  },
+  {
+   "t": "2026-12-08 21:36:12",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 1.7
+  },
+  {
+   "t": "2026-12-08 22:41:01",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 0.6
+  },
+  {
+   "t": "2026-12-08 23:20:33",
+   "sym": "LRCX",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 4.4
+  },
+  {
+   "t": "2026-12-09 00:16:28",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 2.2
+  },
+  {
+   "t": "2026-12-09 00:25:58",
+   "sym": "COIN",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 6.1
+  },
+  {
+   "t": "2026-12-09 02:04:01",
+   "sym": "COIN",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 0.2
+  },
+  {
+   "t": "2026-12-09 02:07:09",
+   "sym": "SOXL",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 3.3
+  },
+  {
+   "t": "2026-12-09 02:24:38",
+   "sym": "BE",
+   "side": "sell",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 2.7
+  },
+  {
+   "t": "2026-12-09 02:45:33",
+   "sym": "NET",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 15.6
+  },
+  {
+   "t": "2026-12-09 02:47:20",
+   "sym": "SOXL",
+   "side": "buy",
+   "session": "overnight",
+   "filled": false,
+   "through_bp": 1.6
+  },
+  {
+   "t": "2026-12-09 04:49:38",
+   "sym": "NET",
+   "side": "buy",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 2.8
+  },
+  {
+   "t": "2026-12-09 07:35:51",
+   "sym": "LRCX",
+   "side": "buy",
+   "session": "pre",
+   "filled": false,
+   "through_bp": 8.1
+  },
+  {
+   "t": "2026-12-09 07:38:09",
+   "sym": "CBRS",
+   "side": "sell",
+   "session": "pre",
+   "filled": false,
+   "through_bp": 9.9
+  },
+  {
+   "t": "2026-12-09 07:38:11",
+   "sym": "MU",
+   "side": "sell",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 0.9
+  },
+  {
+   "t": "2026-12-09 07:42:09",
+   "sym": "SOXL",
+   "side": "sell",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 3.1
+  },
+  {
+   "t": "2026-12-09 08:09:11",
+   "sym": "NBIS",
+   "side": "sell",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 2.1
+  },
+  {
+   "t": "2026-12-09 08:49:46",
+   "sym": "LRCX",
+   "side": "buy",
+   "session": "pre",
+   "filled": false,
+   "through_bp": 15.0
+  },
+  {
+   "t": "2026-12-09 09:25:00",
+   "sym": "LRCX",
+   "side": "buy",
+   "session": "pre",
+   "filled": true,
+   "through_bp": 4.3
+  },
+  {
+   "t": "2026-12-09 16:01:03",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": false,
+   "through_bp": 0.9
+  },
+  {
+   "t": "2026-12-09 16:02:57",
+   "sym": "BE",
+   "side": "sell",
+   "session": "post",
+   "filled": false,
+   "through_bp": 1.0
+  },
+  {
+   "t": "2026-12-09 16:21:44",
+   "sym": "LRCX",
+   "side": "sell",
+   "session": "post",
+   "filled": false,
+   "through_bp": 2.2
+  },
+  {
+   "t": "2026-12-09 16:32:32",
+   "sym": "LITE",
+   "side": "sell",
+   "session": "post",
+   "filled": true,
+   "through_bp": 0.2
+  },
+  {
+   "t": "2026-12-09 16:40:09",
+   "sym": "NET",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 9.7
+  },
+  {
+   "t": "2026-12-09 16:40:09",
+   "sym": "MRVL",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 2.6
+  },
+  {
+   "t": "2026-12-09 16:40:09",
+   "sym": "SNDK",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 3.2
+  },
+  {
+   "t": "2026-12-09 16:40:09",
+   "sym": "LITE",
+   "side": "buy",
+   "session": "post",
+   "filled": true,
+   "through_bp": 0.5
+  }
+ ],
+ "fills": [
+  {
+   "t": "2026-12-07 19:02:25",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 32.9
+  },
+  {
+   "t": "2026-12-08 04:00:50",
+   "sym": "MU",
+   "side": "sell",
+   "edge_bp": -10.0
+  },
+  {
+   "t": "2026-12-08 09:00:16",
+   "sym": "SOXL",
+   "side": "buy",
+   "edge_bp": 3.9
+  },
+  {
+   "t": "2026-12-08 09:00:20",
+   "sym": "LITE",
+   "side": "buy",
+   "edge_bp": 6.6
+  },
+  {
+   "t": "2026-12-08 09:01:02",
+   "sym": "NBIS",
+   "side": "buy",
+   "edge_bp": 24.7
+  },
+  {
+   "t": "2026-12-08 09:25:04",
+   "sym": "SNDK",
+   "side": "buy",
+   "edge_bp": -5.2
+  },
+  {
+   "t": "2026-12-08 09:25:20",
+   "sym": "MU",
+   "side": "buy",
+   "edge_bp": 2.3
+  },
+  {
+   "t": "2026-12-08 09:25:37",
+   "sym": "BE",
+   "side": "buy",
+   "edge_bp": 4.8
+  },
+  {
+   "t": "2026-12-08 09:27:41",
+   "sym": "NBIS",
+   "side": "sell",
+   "edge_bp": -0.4
+  },
+  {
+   "t": "2026-12-08 09:27:51",
+   "sym": "LRCX",
+   "side": "sell",
+   "edge_bp": 14.7
+  },
+  {
+   "t": "2026-12-08 09:28:26",
+   "sym": "NBIS",
+   "side": "buy",
+   "edge_bp": -3.8
+  },
+  {
+   "t": "2026-12-08 09:30:02",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 53.0
+  },
+  {
+   "t": "2026-12-08 09:30:03",
+   "sym": "LRCX",
+   "side": "buy",
+   "edge_bp": 30.5
+  },
+  {
+   "t": "2026-12-08 09:30:03",
+   "sym": "SNDK",
+   "side": "sell",
+   "edge_bp": 0.1
+  },
+  {
+   "t": "2026-12-08 16:01:19",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 28.0
+  },
+  {
+   "t": "2026-12-08 16:49:42",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 20.3
+  },
+  {
+   "t": "2026-12-08 16:50:06",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 0.8
+  },
+  {
+   "t": "2026-12-08 16:50:42",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 34.4
+  },
+  {
+   "t": "2026-12-08 17:04:30",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 24.7
+  },
+  {
+   "t": "2026-12-08 17:25:00",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 15.8
+  },
+  {
+   "t": "2026-12-08 17:32:52",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 12.9
+  },
+  {
+   "t": "2026-12-08 17:45:01",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 18.7
+  },
+  {
+   "t": "2026-12-08 17:45:57",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 22.8
+  },
+  {
+   "t": "2026-12-08 17:48:30",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 36.5
+  },
+  {
+   "t": "2026-12-08 17:54:25",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 22.0
+  },
+  {
+   "t": "2026-12-08 17:58:56",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 35.9
+  },
+  {
+   "t": "2026-12-08 18:10:47",
+   "sym": "CBRS",
+   "side": "buy",
+   "edge_bp": 31.6
+  },
+  {
+   "t": "2026-12-08 18:40:54",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 25.5
+  },
+  {
+   "t": "2026-12-08 18:52:04",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 34.7
+  },
+  {
+   "t": "2026-12-08 18:52:55",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 30.9
+  },
+  {
+   "t": "2026-12-08 18:55:00",
+   "sym": "MU",
+   "side": "buy",
+   "edge_bp": 13.7
+  },
+  {
+   "t": "2026-12-08 19:02:08",
+   "sym": "SOXL",
+   "side": "sell",
+   "edge_bp": -0.9
+  },
+  {
+   "t": "2026-12-08 19:22:51",
+   "sym": "LRCX",
+   "side": "sell",
+   "edge_bp": 29.0
+  },
+  {
+   "t": "2026-12-08 19:22:53",
+   "sym": "LITE",
+   "side": "sell",
+   "edge_bp": 15.7
+  },
+  {
+   "t": "2026-12-08 19:28:25",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 13.6
+  },
+  {
+   "t": "2026-12-08 19:43:50",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 37.7
+  },
+  {
+   "t": "2026-12-09 04:21:33",
+   "sym": "LRCX",
+   "side": "buy",
+   "edge_bp": 10.0
+  },
+  {
+   "t": "2026-12-09 04:49:39",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 22.2
+  },
+  {
+   "t": "2026-12-09 05:22:13",
+   "sym": "COIN",
+   "side": "sell",
+   "edge_bp": 13.3
+  },
+  {
+   "t": "2026-12-09 05:22:19",
+   "sym": "NET",
+   "side": "sell",
+   "edge_bp": 24.9
+  },
+  {
+   "t": "2026-12-09 06:00:03",
+   "sym": "SOXL",
+   "side": "buy",
+   "edge_bp": 32.9
+  },
+  {
+   "t": "2026-12-09 07:38:09",
+   "sym": "SNDK",
+   "side": "sell",
+   "edge_bp": 3.5
+  },
+  {
+   "t": "2026-12-09 07:38:12",
+   "sym": "MU",
+   "side": "sell",
+   "edge_bp": 6.7
+  },
+  {
+   "t": "2026-12-09 07:38:13",
+   "sym": "MRVL",
+   "side": "sell",
+   "edge_bp": 1.7
+  },
+  {
+   "t": "2026-12-09 07:38:14",
+   "sym": "LITE",
+   "side": "sell",
+   "edge_bp": 3.8
+  },
+  {
+   "t": "2026-12-09 07:38:23",
+   "sym": "CBRS",
+   "side": "sell",
+   "edge_bp": -2.9
+  },
+  {
+   "t": "2026-12-09 07:42:10",
+   "sym": "SOXL",
+   "side": "sell",
+   "edge_bp": -2.3
+  },
+  {
+   "t": "2026-12-09 08:09:11",
+   "sym": "NBIS",
+   "side": "sell",
+   "edge_bp": 37.9
+  },
+  {
+   "t": "2026-12-09 08:10:20",
+   "sym": "LITE",
+   "side": "buy",
+   "edge_bp": 30.3
+  },
+  {
+   "t": "2026-12-09 09:25:01",
+   "sym": "LRCX",
+   "side": "buy",
+   "edge_bp": 38.5
+  },
+  {
+   "t": "2026-12-09 16:08:51",
+   "sym": "SOXL",
+   "side": "buy",
+   "edge_bp": 28.6
+  },
+  {
+   "t": "2026-12-09 16:16:42",
+   "sym": "SOXL",
+   "side": "sell",
+   "edge_bp": 11.5
+  },
+  {
+   "t": "2026-12-09 16:32:33",
+   "sym": "LITE",
+   "side": "sell",
+   "edge_bp": 22.8
+  },
+  {
+   "t": "2026-12-09 16:32:53",
+   "sym": "BE",
+   "side": "sell",
+   "edge_bp": 20.3
+  },
+  {
+   "t": "2026-12-09 16:33:22",
+   "sym": "CBRS",
+   "side": "buy",
+   "edge_bp": -0.0
+  },
+  {
+   "t": "2026-12-09 16:33:22",
+   "sym": "BE",
+   "side": "buy",
+   "edge_bp": -5.5
+  },
+  {
+   "t": "2026-12-09 16:40:09",
+   "sym": "SOXL",
+   "side": "buy",
+   "edge_bp": 29.3
+  },
+  {
+   "t": "2026-12-09 16:40:09",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 35.2
+  },
+  {
+   "t": "2026-12-09 16:40:09",
+   "sym": "SNDK",
+   "side": "buy",
+   "edge_bp": 32.6
+  },
+  {
+   "t": "2026-12-09 16:40:10",
+   "sym": "MRVL",
+   "side": "buy",
+   "edge_bp": 22.4
+  },
+  {
+   "t": "2026-12-09 16:40:10",
+   "sym": "NBIS",
+   "side": "buy",
+   "edge_bp": -30.3
+  },
+  {
+   "t": "2026-12-09 16:40:10",
+   "sym": "LITE",
+   "side": "buy",
+   "edge_bp": 20.7
+  },
+  {
+   "t": "2026-12-09 16:40:12",
+   "sym": "COIN",
+   "side": "buy",
+   "edge_bp": 23.2
+  }
+ ],
+ "n_fills": 63,
+ "fills_without_through": 33,
+ "hedge_fee_usd": 1.66,
+ "notional": 17548,
+ "quoted_bp": 40,
+ "edge_mean": 17.3,
+ "edge_median": 20.3,
+ "edge_nonpos": 10,
+ "hedge_slip_mean": 7.2,
+ "n_hedges": 59,
+ "hedge_unfilled": 7,
+ "commission_usd": 62.37,
+ "commission_bp": 35.5,
+ "pnl_before_commission": -17.6,
+ "burst": [
+  {
+   "t": "16:40:09.7",
+   "sym": "SOXL",
+   "side": "buy",
+   "edge_bp": 29.3
+  },
+  {
+   "t": "16:40:09.7",
+   "sym": "NET",
+   "side": "buy",
+   "edge_bp": 35.2
+  },
+  {
+   "t": "16:40:09.7",
+   "sym": "SNDK",
+   "side": "buy",
+   "edge_bp": 32.6
+  },
+  {
+   "t": "16:40:10.4",
+   "sym": "MRVL",
+   "side": "buy",
+   "edge_bp": 22.4
+  },
+  {
+   "t": "16:40:10.4",
+   "sym": "NBIS",
+   "side": "buy",
+   "edge_bp": -30.3
+  },
+  {
+   "t": "16:40:10.5",
+   "sym": "LITE",
+   "side": "buy",
+   "edge_bp": 20.7
+  },
+  {
+   "t": "16:40:12.1",
+   "sym": "COIN",
+   "side": "buy",
+   "edge_bp": 23.2
+  }
+ ],
+ "burst_span_s": 2.4
+}

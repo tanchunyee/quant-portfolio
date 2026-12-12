@@ -1,0 +1,511 @@
+{
+ "tests": [
+  {
+   "id": "A7",
+   "name": "xyz equity funding-floor carry (short perp, long stock)",
+   "family": "Funding/basis",
+   "t": 5.81,
+   "net_bp": 19.8,
+   "n": 49,
+   "verdict": "ETF-LIKE",
+   "literature": "Garbade & Silber (1983) cash-futures arbitrage; trade.xyz funding formula F = \u00bd[P + clamp(r \u2212 P, \u00b10.05%)]"
+  },
+  {
+   "id": "B5",
+   "name": "CME-open information diffusion into internally-priced single names",
+   "family": "Session/calendar",
+   "t": 5.13,
+   "net_bp": 29.4,
+   "n": 30,
+   "verdict": "PROMISING",
+   "literature": "Hou (2007) 'Industry information diffusion'; Hong, Torous & Valkanov (2007) 'Do industries lead stock markets?'"
+  },
+  {
+   "id": "B1",
+   "name": "Weekend reopen fade (benchmark re-run)",
+   "family": "Session/calendar",
+   "t": 4.24,
+   "net_bp": 23.7,
+   "n": 31,
+   "verdict": "PROMISING",
+   "literature": "French & Roll (1986) 'Stock return variances'; De Long, Shleifer, Summers & Waldmann (1990) noise-trader risk"
+  },
+  {
+   "id": "C10",
+   "name": "New-listing underperformance (short new HL perps)",
+   "family": "Factor",
+   "t": 2.95,
+   "net_bp": 1560.0,
+   "n": 32,
+   "verdict": "WEAK",
+   "literature": "Ritter (1991) long-run IPO underperformance; Miller (1977) divergence of opinion; crypto listing effects (Benedetti & Nikbakht 2021)"
+  },
+  {
+   "id": "C2",
+   "name": "PCA residual s-score reversal (Avellaneda\u2013Lee)",
+   "family": "Factor",
+   "t": 2.14,
+   "net_bp": 135.5,
+   "n": 17,
+   "verdict": "WEAK",
+   "literature": "Avellaneda & Lee (2010) 'Statistical arbitrage in the US equities market', Quantitative Finance"
+  },
+  {
+   "id": "B2",
+   "name": "Saturday fade (H3 re-run, more weekends)",
+   "family": "Session/calendar",
+   "t": 2.1,
+   "net_bp": 40.5,
+   "n": 30,
+   "verdict": "WEAK",
+   "literature": "Jegadeesh (1990) short-term reversal; Campbell, Grossman & Wang (1993) liquidity-driven reversals"
+  },
+  {
+   "id": "B11",
+   "name": "Post-earnings drift through HL's extended session",
+   "family": "Session/calendar",
+   "t": 1.98,
+   "net_bp": 56.2,
+   "n": 46,
+   "verdict": "DEAD",
+   "literature": "Bernard & Thomas (1989) post-earnings-announcement drift; Barclay & Hendershott (2003); Jiang, Likitapiwat & McInish (2012) after-hours earnings"
+  },
+  {
+   "id": "B3",
+   "name": "Holiday reopen fade",
+   "family": "Session/calendar",
+   "t": 1.73,
+   "net_bp": 16.9,
+   "n": 5,
+   "verdict": "DEAD",
+   "literature": "French & Roll (1986); Kim & Park (1994) holiday effects; same mechanism as the weekend reopen fade"
+  },
+  {
+   "id": "B4",
+   "name": "CME-open / daily-maintenance reopen fade (index, commodity, FX perps)",
+   "family": "Session/calendar",
+   "t": 1.34,
+   "net_bp": 7.7,
+   "n": 39,
+   "verdict": "DEAD",
+   "literature": "French & Roll (1986); Barclay & Hendershott (2003) 'Price discovery and trading after hours'"
+  },
+  {
+   "id": "A2",
+   "name": "HL spot\u2013perp cash-and-carry (crypto + tokenised HOOD/SPCX)",
+   "family": "Funding/basis",
+   "t": 1.29,
+   "net_bp": 3.3,
+   "n": 30,
+   "verdict": "DEAD",
+   "literature": "He, Manela, Ross & von Wachter (2022) 'Fundamentals of perpetual futures'; Schmeling et al. (2023); Ackerer, Hugonnier & Jermann (2024) perpetual futures pricing"
+  },
+  {
+   "id": "B6",
+   "name": "BTC weekend move \u2192 crypto-equity reopen catch-up",
+   "family": "Session/calendar",
+   "t": 1.28,
+   "net_bp": 13.9,
+   "n": 29,
+   "verdict": "DEAD",
+   "literature": "Hong, Torous & Valkanov (2007); Cohen & Frazzini (2008) 'Economic links and predictable returns'"
+  },
+  {
+   "id": "A9",
+   "name": "Dividend capture: perps carry no dividend adjustment",
+   "family": "Funding/basis",
+   "t": 1.19,
+   "net_bp": 95.6,
+   "n": 7,
+   "verdict": "DEAD",
+   "literature": "Elton & Gruber (1970) ex-dividend price drop; trade.xyz docs: 'Perpetual holders do not receive dividends'"
+  },
+  {
+   "id": "C6",
+   "name": "Betting against beta (xyz equities; crypto in notes)",
+   "family": "Factor",
+   "t": 0.65,
+   "net_bp": 23.2,
+   "n": 17,
+   "verdict": "DEAD",
+   "literature": "Frazzini & Pedersen (2014) 'Betting against beta', JFE; Ang, Hodrick, Xing & Zhang (2006) idiosyncratic vol"
+  },
+  {
+   "id": "D7",
+   "name": "Leveraged-ETF decay harvest (short LETF, long L\u00d7 underlying)",
+   "family": "Relative value",
+   "t": 0.58,
+   "net_bp": 5.0,
+   "n": 12,
+   "verdict": "DEAD",
+   "literature": "Cheng & Madhavan (2009); Avellaneda & Zhang (2010) 'Path-dependence of leveraged ETF returns'"
+  },
+  {
+   "id": "D8",
+   "name": "Energy equity vs crude: XLE/CL and CVX/XLE",
+   "family": "Relative value",
+   "t": 0.57,
+   "net_bp": 12.4,
+   "n": 25,
+   "verdict": "DEAD",
+   "literature": "Gatev et al. (2006); Bessembinder (1992) commodity-equity linkage"
+  },
+  {
+   "id": "B8",
+   "name": "Market intraday momentum (first half-hour \u2192 last half-hour)",
+   "family": "Session/calendar",
+   "t": 0.53,
+   "net_bp": 1.3,
+   "n": 145,
+   "verdict": "DEAD",
+   "literature": "Gao, Han, Li & Zhou (2018) 'Market intraday momentum', JFE"
+  },
+  {
+   "id": "A8",
+   "name": "FX carry with xyz FX perps (long USD/JPY, short EUR/USD)",
+   "family": "Funding/basis",
+   "t": 0.5,
+   "net_bp": 7.8,
+   "n": 31,
+   "verdict": "DEAD",
+   "literature": "Lustig & Verdelhan (2007); Fama (1984) forward-premium puzzle; Burnside et al. (2011)"
+  },
+  {
+   "id": "C3",
+   "name": "Time-series momentum (crypto + index/commodity/FX perps)",
+   "family": "Factor",
+   "t": 0.24,
+   "net_bp": 15.1,
+   "n": 22,
+   "verdict": "DEAD",
+   "literature": "Moskowitz, Ooi & Pedersen (2012) 'Time series momentum', JFE; Hurst, Ooi & Pedersen (2017)"
+  },
+  {
+   "id": "C7",
+   "name": "MAX / lottery effect",
+   "family": "Factor",
+   "t": 0.12,
+   "net_bp": 9.7,
+   "n": 30,
+   "verdict": "DEAD",
+   "literature": "Bali, Cakici & Whitelaw (2011) 'Maxing out', JFE"
+  },
+  {
+   "id": "D6",
+   "name": "Japan triangle: EWJ vs Nikkei perp in USD (JP225 / USDJPY)",
+   "family": "Relative value",
+   "t": -0.11,
+   "net_bp": 0.0,
+   "n": 29,
+   "verdict": "DEAD",
+   "literature": "Levy & Lieberman (2013) country-ETF overreaction; Engle & Sarkar (2006) ETF premia; Hasbrouck (2003)"
+  },
+  {
+   "id": "C1",
+   "name": "Weekly short-term reversal (xyz equities)",
+   "family": "Factor",
+   "t": -0.14,
+   "net_bp": -11.1,
+   "n": 30,
+   "verdict": "DEAD",
+   "literature": "Lehmann (1990) 'Fads, martingales and market efficiency'; Jegadeesh (1990); Nagel (2012) 'Evaporating liquidity'"
+  },
+  {
+   "id": "D1",
+   "name": "Crypto pairs trading (distance method)",
+   "family": "Relative value",
+   "t": -0.38,
+   "net_bp": 9.6,
+   "n": 22,
+   "verdict": "DEAD",
+   "literature": "Gatev, Goetzmann & Rouwenhorst (2006) 'Pairs trading', RFS; Engle & Granger (1987)"
+  },
+  {
+   "id": "C4",
+   "name": "Cross-sectional crypto momentum (1-week)",
+   "family": "Factor",
+   "t": -0.45,
+   "net_bp": -24.2,
+   "n": 28,
+   "verdict": "DEAD",
+   "literature": "Liu, Tsyvinski & Wu (2022) 'Common risk factors in cryptocurrency', JF"
+  },
+  {
+   "id": "A4",
+   "name": "Extreme funding \u2192 contrarian price signal (crypto)",
+   "family": "Funding/basis",
+   "t": -0.46,
+   "net_bp": -56.7,
+   "n": 26,
+   "verdict": "DEAD",
+   "literature": "Schmeling, Schrimpf & Todorov (2023): high crypto carry predicts crashes; Brunnermeier, Nagel & Pedersen (2008) carry crash risk"
+  },
+  {
+   "id": "A1",
+   "name": "Cross-sectional funding carry (crypto perps)",
+   "family": "Funding/basis",
+   "t": -0.52,
+   "net_bp": -24.2,
+   "n": 30,
+   "verdict": "DEAD",
+   "literature": "Koijen, Moskowitz, Pedersen & Vrugt (2018) 'Carry', JFE; Schmeling, Schrimpf & Todorov (2023) 'Crypto carry'"
+  },
+  {
+   "id": "D4",
+   "name": "Nasdaq-100 vs S&P 500 index-perp spread",
+   "family": "Relative value",
+   "t": -0.58,
+   "net_bp": 0.1,
+   "n": 30,
+   "verdict": "DEAD",
+   "literature": "Gatev et al. (2006); index-futures spread trading (Butterworth & Holmes 2002)"
+  },
+  {
+   "id": "E4",
+   "name": "Open-interest crowding fade",
+   "family": "Microstructure",
+   "t": -0.72,
+   "net_bp": -10.3,
+   "n": 5,
+   "verdict": "DEAD",
+   "literature": "Bessembinder & Seguin (1993) volume, OI and volatility; Hong & Yogo (2012) 'What does futures market interest tell us?'"
+  },
+  {
+   "id": "C5",
+   "name": "Crypto daily reversal, conditional on high volatility",
+   "family": "Factor",
+   "t": -0.81,
+   "net_bp": -48.6,
+   "n": 19,
+   "verdict": "DEAD",
+   "literature": "Nagel (2012) 'Evaporating liquidity', RFS; Dyhrberg, Foley & Svec (2018) crypto liquidity"
+  },
+  {
+   "id": "B13",
+   "name": "Overnight-session (20:00\u219204:00) move fade",
+   "family": "Session/calendar",
+   "t": -0.91,
+   "net_bp": -6.0,
+   "n": 115,
+   "verdict": "DEAD",
+   "literature": "Barclay & Hendershott (2003, 2004) after-hours price discovery is noisier; Greene & Watts (1996)"
+  },
+  {
+   "id": "B7",
+   "name": "Overnight-return momentum (tug of war)",
+   "family": "Session/calendar",
+   "t": -0.95,
+   "net_bp": -7.5,
+   "n": 100,
+   "verdict": "DEAD",
+   "literature": "Lou, Polk & Skouras (2019) 'A tug of war: overnight versus intraday expected returns', JFE"
+  },
+  {
+   "id": "C9",
+   "name": "BTC \u2192 altcoin minute lead-lag",
+   "family": "Factor",
+   "t": -0.95,
+   "net_bp": -16.2,
+   "n": 15,
+   "verdict": "DEAD",
+   "literature": "Lo & MacKinlay (1990) lead-lag from large to small; Makarov & Schoar (2020); Brauneis et al. (2021) crypto price discovery"
+  },
+  {
+   "id": "B12",
+   "name": "Earnings-announcement premium (pre-announcement run-up)",
+   "family": "Session/calendar",
+   "t": -1.23,
+   "net_bp": -39.8,
+   "n": 52,
+   "verdict": "DEAD",
+   "literature": "Frazzini & Lamont (2007) 'The earnings announcement premium'; Barber, De George, Lehavy & Trueman (2013); Savor & Wilson (2016)"
+  },
+  {
+   "id": "D5",
+   "name": "Index arbitrage: XYZ100 perp vs HL constituent basket",
+   "family": "Relative value",
+   "t": -1.37,
+   "net_bp": -1.5,
+   "n": 10,
+   "verdict": "DEAD",
+   "literature": "MacKinlay & Ramaswamy (1988) index-futures mispricing; Roll, Schwartz & Subrahmanyam (2007)"
+  },
+  {
+   "id": "B10",
+   "name": "Pre-FOMC announcement drift",
+   "family": "Session/calendar",
+   "t": -1.43,
+   "net_bp": -24.5,
+   "n": 4,
+   "verdict": "UNTESTABLE",
+   "literature": "Lucca & Moench (2015) 'The pre-FOMC announcement drift', JF"
+  },
+  {
+   "id": "D3",
+   "name": "Precious-metal ratio reversion (gold/silver, platinum/palladium)",
+   "family": "Relative value",
+   "t": -1.56,
+   "net_bp": -8.9,
+   "n": 30,
+   "verdict": "DEAD",
+   "literature": "Escribano & Granger (1998) gold\u2013silver cointegration; Ciner (2001)"
+  },
+  {
+   "id": "C8",
+   "name": "High-volume return premium (HL attention)",
+   "family": "Factor",
+   "t": -1.62,
+   "net_bp": -74.8,
+   "n": 22,
+   "verdict": "DEAD",
+   "literature": "Gervais, Kaniel & Mingelgrin (2001) 'The high-volume return premium', JF; Barber & Odean (2008) attention"
+  },
+  {
+   "id": "D2",
+   "name": "WTI\u2013Brent spread reversion",
+   "family": "Relative value",
+   "t": -1.67,
+   "net_bp": -9.8,
+   "n": 30,
+   "verdict": "DEAD",
+   "literature": "Fattouh (2010) 'The dynamics of crude oil price differentials'; Reboredo (2011)"
+  },
+  {
+   "id": "A5",
+   "name": "Basis momentum (change in perp premium)",
+   "family": "Funding/basis",
+   "t": -2.02,
+   "net_bp": -93.5,
+   "n": 28,
+   "verdict": "DEAD",
+   "literature": "Boons & Prado (2019) 'Basis-momentum', JF"
+  },
+  {
+   "id": "B14",
+   "name": "Friday post-close move \u2192 weekend continuation",
+   "family": "Session/calendar",
+   "t": -2.23,
+   "net_bp": -22.6,
+   "n": 31,
+   "verdict": "DEAD",
+   "literature": "French (1980) weekend effect; Chen & Singal (2003) speculative short sales and the weekend effect"
+  },
+  {
+   "id": "B9",
+   "name": "Late-day momentum from hedging / leveraged-ETF rebalancing",
+   "family": "Session/calendar",
+   "t": -3.29,
+   "net_bp": -11.1,
+   "n": 145,
+   "verdict": "DEAD",
+   "literature": "Baltussen, Da, Lammers & Martens (2021) 'Hedging demand and market intraday momentum', JFE; Cheng & Madhavan (2009) leveraged-ETF rebalancing"
+  },
+  {
+   "id": "D9",
+   "name": "Cross-dex same-ticker convergence (xyz vs io / para / mkts HIP-3 dexes)",
+   "family": "Relative value",
+   "t": -3.39,
+   "net_bp": -0.9,
+   "n": 18,
+   "verdict": "DEAD",
+   "literature": "Law of one price across fragmented venues: Makarov & Schoar (2020); Hasbrouck (1995) price discovery"
+  },
+  {
+   "id": "A6",
+   "name": "Funding-settlement price pressure around the top of the hour",
+   "family": "Funding/basis",
+   "t": -7.63,
+   "net_bp": -17.2,
+   "n": 27,
+   "verdict": "DEAD",
+   "literature": "Analogue of futures roll/settlement pressure: Mou (2011) 'Limits to arbitrage and commodity index investment'; Inan (2025) funding-time effects in crypto perps"
+  },
+  {
+   "id": "A3",
+   "name": "Cross-venue funding arbitrage: HL vs Binance",
+   "family": "Funding/basis",
+   "t": -9.69,
+   "net_bp": -17.4,
+   "n": 31,
+   "verdict": "DEAD",
+   "literature": "Makarov & Schoar (2020); Schmeling, Schrimpf & Todorov (2023); Christin, Routledge, Soska & Zetlin-Jones (2022) DeFi vs CeFi rates"
+  },
+  {
+   "id": "A10",
+   "name": "Oracle-anchored premium reversion at seconds scale",
+   "family": "Funding/basis",
+   "t": -10.86,
+   "net_bp": -5.3,
+   "n": 5,
+   "verdict": "DEAD",
+   "literature": "Garbade & Silber (1983) price convergence; Hasbrouck (1995); direction B of this project at 1 s resolution"
+  },
+  {
+   "id": "E3",
+   "name": "VPIN toxicity filter for passive quoting",
+   "family": "Microstructure",
+   "t": -12.06,
+   "net_bp": -2.1,
+   "n": 7,
+   "verdict": "DEAD",
+   "literature": "Easley, L\u00f3pez de Prado & O'Hara (2012) 'Flow toxicity and liquidity in a high-frequency world', RFS"
+  },
+  {
+   "id": "D12",
+   "name": "Binance leads HL (minute lead-lag, HL taker)",
+   "family": "Relative value",
+   "t": -12.23,
+   "net_bp": -3.8,
+   "n": 86,
+   "verdict": "DEAD",
+   "literature": "Alexander & Heck (2020); Brauneis, Mestel, Riordan & Theissen (2021) price discovery across crypto venues"
+  },
+  {
+   "id": "E2",
+   "name": "Queue-imbalance (micro-price) one-sided passive quoting",
+   "family": "Microstructure",
+   "t": -15.41,
+   "net_bp": -2.0,
+   "n": 8,
+   "verdict": "DEAD",
+   "literature": "Stoikov (2018) 'The micro-price'; Gould & Bonart (2016) 'Queue imbalance as a one-tick-ahead price predictor'; Cartea, Donnelly & Jaimungal (2018)"
+  },
+  {
+   "id": "E1",
+   "name": "Order-flow imbalance (OFI) taker signal",
+   "family": "Microstructure",
+   "t": -21.69,
+   "net_bp": -2.8,
+   "n": 7,
+   "verdict": "DEAD",
+   "literature": "Cont, Kukanov & Stoikov (2014) 'The price impact of order book events', J. Fin. Econometrics"
+  },
+  {
+   "id": "D10",
+   "name": "HL vs Lighter basis convergence",
+   "family": "Relative value",
+   "t": -24.4,
+   "net_bp": -1.8,
+   "n": 18,
+   "verdict": "DEAD",
+   "literature": "Makarov & Schoar (2020) 'Trading and arbitrage in cryptocurrency markets', JFE"
+  },
+  {
+   "id": "D11",
+   "name": "HL vs Binance perp price-gap convergence",
+   "family": "Relative value",
+   "t": -56.05,
+   "net_bp": -10.8,
+   "n": 81,
+   "verdict": "DEAD",
+   "literature": "Makarov & Schoar (2020); Alexander & Heck (2020) 'Price discovery in Bitcoin'"
+  }
+ ],
+ "verdicts": {
+  "ETF-LIKE": 1,
+  "PROMISING": 2,
+  "WEAK": 3,
+  "DEAD": 43,
+  "UNTESTABLE": 1
+ }
+}

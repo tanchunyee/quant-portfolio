@@ -1,0 +1,33 @@
+---
+// Stacked dots on one axis: one dot per observation, rounded down into bins.
+interface Dot { v: number; tip: string; big?: boolean }
+interface Line { v: number; text: string; side?: "left" | "right"; row?: number }
+interface Props { dots: Dot[]; min: number; max: number; bin: number; ticks: number[]; lines?: Line[]; solid?: boolean; label: string; unit?: string; head?: string; floor?: boolean }
+const { dots, min, max, bin, ticks, lines = [], solid = false, label, unit = "", head = "3.4rem", floor = false } = Astro.props;
+const x = (v: number) => ((v - min) / (max - min)) * 100;
+const n = Math.round((max - min) / bin);
+const bins = Array.from({ length: n }, (_, k) => dots.filter((d) => Math.min(n - 1, Math.max(0, Math.floor((d.v - min) / bin + 1e-9))) === k).sort((a, b) => a.v - b.v));
+const tall = Math.max(...bins.map((b) => b.length));
+const f = (t: number) => `${floor && t === ticks[0] ? "≤ " : ""}${t < 0 ? "−" : ""}${Math.abs(t)}${t === ticks.at(-1) ? unit : ""}`;
+---
+<div class:list={["ds", { solid }]} role="img" aria-label={label} style={`--n:${n};--tall:${tall};--head:${head}`}>
+  <div class="field">
+    {lines.map((l) => <div class:list={["line", l.side ?? "right"]} style={`left:${x(l.v)}%;--row:${l.row ?? 0}`}><span>{l.text}</span></div>)}
+    {bins.map((b) => <div class="bin">{b.map((d) => <i class:list={{ big: d.big }} data-tip={d.tip}></i>)}</div>)}
+  </div>
+  <div class="axis">{ticks.map((t) => <span style={`left:${x(t)}%`}>{f(t)}</span>)}</div>
+</div>
+<style>
+  .ds { font: 400 0.8125rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--ink-2); container-type: inline-size; }
+  .field { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; border-bottom: 1px solid var(--ink); padding-top: var(--head); }
+  .bin { display: flex; flex-direction: column-reverse; align-items: center; }
+  .bin i { width: min(1.15rem, calc(100cqi / var(--n) - 1px)); aspect-ratio: 1; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); margin-bottom: 2px; position: relative; }
+  .solid .bin i, .bin i.big { background: var(--ink); }
+  .bin i:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); z-index: 2; }
+  .line { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--ink); }
+  .line span { position: absolute; top: calc(var(--row) * 1.5rem); left: 0.45rem; white-space: nowrap; color: var(--ink); font-weight: 600; }
+  .line.left span { left: auto; right: 0.45rem; }
+  @container (max-width: 26rem) { .line:not(.left) span { left: auto; right: 0.45rem; top: calc((var(--row) + 1) * 1.5rem); } }
+  .axis { position: relative; height: 1.4rem; margin-top: 0.45rem; }
+  .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+</style>

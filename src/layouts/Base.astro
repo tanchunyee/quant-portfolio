@@ -1,0 +1,73 @@
+---
+import "@fontsource/stix-two-text/400.css";
+import "@fontsource/stix-two-text/400-italic.css";
+import "@fontsource/stix-two-text/500.css";
+import "@fontsource/stix-two-text/600.css";
+import "@fontsource-variable/archivo/index.css";
+import "../styles/global.css";
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+const home = Astro.url.pathname === "/";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="page">
+      <a class="name" href="/" aria-current={home ? "page" : undefined}>Tan Chun Yee</a>
+      <nav aria-label="Main">
+        <a href="/#studies">Studies</a>
+        <a href="/#live">Live results</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="page fig-text">
+      <p>Research by Tan Chun Yee, October to December 2026. Nothing here is investment advice.</p>
+    </footer>
+    <div id="tip" role="presentation" hidden></div>
+    <script>
+      const tip = document.getElementById("tip")!;
+      const place = (x: number, y: number) => {
+        const r = tip.getBoundingClientRect();
+        tip.style.left = `${Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2))}px`;
+        tip.style.top = `${y - r.height - 14 < 8 ? y + 18 : y - r.height - 14}px`;
+      };
+      document.addEventListener("pointermove", (e) => {
+        const m = (e.target as Element).closest?.("[data-tip]");
+        if (!m) { tip.hidden = true; return; }
+        tip.textContent = m.getAttribute("data-tip");
+        tip.hidden = false;
+        place(e.clientX, e.clientY);
+      });
+      document.addEventListener("pointerdown", (e) => {
+        const m = (e.target as Element).closest?.("[data-tip]");
+        if (!m) { tip.hidden = true; return; }
+        tip.textContent = m.getAttribute("data-tip");
+        tip.hidden = false;
+        place(e.clientX, e.clientY);
+      });
+      addEventListener("scroll", () => (tip.hidden = true), { passive: true });
+      document.documentElement.addEventListener("pointerleave", () => (tip.hidden = true));
+    </script>
+  </body>
+</html>
+<style>
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: 1.5rem; }
+  .name { font-weight: 600; text-decoration: none; }
+  nav { display: flex; gap: 1.4rem; font: 500 0.9375rem/1.4 var(--figure); }
+  nav a, .name { padding-block: 0.4rem; }
+  nav a { text-decoration: none; }
+  nav a:hover, .name:hover { text-decoration: underline; }
+  footer { padding-block: 5rem 2.5rem; }
+</style>
