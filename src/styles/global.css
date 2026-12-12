@@ -1,11 +1,15 @@
-/* Off-white ink on solid black. Hollow = simulated, solid = real. */
+/* Dracula (draculatheme.com). Cyan hollow = simulated, orange solid = real, purple = headings, pink = links. */
 :root {
-  --ground: #000000;
-  --text: #f5f7fb;
-  --text-2: #a9adb6;   /* secondary text */
-  --line: #7d828d;     /* stems and axes, never text */
-  --rule: #2e3138;
-  --raise: #191b1f;
+  --ground: #282a36;   /* Background */
+  --text: #f8f8f2;     /* Foreground */
+  --rule: #44475a;     /* Current Line */
+  --line: #6272a4;     /* Comment: axes and stems. Too dark for text on this ground */
+  --text-2: #b4bbd8;   /* Comment, lightened until small text is readable */
+  --raise: #343746;
+  --sim: #8be9fd;      /* Cyan */
+  --real: #ffb86c;     /* Orange */
+  --head: #bd93f9;     /* Purple */
+  --link: #ff79c6;     /* Pink */
   --prose: "STIX Two Text", Georgia, serif;
   --figure: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
   --page: 74rem;
@@ -21,10 +25,10 @@ body {
 h1, h2, h3, p, figure, ol, ul { margin: 0; }
 h1, h2, h3 { font-weight: 500; line-height: 1.1; letter-spacing: -0.014em; text-wrap: balance; }
 h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.03; letter-spacing: -0.024em; }
-h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
+h2 { color: var(--head); font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
 h3 { font-size: 1.0625rem; }
 p { text-wrap: pretty; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--text-2); }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 ::selection { background: var(--text); color: var(--ground); }
@@ -32,8 +36,8 @@ a:hover { text-decoration-color: currentColor; }
 .small, figcaption { font-family: var(--figure); font-size: 0.875rem; line-height: 1.45; color: var(--text-2); }
 figcaption { margin-top: 0.75rem; max-width: 48rem; }
 .sim, .real { white-space: nowrap; color: var(--text); }
-.sim::before, .real::before { content: ""; display: inline-block; width: 0.65em; height: 0.65em; margin-right: 0.4em; border: 1.5px solid var(--text); }
-.real::before { background: var(--text); }
+.sim::before, .real::before { content: ""; display: inline-block; width: 0.65em; height: 0.65em; margin-right: 0.4em; border: 1.5px solid var(--sim); }
+.real::before { background: var(--real); border-color: var(--real); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--ground); padding: 0.5rem 1rem; z-index: 10; }
 

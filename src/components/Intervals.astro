@@ -29,8 +29,8 @@ const s = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))}`;
   .track { position: relative; align-self: stretch; }
   .track em { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--rule); }
   .track em.zero { border-color: var(--text); }
-  .track u { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--line); }
-  .track i { position: absolute; top: 50%; width: 11px; height: 11px; transform: translate(-50%, -50%); background: var(--ground); border: 1.75px solid var(--text); }
+  .track u { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--sim); opacity: 0.55; }
+  .track i { position: absolute; top: 50%; width: 11px; height: 11px; transform: translate(-50%, -50%); background: var(--ground); border: 1.75px solid var(--sim); }
   .axis { min-height: 1.6rem; }
   .axis .track span { position: absolute; top: 0.3rem; transform: translateX(-50%); white-space: nowrap; }
 </style>

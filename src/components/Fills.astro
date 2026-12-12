@@ -37,10 +37,10 @@ const day = (t: string) => `${Number(t.slice(8, 10))} Dec, ${t.slice(11, 16)} ET
   .group:first-child .tick span { display: block; }
   .cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
   .col { position: relative; }
-  .col::before { content: ""; position: absolute; left: calc(50% - 1px); width: 2px; bottom: 0; height: var(--v); background: var(--line); }
-  .col i { position: absolute; left: 50%; bottom: var(--v); width: 9px; height: 9px; transform: translate(-50%, 50%); background: var(--ground); border: 1.75px solid var(--text); }
-  .filled::before { background: var(--text); }
-  .filled i { background: var(--text); }
+  .col::before { content: ""; position: absolute; left: calc(50% - 1px); width: 2px; bottom: 0; height: var(--v); background: var(--sim); opacity: 0.55; }
+  .col i { position: absolute; left: 50%; bottom: var(--v); width: 9px; height: 9px; transform: translate(-50%, 50%); background: var(--ground); border: 1.75px solid var(--sim); }
+  .filled::before { background: var(--real); opacity: 1; }
+  .filled i { background: var(--real); border-color: var(--real); }
   .col:hover { background: var(--raise); }
   @media (max-width: 48rem) {
     .fills { flex-direction: column; gap: 1.25rem; }

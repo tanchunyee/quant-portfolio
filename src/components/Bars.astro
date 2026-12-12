@@ -39,11 +39,11 @@ const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${Math.abs(t)}${t === ti
   .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
   .col { position: absolute; top: 0; bottom: 0; }
   .col:hover { background: var(--raise); }
-  .col i { position: absolute; left: var(--gap); right: var(--gap); background: var(--ground); border: 1.5px solid var(--text); }
-  .money .col i { background: var(--text); }
+  .col i { position: absolute; left: var(--gap); right: var(--gap); background: var(--ground); border: 1.5px solid var(--sim); }
+  .money .col i { background: var(--real); border-color: var(--real); }
   .col:hover i { background: var(--line); }
   .col i.pt { left: 50%; right: auto; width: 10px; height: 10px; transform: translate(-50%, -50%); }
-  .col u { position: absolute; left: calc(50% - 1px); width: 2px; background: var(--line); }
+  .col u { position: absolute; left: calc(50% - 1px); width: 2px; background: var(--sim); opacity: 0.55; }
   .ref { position: absolute; border-top: 3px solid var(--text); pointer-events: none; }
   .refs { padding-top: 2rem; }
   .reftext { position: absolute; bottom: calc(100% + 0.25rem); color: var(--text); font-weight: 600; text-wrap: balance; }
