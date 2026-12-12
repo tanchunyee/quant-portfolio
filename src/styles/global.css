@@ -1,26 +1,27 @@
-/* Blue = simulated or backtested, yellow = real orders and real money. Nothing else is coloured. */
+/* The first design inverted: paper ink on a navy ground. Hollow = simulated, solid = real. */
 :root {
-  --ground: #14261f;
-  --raise: #1c3129;
-  --rule: #3a5147;
-  --text: #e8eee6;
-  --text-2: #abbdb1;
-  --sim: #58a6e0;
-  --real: #d99520;
-  --page: 70rem;
-  --gutter: clamp(1.1rem, 4vw, 2.5rem);
+  --ground: #1b2370;
+  --text: #f5f7fb;
+  --text-2: #b6bfe6;   /* secondary text, about 7.6:1 on the ground */
+  --line: #7f8ac8;     /* stems and axes, never text */
+  --rule: #39428f;
+  --raise: #28317f;
+  --prose: "STIX Two Text", Georgia, serif;
+  --figure: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --page: 74rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--ground); color: var(--text);
-  font: 380 1.0625rem/1.55 "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  font: 400 1.1875rem/1.55 var(--prose); text-rendering: optimizeLegibility;
 }
 h1, h2, h3, p, figure, ol, ul { margin: 0; }
-h1, h2, h3 { font-weight: 620; line-height: 1.2; text-wrap: balance; }
-h1 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); letter-spacing: -0.012em; }
-h2 { font-size: clamp(1.3rem, 2.1vw, 1.55rem); }
+h1, h2, h3 { font-weight: 500; line-height: 1.1; letter-spacing: -0.014em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.03; letter-spacing: -0.024em; }
+h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
 h3 { font-size: 1.0625rem; }
 p { text-wrap: pretty; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--text-2); }
@@ -28,26 +29,26 @@ a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 ::selection { background: var(--text); color: var(--ground); }
 .page { max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
-.small, figcaption { font-size: 0.875rem; line-height: 1.45; color: var(--text-2); }
+.small, figcaption { font-family: var(--figure); font-size: 0.875rem; line-height: 1.45; color: var(--text-2); }
 figcaption { margin-top: 0.75rem; max-width: 48rem; }
 .sim, .real { white-space: nowrap; color: var(--text); }
-.sim::before, .real::before { content: ""; display: inline-block; width: 0.65em; height: 0.65em; margin-right: 0.4em; border: 1.5px solid var(--sim); }
-.real::before { background: var(--real); border-color: var(--real); }
+.sim::before, .real::before { content: ""; display: inline-block; width: 0.65em; height: 0.65em; margin-right: 0.4em; border: 1.5px solid var(--text); }
+.real::before { background: var(--text); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--ground); padding: 0.5rem 1rem; z-index: 10; }
 
 #tip {
   position: fixed; z-index: 20; pointer-events: none; max-width: 19rem; padding: 0.4rem 0.6rem;
-  background: var(--text); color: #14261f; font-size: 0.8125rem; line-height: 1.4; white-space: pre-line;
+  background: var(--text); color: var(--ground); font: 500 0.8125rem/1.4 var(--figure); white-space: pre-line;
 }
 #tip[hidden] { display: none; }
 
-table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; font: 400 0.9375rem/1.4 var(--figure); font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 0.5rem 1.25rem 0.5rem 0; vertical-align: top; border-bottom: 1px solid var(--rule); }
 th:last-child, td:last-child { padding-right: 0; }
 thead th { font-weight: 500; color: var(--text-2); font-size: 0.875rem; }
 .num { text-align: right; white-space: nowrap; }
-details { margin-top: 0.6rem; font-size: 0.875rem; color: var(--text-2); }
+details { margin-top: 0.6rem; font: 400 0.875rem/1.45 var(--figure); color: var(--text-2); }
 summary { cursor: pointer; width: max-content; max-width: 100%; padding-block: 0.35rem; }
 summary:hover { color: var(--text); }
 .scroll { overflow: auto; max-height: 24rem; }

@@ -32,20 +32,21 @@ const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${Math.abs(t)}${t === ti
   </div>
 </div>
 <style>
-  .bars { --c: var(--sim); padding-left: 2.9rem; font-size: 0.8125rem; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--text-2); }
-  .money { --c: var(--real); }
+  .bars { padding-left: 2.9rem; font: 400 0.8125rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--text-2); }
   .plot { position: relative; height: var(--h); }
   .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
-  .tick.zero { border-color: var(--text-2); }
+  .tick.zero { border-color: var(--text); }
   .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
   .col { position: absolute; top: 0; bottom: 0; }
   .col:hover { background: var(--raise); }
-  .col i { position: absolute; left: var(--gap); right: var(--gap); background: var(--c); }
-  .col i.pt { left: 50%; right: auto; width: 9px; height: 9px; transform: translate(-50%, -50%); }
-  .col u { position: absolute; left: calc(50% - 1px); width: 2px; background: var(--c); opacity: 0.6; }
-  .ref { position: absolute; border-top: 2px solid var(--text); pointer-events: none; }
+  .col i { position: absolute; left: var(--gap); right: var(--gap); background: var(--ground); border: 1.5px solid var(--text); }
+  .money .col i { background: var(--text); }
+  .col:hover i { background: var(--line); }
+  .col i.pt { left: 50%; right: auto; width: 10px; height: 10px; transform: translate(-50%, -50%); }
+  .col u { position: absolute; left: calc(50% - 1px); width: 2px; background: var(--line); }
+  .ref { position: absolute; border-top: 3px solid var(--text); pointer-events: none; }
   .refs { padding-top: 2rem; }
-  .reftext { position: absolute; bottom: calc(100% + 0.25rem); color: var(--text); border-top: 0; text-wrap: balance; }
+  .reftext { position: absolute; bottom: calc(100% + 0.25rem); color: var(--text); font-weight: 600; text-wrap: balance; }
   @media (max-width: 40rem) { .refs { padding-top: 3.2rem; } }
   .rule { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text); pointer-events: none; }
   .rule span { position: absolute; right: 0; bottom: 0.25rem; color: var(--text); white-space: nowrap; }

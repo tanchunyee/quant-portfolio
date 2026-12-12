@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import Fills from "../components/Fills.astro";
+import Orders from "../components/Orders.astro";
 import Bars from "../components/Bars.astro";
 import Intervals from "../components/Intervals.astro";
 import sim from "../data/sim.json";
@@ -40,8 +40,15 @@ const probeCost = Math.round((Math.abs(probe.pnl_before_commission) + probe.comm
 ---
 <Base title="Quantitative research by Tan Chun Yee" description="Five studies of short-term trading strategies, with the backtest and, where real orders were placed, the live result.">
   <section class="page top">
-    <h1>Quantitative trading research</h1>
-    <p>I test short-term trading strategies in my own time. These are five studies from October to December 2026. Three of them got as far as real orders, using small amounts of my own money, and I have since stopped all three.</p>
+    <h1>Of {probe.through} orders my simulator filled, the market filled {probe.filled}</h1>
+    <figure>
+      <Orders animate />
+      <figcaption>Each bar is a one-share order that the market traded past, 7 to 9 December 2026. <span class="real">Filled</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>
+    </figure>
+    <div class="intro">
+      <p>I’m Tan Chun Yee. I test short-term trading strategies in my own time. These are five studies from October to December 2026. Three of them got as far as real orders, using small amounts of my own money, and I have since stopped all three.</p>
+      <p class="small">In every chart, <span class="sim">hollow</span> is simulated or backtested and <span class="real">solid</span> is real orders. A basis point (bp) is 0.01%.</p>
+    </div>
     <div class="scroll index"><table>
       <thead><tr><th>Study</th><th>Backtest, after costs</th><th>Live result</th><th>Status</th></tr></thead>
       <tbody>
@@ -52,19 +59,14 @@ const probeCost = Math.round((Math.abs(probe.pnl_before_commission) + probe.comm
         <tr><td><a href="#screen">Screen of 50 strategies</a></td><td>{screen.verdicts.PROMISING} passed, {screen.verdicts.DEAD} had no edge</td><td>Not traded separately</td><td>Finished</td></tr>
       </tbody>
     </table></div>
-    <p class="small key">In the charts, <span class="sim">blue</span> is simulated or backtested and <span class="real">yellow</span> is real orders. A basis point (bp) is 0.01%.</p>
   </section>
 
   <section class="page" id="fills">
     <h2>Passive orders outside market hours</h2>
     <div class="cols2">
       <p>This strategy leaves buy and sell orders well away from the current price in US stocks before the open, after the close and overnight. When one fills, it hedges on Hyperliquid, an exchange where contracts on the same stocks trade around the clock. In simulation it made {Math.round(sim["75"].net_bp)}&nbsp;bp a fill after costs.</p>
-      <p>The simulator counted an order as filled whenever a trade printed past its price. I checked that with one-share orders for two and a half days. The market traded past {probe.through} of them and {probe.filled} filled. None of the {probe.sessions.overnight.through} overnight orders did. <a href="/studies/simulated-fills">Full study</a></p>
+      <p>The simulator counted an order as filled whenever a trade printed past its price. I checked that with one-share orders for two and a half days. The market traded past {probe.through} of them and {probe.filled} filled. None of the {probe.sessions.overnight.through} overnight orders did. <a href="/studies/simulated-fills">Read the full study</a></p>
     </div>
-    <figure>
-      <Fills />
-      <figcaption>All {probe.through} orders in time order, 7 to 9 December 2026. Height is how far past my price the market traded.<br /><span class="real">Filled</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>
-    </figure>
   </section>
 
   <section class="page" id="weekend">
@@ -149,41 +151,45 @@ const probeCost = Math.round((Math.abs(probe.pnl_before_commission) + probe.comm
   </section>
 </Base>
 <style>
-  .top { padding-top: clamp(1.25rem, 3vw, 2.25rem); }
-  .top > p { max-width: 44rem; margin-top: 0.8rem; }
-  .index { margin-top: 1.75rem; max-height: none; }
-  .index td:first-child { min-width: 13rem; }
+  .top { padding-top: clamp(1.5rem, 4vw, 3rem); }
+  .top h1 { max-width: 13em; }
+  .top figure { margin-top: clamp(2rem, 4.5vw, 3.5rem); }
+  .top figcaption { margin-top: 1.2rem; max-width: none; }
+  .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 1.25rem 4rem; align-items: end; margin-top: clamp(2.75rem, 5vw, 4rem); }
+  .intro p:first-child { font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.42; }
+  .index { margin-top: 2.25rem; max-height: none; }
+  .index td { padding-block: 0.8rem; vertical-align: baseline; }
+  .index td:first-child { min-width: 15rem; font: 500 1.25rem/1.25 var(--prose); }
   .index td:not(:first-child) { white-space: nowrap; }
-  .key { margin-top: 0.9rem !important; }
-  section:not(.top), .pair { margin-top: clamp(3rem, 5.5vw, 4.25rem); scroll-margin-top: 1rem; }
+  section:not(.top), .pair { margin-top: clamp(4rem, 8vw, 6.5rem); scroll-margin-top: 1.5rem; }
   .pair section { margin-top: 0; }
-  h2 + * { margin-top: 0.7rem; }
+  h2 + * { margin-top: 1rem; }
   .measure { max-width: 44rem; }
-  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2.5rem; }
-  .cols2 + figure, .measure + figure { margin-top: 1.75rem; }
-  h2 + figure { margin-top: 1.4rem; }
-  .after { margin-top: 1.4rem; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 3.5rem; }
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 3.5rem; }
+  .measure + figure { margin-top: 2rem; }
+  h2 + figure { margin-top: 1.6rem; }
+  .after { margin-top: 1.75rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem 4.5rem; }
   .pair section { display: grid; grid-template-rows: subgrid; grid-row: span 4; gap: 0; }
-  .pair section > p + p { margin-top: 0.8rem; }
-  .pair figure { margin-top: 1.4rem; }
-  .livegrid { display: grid; grid-template-columns: 5fr 6fr; gap: 2rem 3.5rem; }
-  .livegrid p + p { margin-top: 0.8rem; }
-  .livegrid table { margin-top: 1.2rem; }
+  .pair section > p + p { margin-top: 0.9rem; }
+  .pair figure { margin-top: 1.8rem; }
+  .livegrid { display: grid; grid-template-columns: 5fr 6fr; gap: 2rem 4.5rem; }
+  .livegrid p + p { margin-top: 0.9rem; }
+  .livegrid table { margin-top: 1.4rem; }
   tr:last-child td { border-bottom: 0; }
   .livegrid tr:last-child td { font-weight: 600; }
-  @media (max-width: 52rem) {
-    .cols2, .pair, .livegrid { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 56rem) {
+    .intro, .cols2, .pair, .livegrid { grid-template-columns: minmax(0, 1fr); }
     .pair section { display: block; }
     .index table, .index tbody, .index tr, .index td { display: block; }
     .index thead { display: none; }
-    .index tr { border-bottom: 1px solid var(--rule); padding-block: 0.6rem; }
+    .index tr { border-bottom: 1px solid var(--rule); padding-block: 0.9rem; }
     .index td { border: 0; padding: 0; }
     .index td:not(:first-child) { white-space: normal; display: grid; grid-template-columns: 5.5rem 1fr; }
     .index td:not(:first-child)::before { color: var(--text-2); }
     .index td:nth-child(2)::before { content: "Backtest"; }
     .index td:nth-child(3)::before { content: "Live"; }
     .index td:nth-child(4)::before { content: "Status"; }
-    .index td:first-child { padding-bottom: 0.25rem; }
+    .index td:first-child { padding-bottom: 0.35rem; }
   }
 </style>

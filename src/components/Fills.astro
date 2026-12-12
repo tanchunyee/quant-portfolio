@@ -26,21 +26,21 @@ const day = (t: string) => `${Number(t.slice(8, 10))} Dec, ${t.slice(11, 16)} ET
   ))}
 </div>
 <style>
-  .fills { display: flex; gap: 1.5rem; padding-left: 2.6rem; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .fills { display: flex; gap: 1.5rem; padding-left: 2.6rem; font: 400 0.875rem/1.4 var(--figure); font-variant-numeric: tabular-nums; }
   .group { flex: var(--n) 1 0; min-width: 0; }
   p { color: var(--text-2); min-height: 4.2em; }
   b { color: var(--text); font-weight: 600; }
   .plot { position: relative; height: 12rem; }
   .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
-  .tick.zero { border-color: var(--text-2); }
+  .tick.zero { border-color: var(--line); }
   .tick span { display: none; position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; font-size: 0.8125rem; color: var(--text-2); }
   .group:first-child .tick span { display: block; }
   .cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
   .col { position: relative; }
-  .col::before { content: ""; position: absolute; left: calc(50% - 1px); width: 2px; bottom: 0; height: var(--v); background: var(--sim); }
-  .col i { position: absolute; left: 50%; bottom: var(--v); width: 9px; height: 9px; transform: translate(-50%, 50%); background: var(--ground); border: 2px solid var(--sim); }
-  .filled::before { background: var(--real); }
-  .filled i { background: var(--real); border-color: var(--real); }
+  .col::before { content: ""; position: absolute; left: calc(50% - 1px); width: 2px; bottom: 0; height: var(--v); background: var(--line); }
+  .col i { position: absolute; left: 50%; bottom: var(--v); width: 9px; height: 9px; transform: translate(-50%, 50%); background: var(--ground); border: 1.75px solid var(--text); }
+  .filled::before { background: var(--text); }
+  .filled i { background: var(--text); }
   .col:hover { background: var(--raise); }
   @media (max-width: 48rem) {
     .fills { flex-direction: column; gap: 1.25rem; }
