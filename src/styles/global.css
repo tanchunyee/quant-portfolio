@@ -1,11 +1,11 @@
-/* The first design inverted: paper ink on a navy ground. Hollow = simulated, solid = real. */
+/* Off-white ink on solid black. Hollow = simulated, solid = real. */
 :root {
-  --ground: #1b2370;
+  --ground: #000000;
   --text: #f5f7fb;
-  --text-2: #b6bfe6;   /* secondary text, about 7.6:1 on the ground */
-  --line: #7f8ac8;     /* stems and axes, never text */
-  --rule: #39428f;
-  --raise: #28317f;
+  --text-2: #a9adb6;   /* secondary text */
+  --line: #7d828d;     /* stems and axes, never text */
+  --rule: #2e3138;
+  --raise: #191b1f;
   --prose: "STIX Two Text", Georgia, serif;
   --figure: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
   --page: 74rem;
