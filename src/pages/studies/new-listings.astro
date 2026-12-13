@@ -1,16 +1,28 @@
 ---
 import Study from "../../layouts/Study.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/listings.json";
-import { num } from "../../data/format";
+import { num, date } from "../../data/format";
 const all = [...d.ages, d.control];
+const f0 = first["new-listings"];
 ---
-<Study slug="new-listings" sections={[["background", "Background"], ["method", "How I measured it"], ["results", "Results"], ["money", "How much there is to earn"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="new-listings" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I measured it"], ["results", "Results"], ["money", "How much there is to earn"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Hyperliquid lets outside companies add new markets, and over the last half year about {d.per_week} new contracts appeared each week. On the first day there are few market makers, so the gap between buying and selling prices is wide. A wide gap pays whoever quotes prices.</p>
-    <p>My question was how long that lasts, and whether it is long enough for a small trader to take part.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>The number of new contracts is what made this worth a look. Over half a year {f0.total} of them appeared, and no week went by without at least two.</p>
+    <figure>
+      <Bars obs bars={f0.weeks.map((w, k) => ({ v: w.n, label: k % 5 === 0 ? date(w.from) : undefined, tip: `Week of ${date(w.from)}\n${w.n} new contracts` }))} min={0} max={10} ticks={[0, 5, 10]} height="13rem" gap={16}
+        label={`New contracts listed each week for ${f0.weeks.length} weeks, between ${Math.min(...f0.weeks.map((w) => w.n))} and ${Math.max(...f0.weeks.map((w) => w.n))} a week.`} />
+      <figcaption>New contracts listed on Hyperliquid each week, from late May to late November 2026.</figcaption>
+    </figure>
+    <p>A chance that comes round every week is worth preparing for, even if each one is small. My question was how long the wide gap lasts, and whether it is long enough for a small trader to take part.</p>
   </section>
 
   <section id="method">

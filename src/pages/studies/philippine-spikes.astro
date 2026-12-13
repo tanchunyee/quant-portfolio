@@ -1,5 +1,7 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Rows from "../../components/Rows.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import Path from "../../components/Path.astro";
@@ -8,11 +10,25 @@ import { sg, num, neg, pct } from "../../data/format";
 const b = d.base, p = d.path_median as number[];
 const day = (k: number) => (k < 0 ? `${-k} days before` : k === 0 ? "Day of the spike" : `${k} ${k === 1 ? "day" : "days"} after`);
 const worst = d.years.reduce((a, c) => (c.net! < a.net! ? c : a)), best = d.years.reduce((a, c) => (c.net! > a.net! ? c : a));
+const f0 = first["philippine-spikes"];
+const share = (a: number, b: number) => f0.bins.filter((x) => (x.lo ?? -1) >= a && (x.hi ?? 1e9) <= b).reduce((t, x) => t + x.n, 0) / f0.n;
+const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["10% to 20% higher", 10, 20], ["20% to 50% higher", 20, 50], ["50% to 100% higher", 50, 100], ["More than doubled", 100, 1e9]] as const)
+  .map(([name, a, b]) => ({ name, v: share(a, b), text: pct(share(a, b)), tip: `${name}\n${pct(share(a, b))} of ${f0.n} spikes`, strong: a >= 20 }));
 ---
-<Study slug="philippine-spikes" sections={[["background", "Background"], ["strategy", "Strategy"], ["path", "What happens after a spike"], ["results", "Results"], ["signals", "Classic chart signals"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="philippine-spikes" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["path", "What happens after a spike"], ["results", "Results"], ["signals", "Classic chart signals"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The Philippine Stock Exchange has fewer than 300 listed companies, and many of them barely trade. Now and then one jumps by 20% or more on far more trading than usual, sometimes without any announcement. The question is whether someone who notices can ride along.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>What makes these spikes tempting is how far some of them went on to rise. For each one I took the day I would have noticed it and found the highest closing price of the following month.</p>
+    <figure>
+      <Rows wide rows={best0} max={0.4} label={`Highest close in the month after a spike. ${best0.map((b) => `${b.name}: ${b.text}`).join(", ")}.`} />
+      <figcaption>Highest closing price in the 20 trading days after a spike, compared with the close on the day it could be spotted, as a share of {f0.n} spikes.</figcaption>
+    </figure>
+    <p>{pct(f0.over20)} of the stocks closed at least 20% higher at some point, and one in ten closed at least 50% higher. The catch is that this uses the best day of the month, which nobody knows in advance. The test was whether a fixed rule could keep any of it.</p>
   </section>
 
   <section id="strategy">

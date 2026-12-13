@@ -116,7 +116,7 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
       <figure>
         <Bars real bars={live.sessions.map((s, k) => ({ v: s.pnl, label: k === 0 || k === 4 || k === live.sessions.length - 1 ? date(s.session) : undefined, tip: `${date(s.session)}, ${books[s.book]}\n${usd(s.pnl)}` }))} min={-235} max={70} ticks={[-200, -150, -100, -50, 0, 50]} prefix="$" height="18rem"
           label={`Profit or loss in each of ${live.sessions.length} live sessions, totalling ${live.total} dollars.`} />
-        <figcaption>Profit or loss in each session, after fees. Two tests ran on other accounts. The waiting orders cost about ${probeCost} and the market making ${Math.abs(mm.total_net!).toFixed(2)}. Across the site, <span class="real">solid orange</span> means real money and <span class="sim">blue outlines</span> mean a backtest or simulation.</figcaption>
+        <figcaption>Profit or loss in each session, after fees. Two tests ran on other accounts. The waiting orders cost about ${probeCost} and the market making ${Math.abs(mm.total_net!).toFixed(2)}. Across the site, <span class="real">solid orange</span> means real money <span class="sim">blue outlines</span> mean a backtest or simulation, and <span class="obs">yellow</span> means market data before any trading rule.</figcaption>
       </figure>
     </div>
   </section>

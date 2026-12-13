@@ -1,0 +1,17 @@
+---
+// One square per strategy of the 50-strategy screen, best first. Filled squares passed.
+import { plain, verdict } from "../data/screen-names";
+import screen from "../data/screen.json";
+const ranked = [...screen.tests].sort((a, b) => +(b.verdict === "PROMISING") - +(a.verdict === "PROMISING") || b.t - a.t);
+const passed = ranked.filter((t) => t.verdict === "PROMISING").length;
+---
+<div class="fifty" role="img" aria-label={`${ranked.length} squares, one for each strategy. ${passed} are filled because they passed.`}>
+  {ranked.map((t) => <span class:list={{ on: t.verdict === "PROMISING" }} data-tip={`${plain[t.id]}\n${verdict[t.verdict]}`}></span>)}
+</div>
+<style>
+  .fifty { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 0.45rem; max-width: 46rem; }
+  span { aspect-ratio: 1; border: 1.5px solid color-mix(in srgb, var(--sim) 55%, transparent); }
+  .on { background: var(--sim); border-color: var(--sim); }
+  span:hover { border-color: var(--text); background: var(--line); }
+  @media (max-width: 40rem) { .fifty { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+</style>

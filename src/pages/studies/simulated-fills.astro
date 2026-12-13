@@ -1,5 +1,7 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Path from "../../components/Path.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Orders from "../../components/Orders.astro";
 import Bars from "../../components/Bars.astro";
@@ -21,12 +23,27 @@ const hist = Array.from({ length: (hi - lo) / w }, (_, k) => {
   const a = lo + k * w, n = probe.fills.filter((f) => f.edge_bp >= a && f.edge_bp < a + w).length;
   return { v: n, label: a % 15 === 0 ? neg(a) : undefined, tip: `${neg(a)} to ${neg(a + w)} bp\n${n} ${n === 1 ? "fill" : "fills"}` };
 });
+const f0 = first["simulated-fills"];
+const line0 = f0.gap.map((v, k) => (f0.minutes[k] === 0 ? f0.trade : v));
+const when0 = (m: number) => (m === 0 ? "The trade itself" : `${Math.abs(m)} ${Math.abs(m) === 1 ? "minute" : "minutes"} ${m < 0 ? "before" : "after"}`);
 ---
-<Study slug="simulated-fills" sections={[["background", "Background"], ["strategy", "Strategy"], ["simulation", "Simulation"], ["problem", "The weak assumption"], ["test", "Testing it with real orders"], ["filled", "How many orders filled"], ["edge", "Profit on the orders that filled"], ["stop", "The stop on 9 December"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="simulated-fills" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["simulation", "Simulation"], ["problem", "The weak assumption"], ["test", "Testing it with real orders"], ["filled", "How many orders filled"], ["edge", "Profit on the orders that filled"], ["stop", "The stop on 9 December"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>US stocks trade before the market opens, after it closes and overnight. Far fewer people trade at those times, so one large order can push a price away from its fair value for a short while.</p>
     <p>There are two ways to trade. You can accept a price that someone is already offering, which happens immediately. Or you can leave an order at a price you choose and wait for someone to trade with you. A waiting order gets a better price, but it may never be filled. This study is about waiting orders.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>I recorded a US broker’s prices for a week and picked out trades outside market hours that happened 75&nbsp;<Term k="bp">bp</Term> (0.75%) or more from fair value. Then I looked at the price around each one. Typically it was close to fair value before the trade and close to it again a minute later.</p>
+    <figure>
+      <Path obs values={line0} min={-20} max={100} ticks={[0, 25, 50, 75, 100]} tips={line0.map((v, k) => `${when0(f0.minutes[k])}\n${Math.abs(Math.round(v))} bp from fair value`)}
+        labels={[{ at: 0, text: "−10 min" }, { at: 10, text: "Trade" }, { at: 25, text: "+15 min" }, { at: 40, text: "+30 min" }]}
+        label={`Typical distance of the price from fair value, from ten minutes before an outsized trade to thirty minutes after. It is near zero before the trade, ${f0.trade} bp at the trade and near zero a minute later.`} />
+      <figcaption>Middle value over {f0.events} such trades in {f0.stocks} stocks, October 2026. At the moment of the trade the line shows the price that was paid. At other times it shows the midpoint of the broker’s buying and selling prices. Fair value comes from the stock’s contract on Hyperliquid.</figcaption>
+    </figure>
+    <p>Someone who sold in that moment got about {Math.round(f0.trade)}&nbsp;bp less than the stock was worth, and someone who bought paid about as much too much. Whoever was on the other side gained it. Single cases are less tidy, and five minutes after the trade {pct(f0.near["5"])} of them were within 25&nbsp;bp of fair value. I wanted to be the one with an order waiting there.</p>
   </section>
 
   <section id="strategy">

@@ -1,19 +1,32 @@
 ---
 import Study from "../../layouts/Study.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/china_model.json";
-import { sg, num, neg, date } from "../../data/format";
+import { sg, num, neg, date, word } from "../../data/format";
 
 const all = d.models["B0 always fade"], rule = d.models["B1 NVDA rule"], model = d.models["M1 agree"];
 const terc = d.terciles["M1 agree"];
 const ends = [0, 4, 8, d.weeks.length - 1];
+const f0 = first["when-to-stand-aside"];
+const nov = f0.nights.filter((n) => n.day >= "2026-11-17" && n.day <= "2026-11-24");
 ---
-<Study slug="when-to-stand-aside" sections={[["background", "Background"], ["model", "The model"], ["method", "How I tested it"], ["results", "Results"], ["rule", "The Nvidia rule week by week"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="when-to-stand-aside" sections={[["background", "Background"], ["start", "Why I started"], ["model", "The model"], ["method", "How I tested it"], ["results", "Results"], ["rule", "The Nvidia rule week by week"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The <a href="/studies/asia-before-the-open">Asian strategy</a> bets that an overnight move in a contract will partly reverse when the stock’s home market opens. In November the Chinese and Hong Kong part of it lost money several days in a row, because the moves kept going instead of reversing.</p>
-    <p>One explanation is that some nights carry real news. On those nights a move in a Chinese chip or AI company is justified, and betting against it is a mistake. If I could recognise those nights in advance, I could skip them.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>I ran the same rule on past prices and looked at it night by night. For most of September and October it made money. Then came a bad stretch in November, around a run of news about Nvidia and US limits on chip sales to China.</p>
+    <figure>
+      <Bars bars={f0.nights.map((n, k) => ({ v: n.bp, label: [0, 13, 31, f0.nights.length - 1].includes(k) ? date(n.day) : undefined, tip: `${date(n.day)}\n${sg(n.bp)} bp a trade after costs\n${n.n} ${n.n === 1 ? "trade" : "trades"}` }))} min={-400} max={750} ticks={[-400, -200, 0, 200, 400, 600]} unit=" bp" height="16rem" gap={14}
+        label={`Average result after costs on each of ${f0.nights.length} nights. ${word(nov.filter((n) => n.bp < 0).length)} of the ${word(nov.length)} nights from 17 to 24 November lost money.`} />
+      <figcaption>Average result per trade after costs on each night with a trade, September to November 2026, when every trade is taken. This is a <span class="sim">backtest</span>.</figcaption>
+    </figure>
+    <p>From 17 to 24 November it lost on {word(nov.filter((n) => n.bp < 0).length)} of {word(nov.length)} nights. One explanation is that some nights carry real news. On those nights a move in a Chinese chip or AI company is justified, and betting against it is a mistake. If I could recognise those nights in advance, I could skip them.</p>
   </section>
 
   <section id="model">

@@ -1,15 +1,30 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Rows from "../../components/Rows.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/nifty.json";
 import { sg, num, neg, pct } from "../../data/format";
 const [a, b, , big, top] = d.sizes;
+const f0 = first["indian-index"];
+const shown: Record<string, string> = { SP500: "S&P 500", AAPL: "Apple", NVDA: "Nvidia", TSM: "TSMC", JP225: "Nikkei 225, Japan", KR200: "KOSPI 200, Korea", NIFTY: "Nifty 50, India" };
+const gaps = f0.rows.filter((r) => r.name in shown).map((r) => ({ name: shown[r.name], v: r.spread, text: `${r.spread < 10 ? r.spread.toFixed(1) : Math.round(r.spread)} bp`, tip: `${shown[r.name]}\n${r.spread} bp between the best buying and selling prices`, strong: r.name === "NIFTY" }));
+const own = f0.rows.find((r) => r.name === "NIFTY")!;
 ---
-<Study slug="indian-index" sections={[["background", "Background"], ["data", "Rebuilding the trades"], ["results", "Who earns on which orders"], ["size", "How much there is to earn"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="indian-index" sections={[["background", "Background"], ["start", "Why I started"], ["data", "Rebuilding the trades"], ["results", "Who earns on which orders"], ["size", "How much there is to earn"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Hyperliquid lists a contract on the Nifty 50, the main index of Indian shares. It is a quiet market. The gap between the best buying and selling prices is about {Math.round(d.spread)}&nbsp;<Term k="bp">bp</Term>, against 1 or 2&nbsp;bp for a large US stock.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>The gap between the best buying and selling prices is what caught my eye. I took a snapshot of the order books on the exchange in late November, and the Nifty contract stood out from better-known ones.</p>
+    <figure>
+      <Rows wide rows={gaps} max={own.spread} label={`Gap between the best buying and selling prices. ${gaps.map((g) => `${g.name} ${g.text}`).join(", ")}.`} />
+      <figcaption>Gap between the best buying and selling prices on Hyperliquid, from one snapshot in November 2026. The {Math.round(d.spread)}&nbsp;bp quoted above for the Nifty is an estimate from a month of trades and is lower.</figcaption>
+    </figure>
     <p>A wide gap looks attractive to a market maker, who earns part of it on each trade. It can also be wide for a good reason, such as the people trading there being well informed. Before quoting in a market, it is worth finding out which.</p>
   </section>
 

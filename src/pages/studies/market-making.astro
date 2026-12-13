@@ -1,9 +1,11 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Rows from "../../components/Rows.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/market_making.json";
-import { usd, num, neg } from "../../data/format";
+import { usd, num, neg, word } from "../../data/format";
 
 const r = d.stages.rth50, p = d.stages.pre;
 const cents = (v: number) => `${(Math.abs(v) * 100).toFixed(1)} cents`;
@@ -11,13 +13,28 @@ const rows = [
   ["Before the open, with a hedge", d.stages.hedged], ["Before the open, no hedge", { trades: d.stages.first.trades + p.trades + d.stages.pre2.trades, gross: d.stages.first.gross + p.gross + d.stages.pre2.gross, net: d.stages.first.net + p.net + d.stages.pre2.net }],
   ["Market open, first try", d.stages.rth5], [`Market open, ${d.names} stocks`, r],
 ] as const;
+const f0 = first["market-making"];
+const hl0 = Object.values(f0.hl).map((x) => x.bp);
+const spread0 = ([["Before the open", f0.lb.pre], ["While the market is open", f0.lb.rth], ["After the close", f0.lb.post], ["Overnight", f0.lb.overnight]] as const)
+  .map(([name, x]) => ({ name, v: x.bp, text: `${Math.round(x.bp)} bp`, tip: `${name}\nmiddle stock ${x.bp} bp\nhalf of the stocks between ${x.lo} and ${x.hi} bp` }));
+const contract0 = { name: "Contract, at any hour", v: Math.max(...hl0), text: `${Math.round(Math.max(...hl0))} bp`, tip: `Contract on Hyperliquid\nbetween ${Math.min(...hl0)} and ${Math.max(...hl0)} bp in every session`, strong: true };
 ---
-<Study slug="market-making" sections={[["background", "Background"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["after", "What happens after a fill"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="market-making" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["after", "What happens after a fill"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>At any moment a stock has a best price at which you can buy and a slightly lower one at which you can sell. A market maker leaves orders on both sides. If both are filled, it keeps the difference, which is called the spread.</p>
     <p>The risk is in between. After buying, the market maker owns the stock until somebody buys it back, and the price can move in that time. It also does not choose who it trades with. Sometimes the person on the other side has seen something it has not.</p>
     <p>My earlier test of <a href="/studies/simulated-fills">waiting orders</a> showed that simulations are a poor guide to which orders get filled, so I tested this one with real orders from the start, one share at a time.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>I had recorded the prices of {f0.lb.rth.n} US stocks at a broker, together with the matching contracts on Hyperliquid. The spread on the stocks was much wider outside market hours, while the spread on the contracts hardly changed. The chart gives it in <Term k="bp">bp</Term>, or hundredths of a percent.</p>
+    <figure>
+      <Rows wide rows={[...spread0, contract0]} max={30} label={`Typical spread by time of day. ${[...spread0, contract0].map((g) => `${g.name}: ${g.text}`).join(", ")}.`} />
+      <figcaption>Typical <span class="obs">spread</span> as a share of the price, for the middle stock of the list, 14 to 21 October 2026. These are the prices my broker showed, and other venues may have had better ones.</figcaption>
+    </figure>
+    <p>Before the open the spread was about {word(Math.round(f0.lb.pre.bp / f0.lb.rth.bp))} times as wide as during the day. A market maker could earn up to {Math.round(f0.lb.pre.bp)}&nbsp;bp there on a pair of trades and use the contract, at {Math.round(Math.max(...hl0))}&nbsp;bp, to check the fair price or to cover the risk.</p>
   </section>
 
   <section id="strategy">

@@ -1,5 +1,7 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Path from "../../components/Path.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import { plain, families, verdict } from "../../data/screen-names";
@@ -19,12 +21,27 @@ const eg = ranked.find((t) => t.id === "D9")!, eg2 = ranked.find((t) => t.id ===
 const carry = ranked.find((t) => t.id === "A7")!;
 const plainRule = reopen.checks.find((c) => c.name === "plain")!;
 const off = ranked.filter((t) => t.t < -8).length;
+const f0 = first["fifty-strategies"];
+const won0 = f0.won, sum0 = f0.weekends.reduce<number[]>((a, w) => [...a, (a.at(-1) ?? 0) + w.net], []);
+const wkName = (s: string) => new Date(`${s}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 ---
-<Study slug="fifty-strategies" sections={[["background", "Background"], ["strategies", "What I tested"], ["method", "How I tested it"], ["results", "Results"], ["passed", "What passed"], ["failed", "Why the others failed"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="fifty-strategies" sections={[["background", "Background"], ["start", "Why I started"], ["strategies", "What I tested"], ["method", "How I tested it"], ["results", "Results"], ["passed", "What passed"], ["failed", "Why the others failed"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The <a href="/studies/weekend-moves">weekend study</a> tested one idea I had thought of myself. This one takes 50 ideas, most of them from published research on stocks, futures, currencies and crypto, and runs them all on Hyperliquid data with the same costs and the same pass mark.</p>
     <p>Testing many ideas brings its own problem. A strategy with no real edge can still look good by chance, and with 50 attempts that becomes likely. At the usual bar of t = 2, about one worthless strategy in 50 would be expected to pass. I used a <Term k="t">t-statistic</Term> of 3, which Harvey, Liu and Zhu (2016) recommend for research that tests many ideas.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>In its simplest form, the weekend rule made money after costs on {won0} of {f0.weekends.length} weekends.</p>
+    <figure>
+      <Path values={sum0.map((v) => Math.round(v))} max={900} ticks={[0, 300, 600, 900]} tips={f0.weekends.map((w, k) => `Weekend of ${wkName(w.friday)}\n${neg(Math.round(w.net))} bp a trade\n${Math.round(sum0[k])} bp so far`)}
+        labels={[0, 10, 20, f0.weekends.length - 1].map((k) => ({ at: k, text: wkName(f0.weekends[k].friday) }))}
+        label={`Running total of the simple weekend rule over ${f0.weekends.length} weekends, reaching ${Math.round(sum0.at(-1)!)} bp.`} />
+      <figcaption>Running total of the average trade each weekend after costs, for the first version of the weekend rule in 2026. This is a <span class="sim">backtest</span>, so it is drawn in blue.</figcaption>
+    </figure>
+    <p>Hyperliquid’s stock contracts are new, and one simple idea had done this well. Perhaps other well-known strategies would also work there because few people had tried them yet. I also wanted to know how easily a result like this turns up by chance.</p>
   </section>
 
   <section id="strategies">

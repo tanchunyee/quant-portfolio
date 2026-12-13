@@ -1,5 +1,6 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Fifty from "../../components/Fifty.astro";
 import Term from "../../components/Term.astro";
 import d from "../../data/ai_ideas.json";
 import { sg, num, neg, word, Word } from "../../data/format";
@@ -20,11 +21,21 @@ const plain: Record<string, string> = {
 const ids = d.ideas, dead = ids.filter((i) => i.verdict === "DEAD").length, none = ids.filter((i) => i.verdict === "UNTESTABLE").length;
 const two = ids.find((i) => i.id === "D02")!;
 ---
-<Study slug="ideas-from-ai" sections={[["background", "Background"], ["method", "How I tested it"], ["results", "Results"], ["untraded", "Ideas that never traded"], ["closest", "The closest attempts"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="ideas-from-ai" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results"], ["untraded", "Ideas that never traded"], ["closest", "The closest attempts"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>AI language models have read a great deal about trading. I wanted to know whether one could come up with a strategy for this exchange that I had missed, if it was given a fair description and honest feedback.</p>
     <p>I used DeepSeek for the ideas, so that the model proposing them was separate from the one that helped me write the tests.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>I had already tested <a href="/studies/fifty-strategies">50 strategies</a> on this exchange, most of them from published papers. Two passed, and both were versions of the weekend trade I had found myself.</p>
+    <figure>
+      <Fifty />
+      <figcaption>One square for each of the 50 strategies. The two filled ones passed. Point at a square to see which it is.</figcaption>
+    </figure>
+    <p>Most of the well-known ideas had now been tried. An AI model has read far more than I have, so it seemed a reasonable place to look for a third.</p>
   </section>
 
   <section id="method">

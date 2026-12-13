@@ -1,5 +1,6 @@
 ---
 import Study from "../../layouts/Study.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import Checks from "../../components/Checks.astro";
@@ -14,13 +15,26 @@ const text: Record<string, string> = {
   other: "Companies only", reit: "Property and other trusts only", close: "Sell at the end of the day instead of the opening",
 };
 const checks = Object.entries(text).map(([k, t]) => ({ ...d.checks.find((c) => c.name === k)!, text: t }));
+const f0 = first["singapore-dividends"];
+const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40 === 0 && b.lo >= -40 ? `${String(b.lo).replace("-", "−")}%` : undefined, tip: `${b.lo === null ? `Under ${b.hi}` : b.hi === null ? `Over ${b.lo}` : `${b.lo} to ${b.hi}`}% of the dividend\n${b.n} events`.replace(/-/g, "−") }));
 ---
-<Study slug="singapore-dividends" sections={[["background", "Background"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["size", "How much it could make"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="singapore-dividends" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["size", "How much it could make"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>When a company pays a dividend, only people who hold its shares before a set date receive it. That date is called the ex-dividend date. A share bought on or after it no longer comes with the payment, so in theory its price should open lower by the amount of the dividend.</p>
     <p>If the price falls by less than that, someone who buys the day before and sells at the opening keeps the difference. They lose a little on the share and receive a larger dividend.</p>
     <p>The Singapore Exchange suits this trade because it starts and ends each day with an auction. All orders in an auction trade at one price, so there is no gap between buying and selling prices to pay. The only cost is the fee.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>If opening prices fell by the full dividend, the results would gather around 100%. I worked out the fall for {f0.n} dividends, and most of them sit to the left of that line.</p>
+    <figure>
+      <Bars obs edge bars={dropBars} min={0} max={200} ticks={[0, 50, 100, 150, 200]} gap={4} height="15rem" vlines={[{ at: 8 / 14, text: "Full dividend" }]}
+        label={`Number of events by how much of the dividend the opening price lost. The middle event lost ${f0.median}% and ${pct(f0.under)} lost less than the full dividend.`} />
+      <figcaption>Number of dividend events by how far the opening price fell, as a share of the dividend. It covers dividends of 1% or more in shares that trade at least S$1&nbsp;million a day, before any trading rule or fee.</figcaption>
+    </figure>
+    <p>In {pct(f0.under)} of the events the price opened down by less than the dividend, and the middle event lost {f0.median}% of it. The rest is what the buyer keeps. The question was whether that still held after fees and in the prices I could really trade at.</p>
   </section>
 
   <section id="strategy">

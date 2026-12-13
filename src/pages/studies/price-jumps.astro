@@ -1,5 +1,6 @@
 ---
 import Study from "../../layouts/Study.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/jumps.json";
@@ -7,12 +8,23 @@ import { sg, neg, pct } from "../../data/format";
 const at = (s: number) => d.delays.find((x) => x.delay_s === s)!;
 const now = at(0), w = d.week2;
 const name = (s: number) => s < 0 ? `${Math.abs(s)} s before` : s === 0 ? "On arrival" : `${s} s after`;
+const f0 = first["price-jumps"];
 ---
-<Study slug="price-jumps" sections={[["background", "Background"], ["method", "How I tested it"], ["results", "Results"], ["faster", "Would a faster connection help"], ["second", "A second week"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="price-jumps" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results"], ["faster", "Would a faster connection help"], ["second", "A second week"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Outside market hours, US stocks still trade at brokers while the matching contracts trade on Hyperliquid. The study of <a href="/studies/order-size">order size</a> found that the contract follows a trade at the broker, mostly within a second.</p>
-    <p>An average trade moves the contract by about 2&nbsp;<Term k="bp">bp</Term>, which is too little. A jump of 40&nbsp;bp or more leaves more room, so I tested whether the contract is slow enough to react to those.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>For each overnight trade in a stock at the broker, I measured how the contract on Hyperliquid moved afterwards. It went the same way, and most of the move came in the first second.</p>
+    <figure>
+      <Bars obs points bars={f0.after.map((x) => ({ v: x.mean, se: 1.96 * x.se, label: x.label, tip: `${x.label} after the trade\n${sg(x.mean, 1)} bp in the same direction` }))} min={0} max={3} ticks={[0, 1, 2, 3]} unit=" bp" height="14rem"
+        label={`Average move of the contract after a trade at the broker: ${f0.after.map((x) => `${x.mean} bp after ${x.label}`).join(", ")}.`} />
+      <figcaption>Average move of the contract in the direction of a trade at the broker, by time since the trade, over {Math.round(f0.trades / 1000)},000 overnight trades in October 2026. The vertical lines show the 95% range.</figcaption>
+    </figure>
+    <p>So the broker’s price does lead. An average trade moves the contract by only about 2&nbsp;<Term k="bp">bp</Term>, which is too little to trade on. A jump of 40&nbsp;bp or more leaves more room, so I tested whether the contract is slow enough to react to those.</p>
   </section>
 
   <section id="method">

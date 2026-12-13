@@ -1,0 +1,32 @@
+---
+// High-to-low range of the price in each interval, with a tick at the last price.
+interface Bar { t: string; lo: number; hi: number; close: number; tip: string; label?: string }
+interface Props { bars: Bar[]; min: number; max: number; ticks: number[]; label: string }
+const { bars, min, max, ticks, label } = Astro.props;
+const y = (v: number) => ((max - v) / (max - min)) * 100;
+const w = 100 / bars.length;
+---
+<div class="range" role="img" aria-label={label}>
+  <div class="plot">
+    {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{String(t).replace("-", "−")}%</span></div>)}
+    {bars.map((b, k) => (
+      <div class="c" data-tip={b.tip} style={`left:${k * w}%;width:${w}%`}>
+        <i style={`top:${y(b.hi)}%;height:max(2px, ${y(b.lo) - y(b.hi)}%)`}></i><u style={`top:${y(b.close)}%`}></u>
+      </div>
+    ))}
+  </div>
+  <div class="labels">{bars.map((b, k) => b.label && <span style={`left:${(k + 0.5) * w}%`}>{b.label}</span>)}</div>
+</div>
+<style>
+  .range { padding-left: 2.9rem; font: 400 0.8125rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .plot { position: relative; height: 16rem; }
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tick.zero { border-color: var(--text); }
+  .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
+  .c { position: absolute; top: 0; bottom: 0; }
+  .c:hover { background: var(--raise); }
+  .c i { position: absolute; left: calc(50% - 2px); width: 4px; background: var(--obs); }
+  .c u { position: absolute; left: 50%; right: 12%; height: 3px; margin-top: -1.5px; background: var(--obs); }
+  .labels { position: relative; height: 1.3rem; margin-top: 0.45rem; }
+  .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+</style>

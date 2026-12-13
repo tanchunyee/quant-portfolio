@@ -1,5 +1,6 @@
 ---
 import Study from "../../layouts/Study.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/inside_weekend.json";
@@ -7,12 +8,27 @@ import { sg, neg } from "../../data/format";
 
 const names: Record<string, string> = { weekend: "Weekend", overnight: "Overnight", pre: "Before the open", rth: "Market open", post: "After the close" };
 const best = d.all.rules[0], lb = d.liquid.rules[0];
+const f0 = first["inside-the-weekend"];
+const wkd = f0.hours.slice(116, 164), quiet = wkd.reduce((a, b) => a + b, 0) / wkd.length;
+const rest = [...f0.hours.slice(0, 116), ...f0.hours.slice(164)], busy = rest.reduce((a, b) => a + b, 0) / rest.length;
+const dayName = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 ---
-<Study slug="inside-the-weekend" sections={[["background", "Background"], ["reversal", "Do weekend prices reverse"], ["strategy", "Strategy"], ["results", "Results"], ["when", "When the reversal happens"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="inside-the-weekend" sections={[["background", "Background"], ["start", "Why I started"], ["reversal", "Do weekend prices reverse"], ["strategy", "Strategy"], ["results", "Results"], ["when", "When the reversal happens"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The <a href="/studies/weekend-moves">weekend study</a> bets against weekend price moves at the moment the outside price feed returns on Sunday evening. That gives one chance a week.</p>
-    <p>Little happens to most companies between Friday night and Sunday night, so a weekend price move is more likely to be noise than a weekday one. If that noise also fades during the weekend, there could be many chances a week instead of one.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>Little happens to most companies between Friday night and Sunday night, and the prices show it. The average hourly move falls by more than half once the outside feed stops, but it does not fall to zero.</p>
+    <figure>
+      <Bars obs bars={f0.hours.map((v, h) => ({ v, label: h % 24 === 12 ? dayName[Math.floor(h / 24)].slice(0, 3) : undefined, tip: `${dayName[Math.floor(h / 24)]} ${String(h % 24).padStart(2, "0")}:00 New York\naverage move ${Math.round(v)} bp` }))} min={0} max={180} ticks={[0, 50, 100, 150]} unit=" bp" height="15rem" gap={12}
+        refs={[{ from: 116, to: 164, v: quiet, text: "No outside price" }]}
+        label={`Average size of an hourly price move for each hour of the week. It averages ${Math.round(quiet)} bp while the outside price is off and ${Math.round(busy)} bp during the rest of the week.`} />
+      <figcaption>Average size of a one-hour price move, up or down, for each hour of the week in {f0.stocks} US stock contracts. The white line marks the average from Friday 20:00 to Sunday 20:00, New York time.</figcaption>
+    </figure>
+    <p>Contracts still move about {Math.round(quiet)}&nbsp;<Term k="bp">bp</Term> an hour with almost no news to explain it, so a weekend move is more likely to be noise than a weekday one. If that noise also fades during the weekend, there could be many chances a week instead of one.</p>
   </section>
 
   <section id="reversal">

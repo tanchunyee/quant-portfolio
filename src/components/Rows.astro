@@ -1,0 +1,26 @@
+---
+// Horizontal bars with the name on the left and the value at the end of the bar.
+interface Row { name: string; v: number; text: string; tip: string; strong?: boolean }
+interface Props { rows: Row[]; max: number; label: string; wide?: boolean }
+const { rows, max, label, wide = false } = Astro.props;
+---
+<div class:list={["rows", { wide }]} role="img" aria-label={label}>
+  {rows.map((r) => (
+    <div class:list={["r", { strong: r.strong }]} data-tip={r.tip}>
+      <p>{r.name}</p>
+      <div><i style={`width:calc((100% - 4.5rem) * ${r.v / max})`}></i><span>{r.text}</span></div>
+    </div>
+  ))}
+</div>
+<style>
+  .rows { font: 400 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; max-width: 46rem; }
+  .r { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; align-items: center; min-height: 2.35rem; }
+  .wide .r { grid-template-columns: 12.5rem 1fr; }
+  .r:hover { background: var(--raise); }
+  .r p { color: var(--text-2); }
+  .r div { display: flex; align-items: center; gap: 0.6rem; align-self: stretch; border-left: 1px solid var(--text); }
+  .r i { height: 1.05rem; min-width: 2px; background: var(--obs); }
+  .r span { white-space: nowrap; }
+  .strong p, .strong span { color: var(--text); font-weight: 600; }
+  @media (max-width: 40rem) { .rows { font-size: 0.875rem; } .r { grid-template-columns: 7rem 1fr; gap: 0.7rem; } .wide .r { grid-template-columns: 8.5rem 1fr; } }
+</style>

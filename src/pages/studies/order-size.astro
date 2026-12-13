@@ -1,18 +1,31 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Rows from "../../components/Rows.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/order_size.json";
-import { num } from "../../data/format";
+import { num, pct } from "../../data/format";
 const c = d.sets.hl_closed, o = d.sets.hl_open, s1 = d.sets.lb_to_hl_1s, s60 = d.sets.lb_to_hl_60s;
 const short = ["0–50%", "50–80%", "80–95%", "95–99%", "Top 1%"];
 const pm = (x: { bp: number; se: number }) => `${x.bp.toFixed(2)} ± ${x.se.toFixed(2)}`;
+const f0 = first["order-size"];
 ---
-<Study slug="order-size" sections={[["background", "Background"], ["method", "How I tested it"], ["results", "Results on Hyperliquid"], ["across", "From the broker to Hyperliquid"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="order-size" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results on Hyperliquid"], ["across", "From the broker to Hyperliquid"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Someone who buys $100,000 of a stock in one go may know something that a $100 buyer does not. If so, the price should keep rising after the large order, and watching for large orders would be a trading signal.</p>
-    <p>It is a common belief and a cheap one to test, because I was already recording every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>The trades themselves suggested that the large ones deserve attention. The smallest half of all trades carried {pct(f0.groups[0].value)} of the money, and the largest 1% carried {pct(f0.groups[4].value)}.</p>
+    <figure>
+      <Rows rows={f0.groups.map((g, k) => ({ name: ["Smallest half", "Next 30%", "Next 15%", "Next 4%", "Largest 1%"][k], v: g.value, text: pct(g.value), tip: `${g.label} of trades by size\n${pct(g.value)} of the money traded`, strong: k === 4 }))} max={0.32}
+        label={`Share of the money traded, by size of trade. ${f0.groups.map((g) => `${g.label}: ${pct(g.value)}`).join(", ")}.`} />
+      <figcaption>Share of all the money traded, with the trades in each stock sorted from smallest to largest. It covers the broker and Hyperliquid together.</figcaption>
+    </figure>
+    <p>If anybody in the market knows something the rest don’t, it would most likely show in that last group. It is a common belief and a cheap one to test, because I was already recording every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
   </section>
 
   <section id="method">

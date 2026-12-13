@@ -1,5 +1,7 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Scatter from "../../components/Scatter.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import Checks from "../../components/Checks.astro";
@@ -27,16 +29,26 @@ const bookMean = r.book.reduce((a, b) => a + b.pnl, 0) / r.book.length;
 const bookWon = r.book.filter((b) => b.pnl > 0).length;
 const mine = live.sessions.filter((s) => s.book === "reopen");
 const pc = (v: number) => (Math.abs(v) / 100).toFixed(1) + "%";
+const f0 = first["weekend-moves"];
+const avg = f0.bins.map((b) => ({ x: b.x, mean: b.mean, se: b.se, tip: `${b.n} stocks moved ${sg(b.x / 100, 1)}% on average over the weekend\nthen ${sg(b.mean / 100, 2)}% in the next hour` }));
+const up = f0.bins[5], down = f0.bins[1];
 ---
-<Study slug="weekend-moves" sections={[["background", "Background"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["decay", "Weakening over time"], ["live", "Live trading"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="weekend-moves" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["decay", "Weakening over time"], ["live", "Live trading"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Hyperliquid is an online exchange that lists <Term k="perp">perpetual contracts</Term> on US stocks. They follow the stock’s price and trade at all hours, including weekends.</p>
     <p>During the week, an outside price feed keeps each contract close to the price of the real stock. The feed stops at 20:00 New York time on Friday and returns at 20:00 on Sunday. In between, the price depends only on the people trading the contract. I expected some of that weekend movement to be noise, which would disappear once the outside price was back.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>If weekend moves were real news, they would say nothing about what a stock does next. So the first thing to compare was each stock’s weekend move and its move in the hour after the outside price returned.</p>
     <figure>
-      <WeekendPath />
-      <figcaption>Average price of the {r.test.n_trades} trades in the backtest, measured against the average stock. Falling prices are flipped so that every weekend move points up. The rise is there by construction, because I only picked stocks that had moved. What I was testing is the fall after 20:00 on Sunday.</figcaption>
+      <Scatter dots={f0.dots} avg={avg} x={{ min: -500, max: 500, ticks: [-400, -200, 0, 200, 400], title: "Move over the weekend, until 19:00 on Sunday" }} y={{ min: -250, max: 250, ticks: [-200, -100, 0, 100, 200], title: "Move in the hour after 20:00 on Sunday" }}
+        label={`Weekend move against the move in the hour after the reopening, for ${f0.n} cases. Stocks that rose fell back, and stocks that fell recovered.`} />
+      <figcaption>Each <span class="obs">dot</span> is one stock on one weekend, {num(f0.n)} over {f0.weekends} weekends, before any trading rule or cost. Both moves are measured against the average stock. The <span class="usual">line</span> joins the averages of seven groups. A few dots lie outside the chart.</figcaption>
     </figure>
+    <p>Single stocks go either way, but the averages slope down. Stocks that had risen 1.5% to 3% more than the rest fell by {(Math.abs(up.mean) / 100).toFixed(2)}% in the next hour, and stocks that had fallen by as much gained {(down.mean / 100).toFixed(2)}%. That was enough to write down a rule and test it properly.</p>
   </section>
 
   <section id="strategy">
@@ -80,7 +92,11 @@ const pc = (v: number) => (Math.abs(v) / 100).toFixed(1) + "%";
 
   <section id="results">
     <h2>Results</h2>
-    <p>The rule made {bp(r.test.net_bp)} bp a trade after costs, with a t-statistic of {r.test.t.toFixed(1)}. It won {pct(r.test.hit)} of its trades. In the chart above, the traded stocks give back {bp(r.path[48] - r.path[49])} bp of their weekend move in the hour of the trade.</p>
+    <p>The rule made {bp(r.test.net_bp)} bp a trade after costs, with a t-statistic of {r.test.t.toFixed(1)}. It won {pct(r.test.hit)} of its trades. On average, the traded stocks give back {bp(r.path[48] - r.path[49])} bp of their weekend move in the hour of the trade.</p>
+    <figure>
+      <WeekendPath />
+      <figcaption>Average price of the {r.test.n_trades} trades in the backtest, measured against the average stock. Falling prices are flipped so that every weekend move points up. The rise is there by construction, because I only picked stocks that had moved. What I was testing is the fall after 20:00 on Sunday.</figcaption>
+    </figure>
     <p>I then changed one thing at a time to see whether the result depended on a lucky setting.</p>
     <Checks rows={checks} unit="Trades" />
     <p>The result holds in both halves and for every setting I tried. It is sensitive to costs. If trading cost three times as much, the profit would fall to {bp(get("cost3").net_bp)} bp and I could no longer tell it from luck.</p>

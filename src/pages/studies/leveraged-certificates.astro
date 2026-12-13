@@ -1,16 +1,32 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Rows from "../../components/Rows.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import d from "../../data/certificates.json";
 import { num } from "../../data/format";
 const g = d.groups;
 const rows = [["Hong Kong stocks", "Open most of the day", g.HK], ["US stocks", "Closed", g.US], ["Commodities", "Open", g.COM]] as const;
+const f0 = first["leveraged-certificates"];
+const shown: Record<string, string> = { Micron: "Micron", Intel: "Intel", AMD: "AMD", NVDA: "Nvidia", ALPHAB: "Alphabet", TESLA: "Tesla", MSFT: "Microsoft", APPLE: "Apple" };
+const moved = f0.rows.filter((r) => r.name in shown).map((r) => ({ name: shown[r.name], v: r.move, text: `${r.move.toFixed(1)}%`, tip: `${shown[r.name]}\n${r.move.toFixed(1)}% between 09:00 and 17:00 in Singapore\naverage of ${r.days} days`, strong: r.name === "NVDA" }));
+const nv = f0.rows.find((r) => r.name === "NVDA")!.move;
 ---
-<Study slug="leveraged-certificates" sections={[["background", "Background"], ["method", "How I tested it"], ["results", "Results"], ["hk", "Hong Kong’s lunch break"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="leveraged-certificates" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results"], ["hk", "Hong Kong’s lunch break"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>A daily leverage certificate is a product listed on the Singapore Exchange that multiplies the daily move of a stock or index, usually by five. The issuing bank quotes its price throughout the Singapore trading day.</p>
     <p>Some of these certificates follow US stocks such as Nvidia, whose home market is closed during the Singapore day. Hyperliquid trades a contract on the same stock at that moment. If the bank updates its price slowly, the contract shows where the certificate is about to go.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>The contracts do move while New York is asleep. I measured how far each one travelled between 09:00 and 17:00 in Singapore, when these certificates trade.</p>
+    <figure>
+      <Rows rows={moved} max={1.7} label={`Average move during the Singapore day. ${moved.map((m) => `${m.name} ${m.text}`).join(", ")}.`} />
+      <figcaption>Average size of the contract’s move, up or down, between 09:00 and 17:00 in Singapore over {f0.rows[0].days} days in November 2026. These are eight of the {f0.rows.length} US stocks and indices with certificates.</figcaption>
+    </figure>
+    <p>Nvidia moved {nv}% on an average day. A certificate that multiplies Nvidia by five would have to move about {Math.round(nv * 5)}% to keep up, with no trading in New York to copy from. That seemed a lot to ask, and any certificate that lagged would be a chance to trade.</p>
   </section>
 
   <section id="method">

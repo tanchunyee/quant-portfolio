@@ -1,4 +1,4 @@
-/* Dracula (draculatheme.com). Cyan hollow = simulated, orange solid = real, purple = headings, pink = links. */
+/* Dracula (draculatheme.com). Yellow solid = market data before any trading rule, cyan hollow = simulated, orange solid = real orders, purple = headings, pink = links. */
 :root {
   --ground: #282a36;   /* Background */
   --text: #f8f8f2;     /* Foreground */
@@ -8,6 +8,7 @@
   --raise: #343746;
   --sim: #8be9fd;      /* Cyan */
   --real: #ffb86c;     /* Orange */
+  --obs: #f1fa8c;      /* Yellow. Dracula's green is too close to its orange for colour-blind readers */
   --head: #bd93f9;     /* Purple */
   --link: #ff79c6;     /* Pink */
   --prose: "STIX Two Text", Georgia, serif;
@@ -35,9 +36,11 @@ a:hover { text-decoration-color: currentColor; }
 .page { max-width: var(--page); padding-inline: clamp(1.25rem, 4vw, 4rem); }
 .small, figcaption { font-family: var(--figure); font-size: 0.875rem; line-height: 1.45; color: var(--text-2); }
 figcaption { margin-top: 0.75rem; max-width: 48rem; }
-.sim, .real { white-space: nowrap; color: var(--text); }
-.sim::before, .real::before { content: ""; display: inline-block; width: 0.65em; height: 0.65em; margin-right: 0.4em; border: 1.5px solid var(--sim); }
+.sim, .real, .obs, .usual { white-space: nowrap; color: var(--text); }
+.sim::before, .real::before, .obs::before { content: ""; display: inline-block; width: 0.65em; height: 0.65em; margin-right: 0.4em; border: 1.5px solid var(--sim); }
 .real::before { background: var(--real); border-color: var(--real); }
+.obs::before { background: var(--obs); border-color: var(--obs); }
+.usual::before { content: ""; display: inline-block; width: 1.1em; margin-right: 0.4em; vertical-align: middle; border-top: 2px solid var(--text); }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--ground); padding: 0.5rem 1rem; z-index: 10; }
 

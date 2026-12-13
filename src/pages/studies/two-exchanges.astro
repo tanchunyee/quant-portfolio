@@ -1,5 +1,7 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Path from "../../components/Path.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/two_exchanges.json";
@@ -7,11 +9,25 @@ import { num, pct } from "../../data/format";
 const ks = ["2", "4", "6"] as const;
 const h = d.home, s = d.server;
 const lost = ks.map((k) => Math.round((1 - s.rules[k].total / h.rules[k].total) * 100));
+const f0 = first["two-exchanges"];
+const at0 = (k: number) => { const s = 35 * 60 + k * 5; return `05:${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 ---
-<Study slug="two-exchanges" sections={[["background", "Background"], ["strategy", "Strategy"], ["first", "The first result"], ["check", "The same half hour, recorded twice"], ["why", "Why the laptop was wrong"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="two-exchanges" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["first", "The first result"], ["check", "The same half hour, recorded twice"], ["why", "Why the laptop was wrong"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Lighter is a newer exchange that lists contracts on many of the same US stocks as Hyperliquid, and charges no fee on a standard account. When two exchanges list the same thing, their prices drift apart for moments at a time. Buying on one and selling on the other is called arbitrage, and it carries little market risk.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>I recorded both exchanges for half an hour on my laptop and drew the gap between them. This is Nebius, an artificial intelligence company and one of the stocks where the gap moved the most.</p>
+    <figure>
+      <Path obs values={f0.gap} min={-12} max={12} ticks={[-12, -8, -4, 0, 4, 8, 12]} tips={f0.gap.map((v, k) => `${at0(k)} New York\nLighter ${Math.abs(v).toFixed(1)} bp ${v < 0 ? "below" : "above"} its usual gap`)}
+        labels={[{ at: 0, text: "05:35" }, { at: 120, text: "05:45" }, { at: 240, text: "05:55" }, { at: f0.gap.length - 1, text: "06:05" }]}
+        label={`Gap between the two exchanges every five seconds for half an hour, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp around its usual level.`} />
+      <figcaption>Price on Lighter compared with Hyperliquid, every five seconds on 21 October 2026, measured from the middle value of the half hour.</figcaption>
+    </figure>
+    <p>The gap was 4&nbsp;<Term k="bp">bp</Term> or more from its usual level {pct(f0.over4)} of the time, and it kept closing again within seconds. Each of those swings looks like a small profit with hardly any risk.</p>
   </section>
 
   <section id="strategy">

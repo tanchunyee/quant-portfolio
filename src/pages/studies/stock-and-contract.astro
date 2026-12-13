@@ -1,5 +1,7 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Path from "../../components/Path.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/stock_gap.json";
@@ -12,12 +14,26 @@ const steps = [
 ] as const;
 const q = (s: string) => `${["Jan–Mar", "Apr–Jun", "Jul–Sep", "Oct–Dec"][Math.floor((+s.slice(5, 7) - 1) / 3)]} ${s.slice(2, 4)}`;
 const qs = d.quarters.filter((x) => x.n >= 20), few = d.quarters.filter((x) => x.n < 20);
+const f0 = first["stock-and-contract"];
+const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice(0, 19) + "Z") + k * 3.6e6).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 ---
-<Study slug="stock-and-contract" sections={[["background", "Background"], ["strategy", "Strategy"], ["results", "Four versions of the backtest"], ["time", "Results over time"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="stock-and-contract" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["results", "Four versions of the backtest"], ["time", "Results over time"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>A <Term k="perp">perpetual contract</Term> should trade close to the price of its stock. On Hyperliquid it usually sits a few <Term k="bp">basis points</Term> above it. Every so often, mostly outside market hours, that gap becomes much wider than normal for the stock in question.</p>
     <p>If the gap then returns to normal, you can buy the cheaper of the two, sell the dearer one, and wait. The two trades cancel each other’s market risk.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>Plotting one stock was enough to see the idea. For two weeks the gap on Nvidia keeps leaving its usual level and coming back, often within a day.</p>
+    <figure>
+      <Path obs values={f0.gap} other={{ values: f0.usual }} min={-45} max={40} ticks={[-40, -20, 0, 20, 40]} tips={f0.gap.map((v, k) => `${hour(k)} UTC\ngap ${sg(v, 1)} bp\nusual ${sg(f0.usual[k], 1)} bp`)}
+        labels={[{ at: 0, text: "23 Feb" }, { at: 96, text: "27 Feb" }, { at: 192, text: "3 Mar" }, { at: f0.gap.length - 1, text: "8 Mar" }]}
+        label={`Hourly gap between the Nvidia contract and the stock over two weeks, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp, returning to its usual level each time.`} />
+      <figcaption><span class="obs">The gap</span> between the contract and the stock every hour, and <span class="usual">its usual level</span>, the average of the three days before. I chose these two weeks in 2026 because they had some of the widest gaps, so a typical fortnight is quieter.</figcaption>
+    </figure>
+    <p>In {f0.wide_hours} of these {f0.gap.length} hours the gap was 15&nbsp;<Term k="bp">bp</Term> or more from its usual level. Each of those looks like a chance to trade on its return. The chart can’t show whether the return is large enough to pay for two trades, which is what I tested.</p>
   </section>
 
   <section id="strategy">

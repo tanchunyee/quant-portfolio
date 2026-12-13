@@ -1,5 +1,6 @@
 ---
 import Study from "../../layouts/Study.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import Intervals from "../../components/Intervals.astro";
@@ -31,16 +32,26 @@ const mine = live.sessions.filter((s) => s.book !== "reopen");
 const of = (b: string) => mine.filter((s) => s.book === b);
 const bad = mine.reduce((p, s) => (s.pnl < p.pnl ? s : p));
 const avgCost = (get("rule").net_bp - get("cost3").net_bp) / 2;
+const f0 = first["asia-before-the-open"];
+const last = f0.groups.at(-1)!, lowest = f0.groups[0];
+const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
 ---
-<Study slug="asia-before-the-open" sections={[["background", "Background"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["closed", "A test with the market closed"], ["live", "Live trading"], ["luck", "Bad luck or no edge"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["example", "One trade as an example"], ["method", "How I tested it"], ["results", "Results"], ["closed", "A test with the market closed"], ["live", "Live trading"], ["luck", "Bad luck or no edge"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The <a href="/studies/weekend-moves">weekend study</a> found that when a stock’s contract trades on Hyperliquid without an outside price, part of its movement later reverses. US stocks are in that position only at weekends. Korean, Japanese, Chinese and Hong Kong stocks are in it every night, for about 17 hours, because their home exchanges keep shorter hours.</p>
     <p>If the same thing happens overnight, there would be a chance to trade it almost every day.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>I sorted every overnight move by size and looked at what the same stock did in the hour around its home open. The pattern from the US weekends was there again, and it was larger.</p>
     <figure>
-      <AsiaPath />
-      <figcaption>Average price of {a.path_n} trades in Korean and Japanese stocks, after removing the part explained by the local index. Times are for Seoul and Tokyo, and trades after a weekend are left out. As in the weekend chart, every overnight move is flipped to point up, so only the fall after 08:00 is a result.</figcaption>
+      <Bars obs points edge bars={f0.groups.map((g, k) => ({ v: g.mean, se: 1.96 * g.se, label: edge0[k], tip: `${g.label} overnight\n${sg(g.mean)} bp in the next hour\n${g.n} cases` }))} min={-250} max={200} ticks={[-200, -100, 0, 100, 200]} unit=" bp" height="17rem"
+        label={`Average move in the hour around the home open, by size of the overnight move. ${f0.groups.map((g) => `${g.label}: ${g.mean} bp`).join(", ")}.`} />
+      <figcaption>Average move in the hour around the home open, grouped by the overnight move shown along the bottom, for {f0.n} cases in ten stocks before any trading rule or cost. The overnight move leaves out the part explained by an index. The vertical lines show the 95% range.</figcaption>
     </figure>
+    <p>Contracts that had risen more than 2% overnight fell by {bp(Math.abs(last.mean))}&nbsp;<Term k="bp">bp</Term> on average, and those that had fallen more than 2% gained {bp(lowest.mean)}&nbsp;bp. Smaller moves were followed by smaller reversals, which is what I would expect if the large ones overshoot.</p>
   </section>
 
   <section id="strategy">
@@ -79,6 +90,10 @@ const avgCost = (get("rule").net_bp - get("cost3").net_bp) / 2;
   <section id="results">
     <h2>Results</h2>
     <p>The rule made {bp(a.net_bp)} bp a trade after costs over {a.trades} trades, with a t-statistic of {a.t.toFixed(1)}. A typical trade made less than that. The median was {bp(a.median_bp)} bp, because a small number of large wins pull the average up.</p>
+    <figure>
+      <AsiaPath />
+      <figcaption>Average price of {a.path_n} trades in Korean and Japanese stocks, after removing the part explained by the local index. Times are for Seoul and Tokyo, and trades after a weekend are left out. As in the weekend chart, every overnight move is flipped to point up, so only the fall after 08:00 is a result.</figcaption>
+    </figure>
     <Checks rows={checks} unit="Trades" />
     <p>The result does not depend on one stock, one half of the period or low costs. All ten stocks were profitable on average, but several are thinly traded, and the strongest results came from some of the thinnest.</p>
     <details>

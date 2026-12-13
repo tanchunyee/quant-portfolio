@@ -1,5 +1,7 @@
 ---
 import Study from "../../layouts/Study.astro";
+import Range from "../../components/Range.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/oversized.json";
@@ -7,12 +9,25 @@ import { sg, neg, Word } from "../../data/format";
 
 const pos = d.ranked.filter((r) => r.test > 0).length;
 const off = d.ranked.filter((r) => Math.abs(r.test) > 150).length;
+const f0 = first["oversized-orders"];
+const bars = f0.bars.slice(6), spike = f0.bars.find((b) => b.t === "04:00")!;
 ---
-<Study slug="oversized-orders" sections={[["background", "Background"], ["strategy", "Strategy"], ["method", "How I tested it"], ["results", "Results"], ["passed", "What held up"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="oversized-orders" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["method", "How I tested it"], ["results", "Results"], ["passed", "What held up"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Many contracts on Hyperliquid have only a few thousand dollars of orders near the current price. Someone who trades more than that at once uses up the nearby orders and gets worse and worse prices. Afterwards the price often returns to where it was.</p>
-    <p>Whoever had an order waiting far from the price gets a bargain when that happens. I wanted to know whether leaving such orders on every contract would make money.</p>
+    <p>Whoever had an order waiting far from the price gets a bargain when that happens.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>The study of an <a href="/studies/indian-index">Indian index contract</a> had found that orders above $3,000 paid too much and that part of the move came back within half an hour. Other contracts show the same shape. This is one on a fund of Brazilian shares, on the morning of 27 November.</p>
+    <figure>
+      <Range bars={bars.map((b) => ({ ...b, label: ["03:30", "04:00", "04:30", "05:00"].includes(b.t) ? b.t : undefined, tip: `${b.t} New York\nlowest ${sg(b.lo, 1)}%, highest ${sg(b.hi, 1)}%\nlast price ${sg(b.close, 1)}%` }))} min={-3} max={1} ticks={[-3, -2, -1, 0, 1]}
+        label={`Five-minute price ranges. At 04:00 the price falls ${Math.abs(spike.lo).toFixed(1)}% and is back within ${Math.abs(spike.close).toFixed(1)}% by the end of the same five minutes.`} />
+      <figcaption>Range of prices in each five minutes, compared with the price just before 04:00. The tick to the right of each bar is the last price. I picked this case because it is so clear, and most spikes are messier.</figcaption>
+    </figure>
+    <p>The price dropped {Math.abs(spike.lo).toFixed(1)}% and was back within {Math.abs(spike.close).toFixed(1)}% before the five minutes were over. An order waiting 1% or 2% below the price would have bought at a bargain. I wanted to know whether leaving such orders on every contract would make money.</p>
   </section>
 
   <section id="strategy">

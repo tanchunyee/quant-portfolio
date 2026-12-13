@@ -3,14 +3,14 @@
 interface Bar { v: number; tip: string; label?: string; se?: number }
 interface Ref { from: number; to: number; v: number; text: string }
 interface VLine { at: number; text: string; side?: "left" | "right" }
-interface Props { bars: Bar[]; min: number; max: number; ticks: number[]; label: string; unit?: string; prefix?: string; height?: string; real?: boolean; points?: boolean; gap?: number; refs?: Ref[]; vlines?: VLine[]; rule?: { v: number; text: string }; edge?: boolean }
-const { bars, min, max, ticks, label, unit = "", prefix = "", height = "15rem", real = false, points = false, gap = 18, refs = [], vlines = [], rule, edge = false } = Astro.props;
+interface Props { bars: Bar[]; min: number; max: number; ticks: number[]; label: string; unit?: string; prefix?: string; height?: string; real?: boolean; obs?: boolean; points?: boolean; gap?: number; refs?: Ref[]; vlines?: VLine[]; rule?: { v: number; text: string }; edge?: boolean }
+const { bars, min, max, ticks, label, unit = "", prefix = "", height = "15rem", real = false, obs = false, points = false, gap = 18, refs = [], vlines = [], rule, edge = false } = Astro.props;
 const clamp = (v: number) => Math.min(max, Math.max(min, v));
 const y = (v: number) => ((max - clamp(v)) / (max - min)) * 100;
 const x = (k: number) => (k / bars.length) * 100;
 const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${Math.abs(t)}${t === ticks.at(-1) ? unit : ""}`;
 ---
-<div class:list={["bars", { money: real, refs: refs.length }]} style={`--h:${height};--gap:${gap}%`} role="img" aria-label={label}>
+<div class:list={["bars", { money: real, obsv: obs, refs: refs.length }]} style={`--h:${height};--gap:${gap}%`} role="img" aria-label={label}>
   <div class="plot">
     {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{f(t)}</span></div>)}
     {bars.map((b, k) => (
@@ -41,6 +41,8 @@ const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${Math.abs(t)}${t === ti
   .col:hover { background: var(--raise); }
   .col i { position: absolute; left: var(--gap); right: var(--gap); background: var(--ground); border: 1.5px solid var(--sim); }
   .money .col i { background: var(--real); border-color: var(--real); }
+  .obsv .col i { background: var(--obs); border-color: var(--obs); }
+  .obsv .col u { background: var(--obs); }
   .col:hover i { background: var(--line); }
   .col i.pt { left: 50%; right: auto; width: 10px; height: 10px; transform: translate(-50%, -50%); }
   .col u { position: absolute; left: calc(50% - 1px); width: 2px; background: var(--sim); opacity: 0.55; }

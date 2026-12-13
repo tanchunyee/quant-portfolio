@@ -1,17 +1,31 @@
 ---
 import Study from "../../layouts/Study.astro";
+import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Path from "../../components/Path.astro";
 import d from "../../data/hyundai.json";
-import { sg, num, neg } from "../../data/format";
+import { sg, num, neg, pct } from "../../data/format";
 const last = d.share.length - 1;
 const best = d.trades.reduce((a, b) => (b.net! > a.net! ? b : a));
+const f0 = first["hyundai"];
+const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}:${String((k % 12) * 5).padStart(2, "0")}`;
 ---
-<Study slug="hyundai" sections={[["background", "Background"], ["method", "How I tested it"], ["first", "Which price moves"], ["trade", "Trading the gap"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="hyundai" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["first", "Which price moves"], ["trade", "Trading the gap"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Hyundai Motor shares trade in Seoul for six and a half hours a day. The contract on Hyperliquid trades all the time, including while Seoul is open. During those hours there are two live prices for the same company, and they often differ by 20&nbsp;<Term k="bp">bp</Term> or more.</p>
-    <p>One of the two has to be out of date. If it is the contract, I could trade on Hyperliquid alone and wait for it to catch up, which is cheap. If it is the share, I would need to trade in Seoul.</p>
+  </section>
+
+  <section id="start">
+    <h2>Why I started</h2>
+    <p>This is the gap between the two prices on 6 November, from the opening in Seoul to just before the close. In the first hour the contract was as much as {Math.round(Math.abs(Math.min(...f0.gap)))}&nbsp;<Term k="bp">bp</Term> cheaper than the share. By the afternoon it was up to {Math.round(Math.max(...f0.gap))}&nbsp;bp dearer.</p>
+    <figure>
+      <Path obs values={f0.gap} min={-40} max={60} ticks={[-40, -20, 0, 20, 40, 60]} tips={f0.gap.map((v, k) => `${clock(k)} in Seoul\ncontract ${Math.abs(v).toFixed(0)} bp ${v < 0 ? "cheaper" : "dearer"}`)}
+        labels={[{ at: 0, text: "09:00" }, { at: 24, text: "11:00" }, { at: 48, text: "13:00" }, { at: f0.gap.length - 1, text: "15:15" }]}
+        label={`Gap between the contract and the share through one Seoul trading day, from ${Math.min(...f0.gap)} to ${Math.max(...f0.gap)} bp.`} />
+      <figcaption>Price of the contract compared with the share, every five minutes on 6 November 2026. Above zero the contract is dearer. I chose one of the days with the largest swings.</figcaption>
+    </figure>
+    <p>Over {f0.days} trading days the gap was 20&nbsp;bp or more for {pct(f0.over20)} of the time. One of the two prices has to be out of date. If it is the contract, I could trade on Hyperliquid alone and wait for it to catch up, which is cheap. If it is the share, I would need to trade in Seoul.</p>
   </section>
 
   <section id="method">

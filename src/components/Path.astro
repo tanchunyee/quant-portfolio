@@ -1,20 +1,20 @@
 ---
-// One or two average price paths over time, with the hours of the trade shaded if there is one.
+// One or two price lines over time, with the hours of the trade shaded if there is one.
 interface Mark { at: number; text: string }
-interface Props { values: number[]; tips: string[]; max: number; ticks: number[]; labels: Mark[]; trade?: [number, number]; tradeText?: string; label: string; unit?: string; min?: number; name?: string; other?: { values: number[]; name: string } }
-const { values, tips, max, ticks, labels, trade, tradeText, label, unit = " bp", min = 0, name, other } = Astro.props;
+interface Props { values: number[]; tips: string[]; max: number; ticks: number[]; labels: Mark[]; trade?: [number, number]; tradeText?: string; label: string; unit?: string; min?: number; name?: string; obs?: boolean; other?: { values: number[]; name?: string } }
+const { values, tips, max, ticks, labels, trade, tradeText, label, unit = " bp", min = 0, name, obs = false, other } = Astro.props;
 const n = values.length - 1;
 const x = (k: number) => (k / n) * 100;
 const y = (v: number) => ((max - v) / (max - min)) * 100;
 const line = (v: number[]) => v.map((p, k) => `${x(k)},${y(p)}`).join(" ");
 ---
-<div class="path" role="img" aria-label={label}>
+<div class:list={["path", { obsv: obs }]} role="img" aria-label={label}>
   <div class="plot">
     {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{String(t).replace("-", "−")}{t === ticks.at(-1) ? unit : ""}</span></div>)}
     {trade && <div class="trade" style={`left:${x(trade[0])}%;width:${x(trade[1]) - x(trade[0])}%`}><span>{tradeText}</span></div>}
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={line(values)} />{other && <polyline class="other" points={line(other.values)} />}</svg>
     {name && <span class="name" style={`top:${y(Math.max(...values.slice(-5)))}%`}>{name}</span>}
-    {other && <span class="name" style={`top:${y(Math.max(...other.values.slice(-5)))}%`}>{other.name}</span>}
+    {other?.name && <span class="name" style={`top:${y(Math.max(...other.values.slice(-5)))}%`}>{other.name}</span>}
     {values.map((v, k) => <b data-tip={tips[k]} style={`left:${x(k - 0.5)}%;width:${100 / n}%`}><i style={`top:${y(v)}%`}></i>{other && <i class="o" style={`top:${y(other.values[k])}%`}></i>}</b>)}
   </div>
   <div class="labels">{labels.map((l, k) => <span class:list={{ first: l.at === 0, last: l.at === n }} style={`left:${x(l.at)}%`}>{l.text}</span>)}</div>
@@ -27,7 +27,9 @@ const line = (v: number[]) => v.map((p, k) => `${x(k)},${y(p)}`).join(" ");
   .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   polyline { fill: none; stroke: var(--sim); stroke-width: 2.25px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .other { stroke: var(--text); }
+  .obsv polyline { stroke: var(--obs); stroke-width: 1.75px; }
+  .obsv b i { border-color: var(--obs); }
+  polyline.other, .obsv polyline.other { stroke: var(--text); }
   b i.o { border-color: var(--text); }
   .name { position: absolute; right: 0; transform: translateY(calc(-100% - 0.5rem)); color: var(--text); font-weight: 600; }
   .trade { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--text) 14%, transparent); border-inline: 1px solid var(--text-2); }
