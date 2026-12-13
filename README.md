@@ -1,6 +1,6 @@
 # Research portfolio
 
-Static site built with Astro. It has no backend and makes no external requests.
+Static site built with Astro. It has no backend. The only external connection is the live chart on the home page.
 
 - `npm install`, then `npm run dev` for a local preview or `npm run build` for `dist/`.
 - `src/data/studies.ts` lists every study with its group, menu name, question, finding and summary figures. The menu, the home page and the study layout all read it. To add a study, add an entry there and a page with the same slug in `src/pages/studies/`.
@@ -10,4 +10,5 @@ Static site built with Astro. It has no backend and makes no external requests.
 - Every study has a “Motivation” section after the background, with one chart of the evidence that led to it. Those charts read `src/data/first.json`.
 - In every chart, hollow cyan marks and cyan lines are simulated or backtested, solid orange marks are real orders, and yellow marks are market data before any trading rule.
 - The copy is written for readers who already know finance. Standard terms are used without explanation, and less common ones have a short hover definition in `src/data/terms.ts`.
+- The opening chart (`src/components/SinceClose.astro`) loads prices from Hyperliquid's public API in the visitor's browser and is drawn with anime.js. `src/scripts/market-clock.ts` works out when Wall Street is open, `prices.ts` loads history and live prices, and `since-close.ts` draws. The holiday list in `market-clock.ts` runs to the end of 2027. If prices cannot be loaded, the chart shows `public/weekend-sample.json`, the weekend of 5 December 2026. `npm test` covers the market clock.
 - Deploy on Vercel with the Astro preset and default settings.
