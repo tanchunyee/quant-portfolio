@@ -12,60 +12,60 @@ const shown: Record<string, string> = { Micron: "Micron", Intel: "Intel", AMD: "
 const moved = f0.rows.filter((r) => r.name in shown).map((r) => ({ name: shown[r.name], v: r.move, text: `${r.move.toFixed(1)}%`, tip: `${shown[r.name]}\n${r.move.toFixed(1)}% between 09:00 and 17:00 in Singapore\naverage of ${r.days} days`, strong: r.name === "NVDA" }));
 const nv = f0.rows.find((r) => r.name === "NVDA")!.move;
 ---
-<Study slug="leveraged-certificates" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results"], ["hk", "Hong Kong’s lunch break"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="leveraged-certificates" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["hk", "Hong Kong’s lunch break"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>A daily leverage certificate is a product listed on the Singapore Exchange that multiplies the daily move of a stock or index, usually by five. The issuing bank quotes its price throughout the Singapore trading day.</p>
-    <p>Some of these certificates follow US stocks such as Nvidia, whose home market is closed during the Singapore day. Hyperliquid trades a contract on the same stock at that moment. If the bank updates its price slowly, the contract shows where the certificate is about to go.</p>
+    <p>A daily leverage certificate (DLC) is a product listed on the Singapore Exchange (SGX) that pays a fixed multiple, usually five times, of the daily return of a stock or index. The issuing bank makes the market throughout the Singapore session.</p>
+    <p>Some DLCs reference US stocks such as Nvidia, whose cash market is closed during the Singapore session. A <Term k="perp">perpetual</Term> on the same stock trades on Hyperliquid at that moment. If the issuer is slow to update its quotes, the perpetual predicts where the certificate will go.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>The contracts do move while New York is asleep. I measured how far each one travelled between 09:00 and 17:00 in Singapore, when these certificates trade.</p>
+    <h2>Motivation</h2>
+    <p>The perpetuals do move while New York is closed. I measured their absolute return between 09:00 and 17:00 in Singapore, when the certificates trade.</p>
     <figure>
       <Rows rows={moved} max={1.7} label={`Average move during the Singapore day. ${moved.map((m) => `${m.name} ${m.text}`).join(", ")}.`} />
-      <figcaption>Average size of the contract’s move, up or down, between 09:00 and 17:00 in Singapore over {f0.rows[0].days} days in November 2026. These are eight of the {f0.rows.length} US stocks and indices with certificates.</figcaption>
+      <figcaption>Average absolute return of the perpetual between 09:00 and 17:00 Singapore time over {f0.rows[0].days} days in November 2026. These are eight of the {f0.rows.length} US underlyings with certificates.</figcaption>
     </figure>
-    <p>Nvidia moved {nv}% on an average day. A certificate that multiplies Nvidia by five would have to move about {Math.round(nv * 5)}% to keep up, with no trading in New York to copy from. That seemed a lot to ask, and any certificate that lagged would be a chance to trade.</p>
+    <p>Nvidia moved {nv}% on an average day, so a five-times certificate should move about {Math.round(nv * 5)}%, with no cash market for the issuer to reference. Any certificate whose quotes lagged would be tradable.</p>
   </section>
 
   <section id="method">
-    <h2>How I tested it</h2>
-    <p>I collected five days of trades for every certificate whose underlying also has a contract, {d.certificates} certificates in all. For each pair of consecutive trades I compared the certificate’s move with the contract’s move multiplied by the certificate’s leverage.</p>
-    <p>Two numbers come out of that comparison:</p>
+    <h2>Methodology</h2>
+    <p>I collected five days of trades for every certificate whose underlying also has a perpetual, {d.certificates} in all. For each pair of consecutive trades I compared the certificate’s return with the perpetual’s return multiplied by the leverage.</p>
+    <p>Two numbers summarise the comparison:</p>
     <ul>
-      <li>The immediate response. A value of 1 means the certificate moved exactly as much as it should.</li>
-      <li>The delayed response, which is how much the certificate reacts to the contract’s move over the five minutes before. A value of 0 means it had already reacted. A value clearly above 0 would be a chance to trade.</li>
+      <li>The contemporaneous response. A value of 1 means full pass-through.</li>
+      <li>The lagged response to the perpetual’s move over the previous five minutes. A value of 0 means the move was already priced in. A value clearly above 0 would be tradable.</li>
     </ul>
   </section>
 
   <section id="results">
     <h2>Results</h2>
     <table>
-      <thead><tr><th>Underlying</th><th>Home market during the Singapore day</th><th class="num">Pairs of trades</th><th class="num">Immediate response</th><th class="num">Delayed response</th></tr></thead>
+      <thead><tr><th>Underlying</th><th>Cash market in the SGX session</th><th class="num">Trade pairs</th><th class="num">Same-time</th><th class="num">Lagged</th></tr></thead>
       <tbody>{rows.map(([n, h, x]) => <tr><td>{n}</td><td>{h}</td><td class="num">{num(x.pairs)}</td><td class="num">{x.same[0].toFixed(2)} ± {x.same[1].toFixed(2)}</td><td class="num">{Math.abs(x.late[0]).toFixed(2)} ± {x.late[1].toFixed(2)}</td></tr>)}</tbody>
     </table>
-    <p class="small">The figure after ± is one standard error.</p>
-    <p>For US stocks, where I expected the problem, the immediate response is {g.US.same[0].toFixed(2)} and the delayed one is zero. The banks appear to price these certificates from the same overnight prices I was looking at.</p>
-    <p>Commodities show a delayed response of {g.COM.late[0].toFixed(2)}, but it comes from {g.COM.pairs} pairs of trades and is less than two standard errors from zero.</p>
+    <p class="small">± one standard error.</p>
+    <p>For US stocks, where I expected stale quotes, the contemporaneous response is {g.US.same[0].toFixed(2)} and the lagged one is zero. The issuers appear to price from the same overnight market I was watching.</p>
+    <p>Commodities show a lagged response of {g.COM.late[0].toFixed(2)}, but on only {g.COM.pairs} pairs of trades, and it is less than two standard errors from zero.</p>
   </section>
 
   <section id="hk">
     <h2>Hong Kong’s lunch break</h2>
-    <p>Hong Kong stocks offered a second chance. Hong Kong opens half an hour after Singapore and closes for an hour at lunch, and the contracts keep trading through both. In five days the certificates traded S${(g.HK.value / 1e6).toFixed(1)} million in total, and only S${num(g.HK.shut_value)} of that fell in the hours when Hong Kong was shut. The market makers largely stop quoting until their reference market is back.</p>
+    <p>Hong Kong underlyings offered a second test. Hong Kong opens half an hour after Singapore and closes for an hour at lunch, while the perpetuals keep trading. In five days the certificates traded S${(g.HK.value / 1e6).toFixed(1)} million in total, and only S${num(g.HK.shut_value)} of that fell while Hong Kong was shut. The issuers largely stop quoting until their reference market is back.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>The test needs trades, and many certificates trade a few times a day. A price that is out of date and never traded would not show up.</li>
-      <li>Five days contain no large market shock. A bank’s quotes might fall behind during one.</li>
-      <li>Trades are grouped by minute, so delays of a few seconds are not visible.</li>
+      <li>The test relies on trades, and many certificates trade a few times a day. A stale quote that nobody traded against would not show up.</li>
+      <li>The five days contain no large market shock, which is when an issuer’s quotes might fall behind.</li>
+      <li>Trades are grouped by minute, so lags of a few seconds are not visible.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The banks quoting these products either keep up or step away, and neither leaves anything to trade. The test needed only public data and no money, which is why I ran it before building anything.</p>
+    <p>The issuers either keep up or pull their quotes, and neither leaves anything to trade. The test needed only public data and no capital, which is why I ran it before building anything.</p>
   </section>
 </Study>

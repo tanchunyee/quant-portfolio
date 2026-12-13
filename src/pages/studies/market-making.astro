@@ -10,91 +10,90 @@ import { usd, num, neg, word } from "../../data/format";
 const r = d.stages.rth50, p = d.stages.pre;
 const cents = (v: number) => `${(Math.abs(v) * 100).toFixed(1)} cents`;
 const rows = [
-  ["Before the open, with a hedge", d.stages.hedged], ["Before the open, no hedge", { trades: d.stages.first.trades + p.trades + d.stages.pre2.trades, gross: d.stages.first.gross + p.gross + d.stages.pre2.gross, net: d.stages.first.net + p.net + d.stages.pre2.net }],
-  ["Market open, first try", d.stages.rth5], [`Market open, ${d.names} stocks`, r],
+  ["Pre-market, hedged", d.stages.hedged], ["Pre-market, unhedged", { trades: d.stages.first.trades + p.trades + d.stages.pre2.trades, gross: d.stages.first.gross + p.gross + d.stages.pre2.gross, net: d.stages.first.net + p.net + d.stages.pre2.net }],
+  ["Regular session, first run", d.stages.rth5], [`Regular session, ${d.names} stocks`, r],
 ] as const;
 const f0 = first["market-making"];
 const hl0 = Object.values(f0.hl).map((x) => x.bp);
-const spread0 = ([["Before the open", f0.lb.pre], ["While the market is open", f0.lb.rth], ["After the close", f0.lb.post], ["Overnight", f0.lb.overnight]] as const)
-  .map(([name, x]) => ({ name, v: x.bp, text: `${Math.round(x.bp)} bp`, tip: `${name}\nmiddle stock ${x.bp} bp\nhalf of the stocks between ${x.lo} and ${x.hi} bp` }));
-const contract0 = { name: "Contract, at any hour", v: Math.max(...hl0), text: `${Math.round(Math.max(...hl0))} bp`, tip: `Contract on Hyperliquid\nbetween ${Math.min(...hl0)} and ${Math.max(...hl0)} bp in every session`, strong: true };
+const spread0 = ([["Pre-market", f0.lb.pre], ["Regular session", f0.lb.rth], ["Post-market", f0.lb.post], ["Overnight", f0.lb.overnight]] as const)
+  .map(([name, x]) => ({ name, v: x.bp, text: `${Math.round(x.bp)} bp`, tip: `${name}\nmedian ${x.bp} bp\ninterquartile range ${x.lo} to ${x.hi} bp` }));
+const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: `${Math.round(Math.max(...hl0))} bp`, tip: `Perpetual on Hyperliquid\nbetween ${Math.min(...hl0)} and ${Math.max(...hl0)} bp in every session`, strong: true };
 ---
-<Study slug="market-making" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["after", "What happens after a fill"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="market-making" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["after", "Markouts"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>At any moment a stock has a best price at which you can buy and a slightly lower one at which you can sell. A market maker leaves orders on both sides. If both are filled, it keeps the difference, which is called the spread.</p>
-    <p>The risk is in between. After buying, the market maker owns the stock until somebody buys it back, and the price can move in that time. It also does not choose who it trades with. Sometimes the person on the other side has seen something it has not.</p>
-    <p>My earlier test of <a href="/studies/simulated-fills">waiting orders</a> showed that simulations are a poor guide to which orders get filled, so I tested this one with real orders from the start, one share at a time.</p>
+    <p>A market maker quotes both sides and earns the spread when both fill. It carries inventory risk, because the price can move before the position is closed, and <Term k="adverse">adverse selection</Term>, because the counterparty may be better informed.</p>
+    <p>My earlier test of <a href="/studies/simulated-fills">passive fills</a> showed that simulated fills are unreliable, so I tested this one live from the start, one share at a time.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>I had recorded the prices of {f0.lb.rth.n} US stocks at a broker, together with the matching contracts on Hyperliquid. The spread on the stocks was much wider outside market hours, while the spread on the contracts hardly changed. The chart gives it in <Term k="bp">bp</Term>, or hundredths of a percent.</p>
+    <h2>Motivation</h2>
+    <p>I had recorded quotes for {f0.lb.rth.n} US stocks at a broker, together with the matching <Term k="perp">perpetuals</Term> on Hyperliquid. Equity spreads were much wider outside the regular session, while spreads on the perpetuals hardly changed.</p>
     <figure>
-      <Rows wide rows={[...spread0, contract0]} max={30} label={`Typical spread by time of day. ${[...spread0, contract0].map((g) => `${g.name}: ${g.text}`).join(", ")}.`} />
-      <figcaption>Typical <span class="obs">spread</span> as a share of the price, for the middle stock of the list, 14 to 21 October 2026. These are the prices my broker showed, and other venues may have had better ones.</figcaption>
+      <Rows wide rows={[...spread0, contract0]} max={30} label={`Median quoted spread by session. ${[...spread0, contract0].map((g) => `${g.name}: ${g.text}`).join(", ")}.`} />
+      <figcaption>Median quoted <span class="obs">spread</span> in <Term k="bp">bp</Term>, 14 to 21 October 2026. These are the quotes shown by my broker, and other venues may have been tighter.</figcaption>
     </figure>
-    <p>Before the open the spread was about {word(Math.round(f0.lb.pre.bp / f0.lb.rth.bp))} times as wide as during the day. A market maker could earn up to {Math.round(f0.lb.pre.bp)}&nbsp;bp there on a pair of trades and use the contract, at {Math.round(Math.max(...hl0))}&nbsp;bp, to check the fair price or to cover the risk.</p>
+    <p>The pre-market spread was about {word(Math.round(f0.lb.pre.bp / f0.lb.rth.bp))} times the regular-session spread. A round trip there could capture up to {Math.round(f0.lb.pre.bp)}&nbsp;bp, with the perpetual, at {Math.round(Math.max(...hl0))}&nbsp;bp, available as a fair-value reference and a hedge.</p>
   </section>
 
   <section id="strategy">
     <h2>Strategy</h2>
     <ol>
-      <li>Watch a list of US stocks. Look for ones where the spread is at least three cents.</li>
-      <li>Compare the stock with its contract on Hyperliquid, which gives an independent estimate of the fair price. Skip the stock if that price has just moved sharply.</li>
-      <li>Leave an order to buy one share one cent above the best buying price, or to sell one share one cent below the best selling price, as long as that is better than the fair price.</li>
-      <li>Once filled, leave an order on the opposite side to close the trade at a profit.</li>
-      <li>If that order has not filled after two and a half minutes, or the fair price moves 15&nbsp;<Term k="bp">bp</Term> the wrong way, close the trade at the market price.</li>
+      <li>Screen US stocks for a spread of at least three cents.</li>
+      <li>Take fair value from the stock’s perpetual on Hyperliquid, and stand aside if it has just moved sharply.</li>
+      <li>Improve the best bid or offer by one cent, for one share, as long as the quote is still on the right side of fair value.</li>
+      <li>Once filled, quote the opposite side to close at a profit.</li>
+      <li>If the exit has not filled within two and a half minutes, or fair value moves 15&nbsp;bp against the position, cross the spread to close.</li>
     </ol>
   </section>
 
   <section id="runs">
     <h2>The runs</h2>
-    <p>All the runs took place on 11 December 2026. I started before the market opened, where spreads are wider, and first tried <Term k="hedge">hedging</Term> each share on Hyperliquid.</p>
+    <p>All runs took place on 11 December 2026. I started in the pre-market, where spreads are wider, and first tried <Term k="hedge">hedging</Term> each share on Hyperliquid.</p>
     <table>
-      <thead><tr><th>Run</th><th class="num">Trades</th><th class="num">Before fees</th><th class="num">After fees</th></tr></thead>
+      <thead><tr><th>Run</th><th class="num">Round trips</th><th class="num">Gross P&amp;L</th><th class="num">Net P&amp;L</th></tr></thead>
       <tbody>
         {rows.map(([n, x]) => <tr><td>{n}</td><td class="num">{x.trades}</td><td class="num">{usd(x.gross)}</td><td class="num">{usd(x.net)}</td></tr>)}
         <tr><td>All runs</td><td class="num">{d.total_trades}</td><td></td><td class="num">{usd(d.total_net)}</td></tr>
       </tbody>
     </table>
-    <p>The amounts are small because each trade is one share. The US charge on selling shares is rounded up to one cent, which matters at this size and would fade with larger orders. The result before fees is the more useful figure.</p>
+    <p>The amounts are small because each trade is one share. The US regulatory fee on sales is rounded up to one cent, which is material at this size and would be diluted at larger size, so gross P&amp;L is the more informative figure.</p>
   </section>
 
   <section id="trades">
     <h2>The longest run</h2>
-    <p>The last run watched {d.names} stocks and made {r.trades} trades in about {Math.round(d.minutes!)} minutes, worth ${num(d.turnover)} in total. It ended {usd(r.gross)} before fees.</p>
+    <p>The last run quoted {d.names} stocks and completed {r.trades} round trips in about {Math.round(d.minutes!)} minutes, on ${num(d.turnover)} of turnover. Gross P&amp;L was {usd(r.gross)}.</p>
     <figure>
       <Bars real bars={d.trades.map((t, k) => ({ v: t.pnl, label: k === 0 || k === 24 || k === 49 ? String(k + 1) : undefined, tip: `${t.sym}, ${t.side === "long" ? "bought first" : "sold first"}\n${usd(t.pnl)}\nheld ${Math.round(t.hold_s)} seconds` }))} min={-0.6} max={0.3} ticks={[-0.6, -0.4, -0.2, 0, 0.2]} prefix="$" height="16rem" gap={14}
-        label={`Profit or loss on each of ${r.trades} real trades, in order. ${r.wins} small gains and ${r.losses} losses, the largest ${Math.min(...d.trades.map((t) => t.pnl))} dollars.`} />
-      <figcaption>Profit or loss on each trade before fees, in the order they happened. <span class="real">Real trades</span></figcaption>
+        label={`Gross P&L on each of ${r.trades} real trades, in order. ${r.wins} small gains and ${r.losses} losses, the largest ${Math.min(...d.trades.map((t) => t.pnl))} dollars.`} />
+      <figcaption>Gross P&amp;L by round trip, in sequence. <span class="real">Real trades</span></figcaption>
     </figure>
-    <p>{r.wins} trades made money, {r.losses} lost and {r.trades - r.wins - r.losses} came out even. The average gain was {cents(d.avg_win)} and the average loss {cents(d.avg_loss)}. Winning trades closed after about {Math.round(d.hold_win!)} seconds. Losing ones stayed open for about {Math.round(d.hold_loss!)}, waiting for a buyer or seller who did not come.</p>
+    <p>{r.wins} trades won, {r.losses} lost and {r.trades - r.wins - r.losses} were flat. The average win was {cents(d.avg_win)} and the average loss {cents(d.avg_loss)}. Winners closed after about {Math.round(d.hold_win!)} seconds. Losers stayed open for about {Math.round(d.hold_loss!)}, waiting for a passive exit that did not fill.</p>
   </section>
 
   <section id="after">
-    <h2>What happens after a fill</h2>
-    <p>To see why, I recorded where the Hyperliquid price went after each fill. If fills were random, it would move in my favour about as often as against me.</p>
+    <h2>Markouts</h2>
+    <p>To see why, I measured the <Term k="markout">markout</Term> of each fill against the Hyperliquid price. If the flow hitting my quotes were uninformed, the average would be close to zero.</p>
     <table>
-      <thead><tr><th>Time after the fill</th><th class="num">Before the open, {p.trades} trades</th><th class="num">Market open, {r.trades} trades</th></tr></thead>
+      <thead><tr><th>Horizon</th><th class="num">Pre-market, {p.trades} trades</th><th class="num">Regular session, {r.trades} trades</th></tr></thead>
       <tbody>{(["10", "30", "60"] as const).map((h) => <tr><td>{h} seconds</td><td class="num">{neg(p.after[h].mean)} ± {p.after[h].se} bp</td><td class="num">{neg(r.after[h].mean)} ± {r.after[h].se} bp</td></tr>)}</tbody>
     </table>
-    <p class="small">The figure after ± is one standard error.</p>
-    <p>It moved against me in both runs. People traded with my order mostly when the price was about to go the wrong way for me. This is called adverse selection, and it explains why many wins added up to almost nothing.</p>
-    <p>I also checked whether a different way of closing would have helped. Holding winners for longer and cutting losers sooner both came out worse on these trades. The loss is decided mostly by which orders get filled, so changing the exit can’t repair it.</p>
+    <p class="small">± one standard error.</p>
+    <p>Markouts were negative in both runs. My quotes were filled mostly when the price was about to move against me. That is adverse selection, and it explains why a high hit rate added up to almost nothing.</p>
+    <p>I also tested different exits. Letting winners run and tightening the stop both did worse on these trades. The loss is decided mostly by which quotes get filled, so changing the exit cannot repair it.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>This is {d.total_trades} trades on a single day. It is enough to see the pattern after each fill, and too few to measure profit.</li>
-      <li>One share at the front of the queue is easier to fill than a larger order would be.</li>
-      <li>My program reaches the exchange through a retail broker. A professional market maker can cancel an order much faster when the price starts to move.</li>
+      <li>The sample is {d.total_trades} round trips on a single day. It is enough to show the markout pattern and too small to estimate P&amp;L.</li>
+      <li>One share at the front of the queue fills more easily than a larger order would.</li>
+      <li>My orders go through a retail broker. A professional market maker can cancel much faster when the price starts to move.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>With the settings I used, the spread about covers the cost of trading with better-informed people and leaves nothing over. The next version quotes only where the spread is wider, at least 12&nbsp;bp, so that each fill starts with more room. It had not run when I wrote this.</p>
+    <p>At these settings the spread roughly compensates for adverse selection and leaves nothing over. The next version quotes only where the spread is at least 12&nbsp;bp, so that each fill starts with more edge. It had not run at the time of writing.</p>
   </section>
 </Study>

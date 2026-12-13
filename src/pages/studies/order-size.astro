@@ -11,66 +11,66 @@ const short = ["0–50%", "50–80%", "80–95%", "95–99%", "Top 1%"];
 const pm = (x: { bp: number; se: number }) => `${x.bp.toFixed(2)} ± ${x.se.toFixed(2)}`;
 const f0 = first["order-size"];
 ---
-<Study slug="order-size" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results on Hyperliquid"], ["across", "From the broker to Hyperliquid"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="order-size" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results on Hyperliquid"], ["across", "From the broker to Hyperliquid"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Someone who buys $100,000 of a stock in one go may know something that a $100 buyer does not. If so, the price should keep rising after the large order, and watching for large orders would be a trading signal.</p>
+    <p>Large orders are often assumed to be better informed than small ones. If so, prices should keep drifting in the direction of a large trade, and large prints would be a usable signal.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>The trades themselves suggested that the large ones deserve attention. The smallest half of all trades carried {pct(f0.groups[0].value)} of the money, and the largest 1% carried {pct(f0.groups[4].value)}.</p>
+    <h2>Motivation</h2>
+    <p>Traded value is concentrated in a small number of large prints. The smallest half of all trades accounted for {pct(f0.groups[0].value)} of the value, and the largest 1% for {pct(f0.groups[4].value)}.</p>
     <figure>
       <Rows rows={f0.groups.map((g, k) => ({ name: ["Smallest half", "Next 30%", "Next 15%", "Next 4%", "Largest 1%"][k], v: g.value, text: pct(g.value), tip: `${g.label} of trades by size\n${pct(g.value)} of the money traded`, strong: k === 4 }))} max={0.32}
-        label={`Share of the money traded, by size of trade. ${f0.groups.map((g) => `${g.label}: ${pct(g.value)}`).join(", ")}.`} />
-      <figcaption>Share of all the money traded, with the trades in each stock sorted from smallest to largest. It covers the broker and Hyperliquid together.</figcaption>
+        label={`Share of traded value, by size bucket. ${f0.groups.map((g) => `${g.label}: ${pct(g.value)}`).join(", ")}.`} />
+      <figcaption>Share of traded value by size bucket, with trades ranked by size within each stock. Broker and Hyperliquid trades combined.</figcaption>
     </figure>
-    <p>If anybody in the market knows something the rest don’t, it would most likely show in that last group. It is a common belief and a cheap one to test, because I was already recording every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
+    <p>If trade size reveals informed flow, it should show in the top bucket. The test was cheap to run, because I was already recording every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
   </section>
 
   <section id="method">
-    <h2>How I tested it</h2>
-    <p>I used {(d.trades / 1e6).toFixed(1)} million trades over six days. For each stock I sorted the trades by size into five groups, so that “large” means large for that stock. Then I measured how far the price moved in the following minute, counting a move in the direction of the trade as positive.</p>
-    <p>For the uncertainty, all the trades in one stock on one day count together, since they are closely related.</p>
+    <h2>Methodology</h2>
+    <p>The sample is {(d.trades / 1e6).toFixed(1)} million trades over six days. I sorted trades into five size buckets within each stock, so that “large” is relative to the name, and measured the one-minute return in the direction of the trade.</p>
+    <p>Standard errors are clustered by stock and day, since trades within a stock-day are correlated.</p>
   </section>
 
   <section id="results">
     <h2>Results on Hyperliquid</h2>
     <figure>
-      <Bars points bars={c.map((x, k) => ({ v: x.bp, se: 1.96 * x.se, label: short[k], tip: `${x.label}\naverage size $${num(x.average_usd)}\n${x.bp} bp after a minute` }))} min={0} max={3} ticks={[0, 1, 2, 3]} unit=" bp" height="16rem" rule={{ v: d.cost_min!, text: `Cheapest cost of trading, ${d.cost_min} bp` }}
-        label={`Price move one minute after a trade, by size of the trade, while the stock market is closed. It rises from ${c[0].bp} bp to ${c[4].bp} bp, below the cost of ${d.cost_min} bp.`} />
-      <figcaption>Average move in the direction of a trade one minute later, by size of the trade, while the stock market is closed. The vertical lines show the 95% range.</figcaption>
+      <Bars points bars={c.map((x, k) => ({ v: x.bp, se: 1.96 * x.se, label: short[k], tip: `${x.label}\naverage size $${num(x.average_usd)}\n${x.bp} bp after a minute` }))} min={0} max={3} ticks={[0, 1, 2, 3]} unit=" bp" height="16rem" rule={{ v: d.cost_min!, text: `Lowest round-trip cost, ${d.cost_min} bp` }}
+        label={`Signed return one minute after a trade, by size of the trade, while the cash market is closed. It rises from ${c[0].bp} bp to ${c[4].bp} bp, below the cost of ${d.cost_min} bp.`} />
+      <figcaption>Average signed return one minute after a trade, by size bucket, while the cash market is closed. Vertical lines are 95% confidence intervals.</figcaption>
     </figure>
-    <p>Larger orders are followed by larger moves. The difference between the smallest and the largest is about {(c[4].bp - c[0].bp).toFixed(1)}&nbsp;<Term k="bp">bp</Term>. Buying and selling again costs at least {d.cost_min}&nbsp;bp in the cheapest contract and {d.cost_med}&nbsp;bp in a typical one.</p>
+    <p>Larger trades are followed by larger moves. The difference between the smallest and the largest bucket is about {(c[4].bp - c[0].bp).toFixed(1)}&nbsp;<Term k="bp">bp</Term>. A round trip costs at least {d.cost_min}&nbsp;bp in the cheapest contract and {d.cost_med}&nbsp;bp in a typical one.</p>
     <table>
-      <thead><tr><th>Size of the trade</th><th class="num">Average size</th><th class="num">Market closed</th><th class="num">Market open</th></tr></thead>
+      <thead><tr><th>Size bucket</th><th class="num">Average size</th><th class="num">Cash market closed</th><th class="num">Cash market open</th></tr></thead>
       <tbody>{c.map((x, k) => <tr><td>{x.label}</td><td class="num">${num(x.average_usd)}</td><td class="num">{pm(x)} bp</td><td class="num">{pm(o[k])} bp</td></tr>)}</tbody>
     </table>
-    <p class="small">The figure after ± is one standard error.</p>
-    <p>While the stock market is open, none of the groups can be told apart from zero with confidence.</p>
+    <p class="small">± one standard error.</p>
+    <p>While the cash market is open, no bucket is significantly different from zero.</p>
   </section>
 
   <section id="across">
     <h2>From the broker to Hyperliquid</h2>
-    <p>I repeated the test across the two markets, asking whether a trade in the stock at the broker overnight is followed by a move in the contract on Hyperliquid.</p>
+    <p>I repeated the test across venues, asking whether an overnight equity trade at the broker predicts the return of the <Term k="perp">perpetual</Term> on Hyperliquid.</p>
     <table>
-      <thead><tr><th>Size of the trade</th><th class="num">After 1 second</th><th class="num">After 1 minute</th></tr></thead>
+      <thead><tr><th>Size bucket</th><th class="num">After 1 second</th><th class="num">After 1 minute</th></tr></thead>
       <tbody>{s1.map((x, k) => <tr><td>{x.label}</td><td class="num">{pm(x)} bp</td><td class="num">{pm(s60[k])} bp</td></tr>)}</tbody>
     </table>
-    <p>Here there is a clear response of about 2&nbsp;bp, even after small trades. Most of it arrives within the first second, and size again adds only about {(s1[4].bp - s1[0].bp).toFixed(1)}&nbsp;bp. This raised a new question, which the study of <a href="/studies/price-jumps">price jumps</a> takes up: could I trade quickly enough if I waited for the largest moves?</p>
+    <p>The response here is clear, at about 2&nbsp;bp even after small trades. Most of it arrives within the first second, and size again adds only about {(s1[4].bp - s1[0].bp).toFixed(1)}&nbsp;bp. That raised a follow-up question, which the study of <a href="/studies/price-jumps">cross-venue lead-lag</a> takes up: is the perpetual slow enough to trade after the largest moves?</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>Six days is a short sample in calendar time, although it holds many trades.</li>
-      <li>Large orders are often split into small ones, and those would be counted as small here.</li>
-      <li>I looked at the size of single trades. The balance of buying and selling over a whole minute gave a similarly small effect in a separate check.</li>
+      <li>Six days is a short calendar sample, despite the number of trades.</li>
+      <li>Large parent orders are often split, and the child orders would be classified as small here.</li>
+      <li>I tested the size of individual trades. One-minute order-flow imbalance gave a similarly small effect in a separate check.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The belief is correct and not useful by itself. An effect of 1&nbsp;bp could help decide when to place an order that I was going to place anyway. It can’t pay for a trade.</p>
+    <p>Trade size does carry information, but too little to trade on alone. An effect of 1&nbsp;bp could improve the timing of an order I was placing anyway. It cannot pay for a round trip.</p>
   </section>
 </Study>

@@ -13,15 +13,15 @@ const [traded, ...rest] = groups;
 const others = inGroup("questions").length + inGroup("lessons").length;
 const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
 ---
-<Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the question, the backtest, the checks, and what happened with real money.`}>
+<Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the hypothesis, the backtest, the robustness checks and the live result.`}>
   <section class="page top">
     <h1>Quantitative trading research</h1>
     <div class="intro">
-      <p class="lede">I’m Tan Chun Yee. In my own time I look for short-term patterns in market prices, test whether they would make money after costs, and trade the promising ones with small amounts of my own money.</p>
+      <p class="lede">I’m Tan Chun Yee. I research short-horizon trading strategies in my own time, backtest them net of costs, and trade the promising ones live with small amounts of my own capital.</p>
       <div>
-        <p>This site covers {studies.length} studies from October to December 2026. I traded {word(inGroup("traded").length)} strategies with real money, and all of them lost. Three have been stopped or paused, and I am still working on the last.</p>
-        <p>Another {word(inGroup("tested").length)} were tested on data only. The other {word(others)} answer a question about how markets behave or about how to test an idea properly.</p>
-        <p>The next two sections cover what you need to follow the studies. If you already know the field, you can <a href="#traded">go straight to them</a>.</p>
+        <p>This site covers {studies.length} studies from October to December 2026. I traded {word(inGroup("traded").length)} strategies live, and all of them lost money. Three have been stopped or paused, and I am still working on the last.</p>
+        <p>Another {word(inGroup("tested").length)} were backtested only. The other {word(others)} cover market microstructure and research methodology.</p>
+        <p>The next two sections set out the market and how I work. You can also <a href="#traded">go straight to the studies</a>.</p>
       </div>
     </div>
   </section>
@@ -30,33 +30,33 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
     <h2>Background</h2>
     <div class="three">
       <div>
-        <h3>Where the trading happens</h3>
-        <p>Most of this research uses Hyperliquid, an online exchange. It lists <Term k="perp">perpetual contracts</Term> on well-known stocks. They follow the stock’s price, never expire, and trade all day, every day.</p>
+        <h3>Venue</h3>
+        <p>Most of this research uses Hyperliquid, an on-chain derivatives exchange. It lists <Term k="perp">perpetual futures</Term> on large-cap equities, indices and commodities, and they trade around the clock.</p>
       </div>
       <div>
-        <h3>Why prices might be wrong</h3>
-        <p>While a stock’s home market is open, an outside price feed keeps the contract close to the real stock. When the home market is shut, the price depends only on the people trading the contract. Some of that movement may be noise.</p>
+        <h3>Source of mispricing</h3>
+        <p>While the cash market is open, an external <Term k="oracle">oracle price</Term> anchors each perpetual to its underlying. When the home market is closed, the perpetual is priced by its own order flow, and some of that movement may be noise.</p>
       </div>
       <div>
-        <h3>How results are measured</h3>
-        <p>Returns are in <Term k="bp">basis points</Term> (bp). One is 0.01%, so 30&nbsp;bp on a $10,000 trade is $30. The <Term k="t">t-statistic</Term> (t) shows how hard a result is to explain by luck. I treat 3 or more as strong evidence.</p>
+        <h3>Conventions</h3>
+        <p>Returns are in <Term k="bp">basis points</Term> (bp) and net of costs unless stated otherwise. <Term k="t">T-statistics</Term> group trades that overlap in time, because their returns are correlated. My usual hurdle is t&nbsp;=&nbsp;3.</p>
       </div>
     </div>
     <figure>
-      <h3>The pattern behind the weekend study</h3>
+      <h3>Weekend reversal in US equity perpetuals</h3>
       <WeekendPath />
-      <figcaption>Average price of US stock contracts that moved over a weekend, with falls flipped to point up. Only stocks that had moved are included, so the rise is there by design. The result is the fall when the outside price feed returns at 20:00 New York time on Sunday.</figcaption>
+      <figcaption>Average cumulative return of the stocks traded in the weekend study, relative to the cross-section and signed so that every weekend move is positive. The run-up is there by construction. The result is the reversal when the oracle resumes at 20:00 ET on Sunday.</figcaption>
     </figure>
   </section>
 
   <section class="page" id="method">
-    <h2>How I test an idea</h2>
+    <h2>Research process</h2>
     <ol class="steps">
-      <li><h3>Start with a reason</h3><p>There has to be some reason for a price to be wrong, such as a closed home market or a dividend about to be paid.</p></li>
-      <li><h3>Test it on past data</h3><p>I apply a fixed rule to historical prices, using only what was known at the time, and subtract fees and the gap between buying and selling prices. This is called a backtest.</p></li>
-      <li><h3>Try to break it</h3><p>I change the settings, raise the costs and test each half of the data separately. A real pattern should survive most of that.</p></li>
-      <li><h3>Trade it small</h3><p>Real orders show things a backtest has to assume, such as whether an order fills and at what price.</p></li>
-      <li><h3>Decide</h3><p>I compare the live result with the backtest, then continue, change the rule or stop.</p></li>
+      <li><h3>Start from a mechanism</h3><p>There has to be a reason for a price to be wrong, such as a closed home market or an approaching ex-dividend date.</p></li>
+      <li><h3>Backtest net of costs</h3><p>I apply a fixed rule using only point-in-time data, and charge fees and half the spread on each side.</p></li>
+      <li><h3>Test robustness</h3><p>I vary the parameters, raise the costs and split the sample. A real effect should survive most of that.</p></li>
+      <li><h3>Trade it small</h3><p>Live orders test what a backtest has to assume, mainly fills and slippage.</p></li>
+      <li><h3>Decide</h3><p>I compare live results with the backtest, then continue, change the rule or stop.</p></li>
     </ol>
   </section>
 
@@ -72,8 +72,8 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
             <p>{s.answer}</p>
           </div>
           <dl>
-            <div><dt>Backtest, after costs</dt><dd>{s.backtest}</dd></div>
-            <div><dt>With real money</dt><dd>{s.live}</dd></div>
+            <div><dt>Backtest, net of costs</dt><dd>{s.backtest}</dd></div>
+            <div><dt>Live</dt><dd>{s.live}</dd></div>
             <div><dt>Decision</dt><dd>{s.decision}</dd></div>
           </dl>
         </li>
@@ -100,13 +100,13 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   ))}
 
   <section class="page" id="live">
-    <h2>Results with real money</h2>
+    <h2>Live results</h2>
     <div class="livegrid">
       <div>
-        <p>I ran the weekend and Asian strategies from 8 November to 3 December 2026. I put in ${num(live.deposits)} and had ${num(live.equity)} at the end, a loss of {Math.round((1 - live.equity / live.deposits) * 100)}%.</p>
-        <p>Most of the loss came from Chinese and Hong Kong stocks on 19 November. The backtests had these strategies making money, and {live.sessions.length} sessions are too few to tell a bad backtest from bad luck. The study of Asian stocks goes into <a href="/studies/asia-before-the-open#luck">how I tried to separate the two</a>.</p>
+        <p>I ran the weekend and Asian strategies live from 8 November to 3 December 2026. I deposited ${num(live.deposits)} and ended with ${num(live.equity)}, a loss of {Math.round((1 - live.equity / live.deposits) * 100)}%.</p>
+        <p>Most of the loss came from the Chinese and Hong Kong book on 19 November. Both strategies were profitable in the backtest, and {live.sessions.length} live sessions are too few to separate a flawed backtest from variance. The Asian study covers <a href="/studies/asia-before-the-open#luck">how I tried to tell them apart</a>.</p>
         <table>
-          <thead><tr><th>Strategy</th><th class="num">Sessions</th><th class="num">Profit or loss</th></tr></thead>
+          <thead><tr><th>Strategy</th><th class="num">Sessions</th><th class="num">Net P&amp;L</th></tr></thead>
           <tbody>
             {["reopen", "krjp", "cn"].map((b) => <tr><td>{books[b]}</td><td class="num">{count(b)}</td><td class="num">{usd(live.by_book[b as keyof typeof live.by_book])}</td></tr>)}
             <tr><td>Total</td><td class="num">{live.sessions.length}</td><td class="num">{usd(live.total)}</td></tr>
@@ -115,8 +115,8 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
       </div>
       <figure>
         <Bars real bars={live.sessions.map((s, k) => ({ v: s.pnl, label: k === 0 || k === 4 || k === live.sessions.length - 1 ? date(s.session) : undefined, tip: `${date(s.session)}, ${books[s.book]}\n${usd(s.pnl)}` }))} min={-235} max={70} ticks={[-200, -150, -100, -50, 0, 50]} prefix="$" height="18rem"
-          label={`Profit or loss in each of ${live.sessions.length} live sessions, totalling ${live.total} dollars.`} />
-        <figcaption>Profit or loss in each session, after fees. Two tests ran on other accounts. The waiting orders cost about ${probeCost} and the market making ${Math.abs(mm.total_net!).toFixed(2)}. Across the site, <span class="real">solid orange</span> means real money <span class="sim">blue outlines</span> mean a backtest or simulation, and <span class="obs">yellow</span> means market data before any trading rule.</figcaption>
+          label={`Net P&L in each of ${live.sessions.length} live sessions, totalling ${live.total} dollars.`} />
+        <figcaption>Net P&amp;L by session. Two tests ran on other accounts: the passive fill test cost about ${probeCost} and market making ${Math.abs(mm.total_net!).toFixed(2)}. Across the site, <span class="real">solid orange</span> is live trading, <span class="sim">blue outlines</span> are backtests or simulations, and <span class="obs">yellow</span> is market data before any trading rule.</figcaption>
       </figure>
     </div>
   </section>

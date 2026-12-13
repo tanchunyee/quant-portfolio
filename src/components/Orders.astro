@@ -18,10 +18,10 @@ const day = (t: string) => `${Number(t.slice(8, 10))} Dec, ${t.slice(11, 16)} ET
       <div class="vials">
         {g.rows.map((e) => (
           <span class:list={["vial", { filled: e.filled }]} style={`--i:${e.i}`}
-            data-tip={`${e.sym} ${e.side} order\n${day(e.t)}\nMarket traded ${e.through_bp} bp past my price\n${e.filled ? "Filled" : "Did not fill"}`}><i></i></span>
+            data-tip={`${e.sym} ${e.side} order\n${day(e.t)}\nTraded through by ${e.through_bp} bp\n${e.filled ? "Filled" : "Did not fill"}`}><i></i></span>
         ))}
       </div>
-      <p><b>{names[g.s]}</b> {g.filled} of {g.rows.length} filled<br /><span>{hours[g.s]} New York</span></p>
+      <p><b>{names[g.s]}</b> {g.filled} of {g.rows.length} filled<br /><span>{hours[g.s]} ET</span></p>
     </div>
   ))}
 </div>

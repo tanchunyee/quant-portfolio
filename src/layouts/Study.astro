@@ -8,7 +8,7 @@ const k = studies.findIndex((s) => s.slug === slug);
 const s = studies[k], prev = studies[k - 1], next = studies[k + 1];
 const group = groups.find((g) => g.id === s.group)!;
 const peers = studies.filter((x) => x.group === s.group);
-const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, after costs", s.backtest], ["With real money", s.live], ["Decision", s.decision]];
+const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, net of costs", s.backtest], ["Live", s.live], ["Decision", s.decision]];
 ---
 <Base title={`${s.title}, by Tan Chun Yee`} description={s.answer} sections={sections}>
   <article class="page">
@@ -18,7 +18,7 @@ const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, 
       <div>
         <h2>Question</h2>
         <p>{s.question}</p>
-        <h2>Short answer</h2>
+        <h2>Finding</h2>
         <p>{s.answer}</p>
       </div>
       <dl>{facts.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
@@ -26,7 +26,7 @@ const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, 
     <div class="text"><slot /></div>
     <nav class="onward" aria-label="Other studies">
       {next ? <a href={`/studies/${next.slug}`}><span>{next.group === s.group ? "Next study" : `Next, in “${groups.find((g) => g.id === next.group)!.title}”`}</span><b>{next.title}</b>{next.question}</a>
-        : <a href="/#live"><span>Next</span><b>Results with real money</b>What the strategies I traded made and lost.</a>}
+        : <a href="/#live"><span>Next</span><b>Live results</b>P&amp;L of the strategies I traded.</a>}
       {prev && <p class="small"><a href={`/studies/${prev.slug}`}>Previous: {prev.title}</a></p>}
     </nav>
   </article>

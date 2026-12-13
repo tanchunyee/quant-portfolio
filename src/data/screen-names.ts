@@ -1,22 +1,16 @@
-// Plain names for the 50 tests, by the id used in the research repository.
+// Short names for the 50 tests, by the id used in the research repository.
 export const plain: Record<string, string> = {
-  A1: "Buy crypto contracts with low funding, sell those with high funding", A2: "Hold a coin and sell its contract to collect funding", A3: "Collect the funding gap between Hyperliquid and Binance",
-  A4: "Bet against crypto with extreme funding", A5: "Follow changes in the gap between contract and stock price", A6: "Trade price pressure around the hourly funding payment",
-  A7: "Hold a stock and sell its contract to collect funding", A8: "Hold high-interest currencies against low-interest ones", A9: "Collect dividends by holding the stock against its contract", A10: "Trade contracts back towards the outside price within seconds",
-  B1: "Bet against weekend moves", B2: "Bet against Saturday’s move, closing on Sunday", B3: "Bet against moves over market holidays", B4: "Bet against moves over daily breaks in futures trading",
-  B5: "Bet against weekend moves, adjusted for the market", B6: "Trade crypto-related stocks after Bitcoin’s weekend move", B7: "Follow each stock’s overnight return", B8: "Follow the first half-hour into the last half-hour",
-  B9: "Follow late-day moves caused by leveraged funds", B10: "Buy ahead of US central bank announcements", B11: "Follow price moves after earnings", B12: "Buy ahead of earnings", B13: "Bet against overnight moves", B14: "Follow Friday evening’s move into the weekend",
-  C1: "Bet against last week’s stock moves", C2: "Bet against moves that common factors don’t explain", C3: "Follow trends in crypto, indices, commodities and currencies", C4: "Follow last week’s strongest coins", C5: "Bet against yesterday’s crypto moves when volatility is high",
-  C6: "Buy low-beta stocks, sell high-beta stocks", C7: "Sell stocks with recent extreme gains", C8: "Buy stocks with unusually high volume", C9: "Trade smaller coins after Bitcoin moves", C10: "Sell newly listed contracts",
-  D1: "Pairs trading in crypto", D2: "Gap between US and Brent crude oil", D3: "Ratios between gold and silver, platinum and palladium", D4: "Gap between the Nasdaq-100 and S&P 500", D5: "Index contract against its member stocks", D6: "Japan fund against the Nikkei and the yen",
-  D7: "Sell leveraged funds against what they track", D8: "Energy stocks against crude oil", D9: "Same stock on different parts of Hyperliquid", D10: "Same contract on Hyperliquid and Lighter", D11: "Same coin on Hyperliquid and Binance", D12: "Follow Binance price moves on Hyperliquid",
-  E1: "Follow imbalances in order flow", E2: "Quote on the side the order book favours", E3: "Quote only when informed traders seem absent", E4: "Bet against crowded positions",
+  A1: "Cross-sectional funding carry, crypto", A2: "Crypto cash-and-carry", A3: "Funding arbitrage, Hyperliquid against Binance", A4: "Fade extreme funding, crypto", A5: "Momentum in the equity basis", A6: "Price pressure around hourly funding", A7: "Equity cash-and-carry", A8: "FX carry", A9: "Dividend capture, stock against perpetual", A10: "Reversion to the oracle within seconds",
+  B1: "Weekend reversal", B2: "Fade Saturday’s move, exit on Sunday", B3: "Holiday reversal", B4: "Fade moves over daily futures breaks", B5: "Weekend reversal, beta-adjusted", B6: "Crypto equities after Bitcoin’s weekend move", B7: "Overnight return momentum", B8: "Intraday momentum, first to last half-hour", B9: "Late-day flow from leveraged ETFs", B10: "Pre-FOMC drift", B11: "Post-earnings drift", B12: "Pre-earnings drift", B13: "Overnight reversal", B14: "Friday evening momentum into the weekend",
+  C1: "One-week equity reversal", C2: "Residual reversal after factor returns", C3: "Trend following in crypto, indices, commodities and FX", C4: "One-week crypto momentum", C5: "One-day crypto reversal in high volatility", C6: "Low beta against high beta", C7: "Short stocks with extreme recent gains", C8: "Long stocks with abnormal volume", C9: "Altcoins lagging Bitcoin", C10: "Short newly listed contracts",
+  D1: "Crypto pairs trading", D2: "WTI–Brent spread", D3: "Precious metal ratios", D4: "Nasdaq-100 against S&P 500", D5: "Index against its constituents", D6: "Japan ETF against the Nikkei and the yen", D7: "Short leveraged ETFs against their underlyings", D8: "Energy equities against crude", D9: "Same stock across Hyperliquid markets", D10: "Same contract, Hyperliquid against Lighter", D11: "Same coin, Hyperliquid against Binance", D12: "Binance to Hyperliquid lead-lag",
+  E1: "Order-flow imbalance", E2: "Quote on the side favoured by book imbalance", E3: "Quote only when flow looks uninformed", E4: "Fade crowded positioning",
 };
 export const families: Record<string, [string, string]> = {
-  "Session/calendar": ["Time of day or week", "Moves around market closures, earnings and scheduled events"],
-  "Relative value": ["Price gaps", "Two related prices that have moved apart"],
-  "Funding/basis": ["Funding payments", "Regular payments between buyers and sellers of a contract"],
-  Factor: ["Ranking", "Buy one group of stocks or coins and sell another, by past returns, volume or risk"],
-  Microstructure: ["Order flow", "Signals from the order book over seconds or minutes"],
+  "Session/calendar": ["Calendar and session", "Returns around market closures, earnings and scheduled events"],
+  "Relative value": ["Relative value", "Convergence between related prices"],
+  "Funding/basis": ["Funding and basis", "Carry from funding payments and the basis"],
+  Factor: ["Cross-sectional factors", "Long-short portfolios sorted on past returns, volume or risk"],
+  Microstructure: ["Microstructure", "Order-book and order-flow signals over seconds or minutes"],
 };
 export const verdict: Record<string, string> = { DEAD: "No edge", WEAK: "Weak", PROMISING: "Passed", "ETF-LIKE": "Return too low", UNTESTABLE: "Too little data" };

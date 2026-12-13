@@ -5,7 +5,7 @@ interface Props { rows: { text: string; n: number; net_bp: number; t: number }[]
 const { rows, unit } = Astro.props;
 ---
 <div class="scroll"><table>
-  <thead><tr><th>Version</th><th class="num">{unit}</th><th class="num">Average, after costs</th><th class="num">t</th></tr></thead>
+  <thead><tr><th>Specification</th><th class="num">{unit}</th><th class="num">Net return</th><th class="num">t</th></tr></thead>
   <tbody>{rows.map((r) => <tr><td>{r.text}</td><td class="num">{r.n}</td><td class="num">{sg(r.net_bp)} bp</td><td class="num">{r.t.toFixed(1).replace("-", "−")}</td></tr>)}</tbody>
 </table></div>
 <style>

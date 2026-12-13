@@ -9,64 +9,64 @@ import { sg, num, neg, pct } from "../../data/format";
 const [a, b, , big, top] = d.sizes;
 const f0 = first["indian-index"];
 const shown: Record<string, string> = { SP500: "S&P 500", AAPL: "Apple", NVDA: "Nvidia", TSM: "TSMC", JP225: "Nikkei 225, Japan", KR200: "KOSPI 200, Korea", NIFTY: "Nifty 50, India" };
-const gaps = f0.rows.filter((r) => r.name in shown).map((r) => ({ name: shown[r.name], v: r.spread, text: `${r.spread < 10 ? r.spread.toFixed(1) : Math.round(r.spread)} bp`, tip: `${shown[r.name]}\n${r.spread} bp between the best buying and selling prices`, strong: r.name === "NIFTY" }));
+const gaps = f0.rows.filter((r) => r.name in shown).map((r) => ({ name: shown[r.name], v: r.spread, text: `${r.spread < 10 ? r.spread.toFixed(1) : Math.round(r.spread)} bp`, tip: `${shown[r.name]}\n${r.spread} bp quoted spread`, strong: r.name === "NIFTY" }));
 const own = f0.rows.find((r) => r.name === "NIFTY")!;
 ---
-<Study slug="indian-index" sections={[["background", "Background"], ["start", "Why I started"], ["data", "Rebuilding the trades"], ["results", "Who earns on which orders"], ["size", "How much there is to earn"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="indian-index" sections={[["background", "Background"], ["start", "Motivation"], ["data", "Reconstructing the tape"], ["results", "Markouts by order size"], ["size", "Size of the opportunity"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Hyperliquid lists a contract on the Nifty 50, the main index of Indian shares. It is a quiet market. The gap between the best buying and selling prices is about {Math.round(d.spread)}&nbsp;<Term k="bp">bp</Term>, against 1 or 2&nbsp;bp for a large US stock.</p>
+    <p>Hyperliquid lists a <Term k="perp">perpetual</Term> on the Nifty 50. It is illiquid, with an estimated spread of about {Math.round(d.spread)}&nbsp;<Term k="bp">bp</Term>, against 1 or 2&nbsp;bp for a large US stock.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>The gap between the best buying and selling prices is what caught my eye. I took a snapshot of the order books on the exchange in late November, and the Nifty contract stood out from better-known ones.</p>
+    <h2>Motivation</h2>
+    <p>The spread is what caught my eye. In a snapshot of the exchange’s order books in late November, the Nifty perpetual stood out from better-known contracts.</p>
     <figure>
-      <Rows wide rows={gaps} max={own.spread} label={`Gap between the best buying and selling prices. ${gaps.map((g) => `${g.name} ${g.text}`).join(", ")}.`} />
-      <figcaption>Gap between the best buying and selling prices on Hyperliquid, from one snapshot in November 2026. The {Math.round(d.spread)}&nbsp;bp quoted above for the Nifty is an estimate from a month of trades and is lower.</figcaption>
+      <Rows wide rows={gaps} max={own.spread} label={`Quoted bid-ask spread. ${gaps.map((g) => `${g.name} ${g.text}`).join(", ")}.`} />
+      <figcaption>Quoted spread on Hyperliquid, from one snapshot in November 2026. The {Math.round(d.spread)}&nbsp;bp given above for the Nifty is estimated from a month of trades and is lower.</figcaption>
     </figure>
-    <p>A wide gap looks attractive to a market maker, who earns part of it on each trade. It can also be wide for a good reason, such as the people trading there being well informed. Before quoting in a market, it is worth finding out which.</p>
+    <p>A wide spread attracts market makers, but it can also be fair compensation for trading against informed flow. It is worth finding out which before quoting.</p>
   </section>
 
   <section id="data">
-    <h2>Rebuilding the trades</h2>
-    <p>The exchange does not offer a history of trades for this contract, but every account’s own trades are public. I collected the accounts that had appeared in this market, {d.wallets} in all, and combined their histories into one record from {num(d.orders)} orders. It covers about {pct(d.coverage)} of the value traded over {d.days} days.</p>
-    <p>On 7 and 8 November, {d.churn_wallets} accounts traded ${(d.churn_ntl / 1e6).toFixed(1)} million back and forth at almost no cost. That looks like trading done to build up volume, and it is several times more than everything else put together, so I left those two days out.</p>
+    <h2>Reconstructing the tape</h2>
+    <p>The exchange does not provide a trade history for this contract, but every account’s own fills are public. I collected the accounts that had appeared in this market, {d.wallets} in all, and merged their histories into a single tape of {num(d.orders)} orders. It covers about {pct(d.coverage)} of traded value over {d.days} days.</p>
+    <p>On 7 and 8 November, {d.churn_wallets} accounts traded ${(d.churn_ntl / 1e6).toFixed(1)} million back and forth at almost no cost. That looks like volume farming, and it is several times all other activity combined, so I excluded those two days.</p>
   </section>
 
   <section id="results">
-    <h2>Who earns on which orders</h2>
-    <p>For each order I compared the price it paid with the market price 30 minutes later. If the price comes back, whoever took the other side made money. If it keeps going, the person placing the order was right.</p>
+    <h2>Markouts by order size</h2>
+    <p>For each order I compared the execution price with the market price 30 minutes later. If the price reverts, the liquidity provider made money. If it continues, the order was informed.</p>
     <figure>
-      <Bars points bars={d.sizes.map((s) => ({ v: s.after.mean, se: 1.96 * s.after.se, label: s.label.replace("Under ", "< ").replace("Over ", "> ").replace(" to ", "–").replace(/,000/g, "k"), tip: `${s.label}\n${sg(s.after.mean, 1)} bp for the other side\n${s.after.n} orders` }))} min={-40} max={120} ticks={[-40, 0, 40, 80, 120]} unit=" bp" height="16rem"
-        label="Profit of whoever took the other side, 30 minutes later, by order size. Near zero or negative below 3,000 dollars and about 50 bp above." />
-      <figcaption>Average profit after 30 minutes for whoever took the other side of an order, by size of the order. The lines show the 95% range.</figcaption>
+      <Bars points bars={d.sizes.map((s) => ({ v: s.after.mean, se: 1.96 * s.after.se, label: s.label.replace("Under ", "< ").replace("Over ", "> ").replace(" to ", "–").replace(/,000/g, "k"), tip: `${s.label}\n${sg(s.after.mean, 1)} bp to the provider\n${s.after.n} orders` }))} min={-40} max={120} ticks={[-40, 0, 40, 80, 120]} unit=" bp" height="16rem"
+        label="30-minute markout to the liquidity provider, by order size. Near zero or negative below 3,000 dollars and about 50 bp above." />
+      <figcaption>Average 30-minute <Term k="markout">markout</Term> to the liquidity provider, by order size. Vertical lines are 95% confidence intervals.</figcaption>
     </figure>
     <table>
-      <thead><tr><th>Order size</th><th class="num">Orders</th><th class="num">Share of value</th><th class="num">Paid beyond the middle price</th><th class="num">Kept by the other side</th></tr></thead>
+      <thead><tr><th>Order size</th><th class="num">Orders</th><th class="num">Share of value</th><th class="num">Cost to the mid</th><th class="num">Provider markout</th></tr></thead>
       <tbody>{d.sizes.map((s) => <tr><td>{s.label}</td><td class="num">{num(s.orders)}</td><td class="num">{pct(s.share)}</td><td class="num">{Math.round(s.cost)} bp</td><td class="num">{sg(s.after.mean)} bp</td></tr>)}</tbody>
     </table>
-    <p>Orders above $3,000 pay {Math.round(big.cost)} to {Math.round(top.cost)}&nbsp;bp beyond the middle price and more than half of that comes back. These look like people in a hurry. Orders of $300 to $1,000 pay {Math.round(b.cost)}&nbsp;bp and the price moves even further their way, so the other side loses {Math.abs(Math.round(b.after.mean))}&nbsp;bp. They may come from automated traders reacting to prices elsewhere.</p>
-    <p>The practical reading is that quotes should sit far from the middle price, where only the large orders reach them.</p>
+    <p>Orders above $3,000 pay {Math.round(big.cost)} to {Math.round(top.cost)}&nbsp;bp away from the mid, and more than half of that reverts. These look like impatient, uninformed orders. Orders of $300 to $1,000 pay {Math.round(b.cost)}&nbsp;bp and the price continues their way, so the provider loses {Math.abs(Math.round(b.after.mean))}&nbsp;bp. They may come from automated traders reacting to prices elsewhere.</p>
+    <p>The implication is to quote wide of the mid, where only the large orders reach.</p>
   </section>
 
   <section id="size">
-    <h2>How much there is to earn</h2>
-    <p>About ${num(Math.round(d.ntl_day / 1000) * 1000)} a day trades in this contract. On orders of $1,000 or more, everyone quoting prices earned about ${num(d.pool_30m)} between them over the period, measured 30 minutes after each trade and before their own costs of closing out.</p>
-    <p>A newcomer would get a share of that at best, and existing market makers would probably respond by quoting closer.</p>
+    <h2>Size of the opportunity</h2>
+    <p>The contract trades about ${num(Math.round(d.ntl_day / 1000) * 1000)} a day. On orders of $1,000 or more, all liquidity providers together earned about ${num(d.pool_30m)} over the period, on a 30-minute markout and before the cost of closing out.</p>
+    <p>A new entrant would capture a share of that at best, and incumbents would probably respond by tightening their quotes.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>The two largest groups have {big.after.n} and {top.after.n} usable orders. The pattern is clear, the exact size of it is not.</li>
-      <li>There is no record of the quotes, so I estimated the middle price from the trades themselves.</li>
-      <li>About {pct(1 - d.coverage)} of the value comes from accounts I did not find.</li>
+      <li>The two largest buckets have {big.after.n} and {top.after.n} usable orders. The sign is clear, the magnitude is not.</li>
+      <li>There is no quote history, so I estimated the mid from the trades themselves.</li>
+      <li>About {pct(1 - d.coverage)} of the value comes from accounts I did not identify.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>There is money in this market for someone who waits for large orders and avoids the mid-sized ones, but the total is small. The method was worth more to me than the result. It shows who is on the other side before any money is at risk, and it works for any contract on the exchange.</p>
+    <p>There is money in this market for a provider who waits for large orders and avoids the mid-sized ones, but the total is small. The method was worth more to me than the result. It profiles the counterparties before any capital is at risk, and it works for any contract on the exchange.</p>
   </section>
 </Study>

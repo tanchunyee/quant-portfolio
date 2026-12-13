@@ -5,83 +5,83 @@ import Term from "../../components/Term.astro";
 import d from "../../data/ai_ideas.json";
 import { sg, num, neg, word, Word } from "../../data/format";
 const plain: Record<string, string> = {
-  D01: "Collect the funding gap between Hyperliquid and Binance",
-  D02: "Bet against weekend moves in stocks at the reopening",
-  D03: "Bet against sudden moves during the weekend",
-  D04: "Bet against a wide gap between contract and stock outside market hours",
-  D05: "Bet against large moves in the first half hour of US trading",
-  D06: "Bet against overnight moves at the start of early trading",
-  D07: "Hold stock contracts with low funding, sell those with high funding",
-  D08: "The same with crypto contracts",
-  D09: "Sell stock contracts before a dividend",
-  D10: "Own a coin, sell its contract, collect the funding",
-  D11: "Trade an index contract against its own stocks at the weekend",
-  D12: "Bet on weekend winners and losers closing the gap at the reopening",
+  D01: "Funding arbitrage, Hyperliquid against Binance",
+  D02: "Fade weekend equity moves at the reopening",
+  D03: "Fade sudden moves during the weekend",
+  D04: "Fade a wide basis outside market hours",
+  D05: "Fade large moves in the first half hour of the US session",
+  D06: "Fade overnight moves at the pre-market open",
+  D07: "Cross-sectional funding carry, equity perpetuals",
+  D08: "Cross-sectional funding carry, crypto",
+  D09: "Short equity perpetuals ahead of the ex-date",
+  D10: "Crypto cash-and-carry",
+  D11: "Index against constituents at the weekend",
+  D12: "Weekend winners against losers, converging at the reopening",
 };
 const ids = d.ideas, dead = ids.filter((i) => i.verdict === "DEAD").length, none = ids.filter((i) => i.verdict === "UNTESTABLE").length;
 const two = ids.find((i) => i.id === "D02")!;
 ---
-<Study slug="ideas-from-ai" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results"], ["untraded", "Ideas that never traded"], ["closest", "The closest attempts"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="ideas-from-ai" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["untraded", "Ideas that never traded"], ["closest", "The closest attempts"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>AI language models have read a great deal about trading. I wanted to know whether one could come up with a strategy for this exchange that I had missed, if it was given a fair description and honest feedback.</p>
-    <p>I used DeepSeek for the ideas, so that the model proposing them was separate from the one that helped me write the tests.</p>
+    <p>Large language models have read a great deal of the trading literature. I wanted to know whether one could propose a strategy for this exchange that I had missed, given a fair description and honest feedback.</p>
+    <p>I used DeepSeek to generate the ideas, so that the model proposing them was separate from the one that helped me write the backtests.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>I had already tested <a href="/studies/fifty-strategies">50 strategies</a> on this exchange, most of them from published papers. Two passed, and both were versions of the weekend trade I had found myself.</p>
+    <h2>Motivation</h2>
+    <p>I had already screened <a href="/studies/fifty-strategies">50 strategies</a> on this exchange, most of them from published papers. Two passed, and both were versions of the weekend reversal I had found myself.</p>
     <figure>
       <Fifty />
-      <figcaption>One square for each of the 50 strategies. The two filled ones passed. Point at a square to see which it is.</figcaption>
+      <figcaption>One square for each strategy in the screen. The two filled ones passed. Point at a square for its name.</figcaption>
     </figure>
-    <p>Most of the well-known ideas had now been tried. An AI model has read far more than I have, so it seemed a reasonable place to look for a third.</p>
+    <p>Most of the well-known ideas had now been tried. A language model has covered far more of the literature than I have, so it seemed a reasonable place to look for a third.</p>
   </section>
 
   <section id="method">
-    <h2>How I tested it</h2>
+    <h2>Methodology</h2>
     <ol>
-      <li>I gave the model a description of the exchange, a sample of the data, and the rules a strategy must pass.</li>
-      <li>It proposed one strategy, with exact rules for entering, closing and sizing each trade.</li>
-      <li>I tested it as written, on the same data and with the same costs as my other studies.</li>
-      <li>I sent back the results of every idea so far and asked for a different one.</li>
+      <li>I gave the model a description of the exchange, a sample of the data and the pass criteria.</li>
+      <li>It proposed one strategy, with exact entry, exit and sizing rules.</li>
+      <li>I backtested it as specified, on the same data and with the same costs as my other studies.</li>
+      <li>I returned the results of every idea so far and asked for a different one.</li>
     </ol>
-    <p>To pass, an idea had to earn at least 10% a year on the money set aside for it, with a <Term k="t">t-statistic</Term> of at least 2 and a profit in both halves of the data. I repeated the loop twelve times.</p>
+    <p>To pass, an idea needed at least 10% a year on the capital committed, a <Term k="t">t-statistic</Term> of at least 2 and positive returns in both halves of the sample. I ran the loop twelve times.</p>
   </section>
 
   <section id="results">
     <h2>Results</h2>
-    <p>{Word(dead)} ideas failed and {word(none)} never made a single trade.</p>
+    <p>{Word(dead)} ideas failed and {word(none)} never generated a trade.</p>
     <table>
-      <thead><tr><th>Idea</th><th class="num">Trades</th><th class="num">Average trade, after costs</th><th class="num">t</th></tr></thead>
+      <thead><tr><th>Idea</th><th class="num">Trades</th><th class="num">Net return per trade</th><th class="num">t</th></tr></thead>
       <tbody>{ids.map((i, k) => <tr><td>{k + 1}. {plain[i.id]}</td><td class="num">{num(i.trades)}</td><td class="num">{i.net === null ? "" : `${sg(i.net, 1)} bp`}</td><td class="num">{i.t === null ? "" : neg(i.t.toFixed(1))}</td></tr>)}</tbody>
     </table>
-    <p class="small">The <Term k="t">t-statistic</Term> is worked out on the result of each day or week as a whole, so it can have a different sign from the average trade.</p>
+    <p class="small">The t-statistic is computed on daily or weekly returns, so its sign can differ from that of the average trade.</p>
   </section>
 
   <section id="untraded">
     <h2>Ideas that never traded</h2>
-    <p>{Word(none)} of the twelve had entry rules that the market never met. The fifth, for example, needed at least 15 stocks to be trading heavily at the same time, when there are usually about ten. Others required price gaps or trading volumes several times larger than this exchange has.</p>
-    <p>The reasoning behind each idea sounded sensible. What was missing was a sense of scale. The numbers fit a large stock market better than a small new one, even though a sample of the data was included.</p>
+    <p>{Word(none)} of the twelve had entry conditions that the market never met. The fifth, for example, needed at least 15 stocks to be trading heavily at the same time, when there are usually about ten. Others required dislocations or volumes several times larger than this exchange has.</p>
+    <p>The rationale behind each idea was plausible. What was missing was calibration. The thresholds suited a deep equity market better than a small new one, even though the prompt included a sample of the data.</p>
   </section>
 
   <section id="closest">
     <h2>The closest attempts</h2>
-    <p>The second idea made {two.net}&nbsp;<Term k="bp">bp</Term> a trade, but with t = {two.t} over {two.periods} weekends. When I removed its early-exit rule and simply held until Monday afternoon, the result turned to {neg(d.hold_all.net)}&nbsp;bp a weekend. A real effect should not depend on one exit rule.</p>
-    <p>The twelfth never traded as specified. With a looser volume requirement it made {d.wider.net}&nbsp;bp a weekend with t = {d.wider.t.toFixed(1)}. By then it had become a version of the <a href="/studies/weekend-moves">weekend strategy</a> I was already trading.</p>
+    <p>The second idea earned {two.net}&nbsp;<Term k="bp">bp</Term> a trade, but with t = {two.t} over {two.periods} weekends. When I removed its early-exit rule and held until Monday afternoon, the result turned to {neg(d.hold_all.net)}&nbsp;bp a weekend. A robust effect should not depend on one exit rule.</p>
+    <p>The twelfth never traded as specified. With a looser volume filter it earned {d.wider.net}&nbsp;bp a weekend with t = {d.wider.t.toFixed(1)}. By then it had become a version of the <a href="/studies/weekend-moves">weekend strategy</a> I was already trading.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>This was one model, one way of asking and twelve attempts. It says little about AI models in general.</li>
-      <li>The model saw the results of earlier attempts on the same data, so a later success would have needed checking on new data.</li>
+      <li>This was one model, one way of prompting it and twelve attempts. It says little about language models in general.</li>
+      <li>The model saw the results of earlier attempts on the same data, so any success would have needed confirming out of sample.</li>
       <li>Several tests rest on only a few trades.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The model was good at listing known types of strategy and poor at judging which of them could work here. The only idea that came close was one I had found by watching this market. I stopped after twelve.</p>
+    <p>The model was good at listing known types of strategy and poor at judging which of them could work here. The only idea that came close was one I had already found by watching this market. I stopped after twelve.</p>
   </section>
 </Study>

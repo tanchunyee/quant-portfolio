@@ -10,63 +10,63 @@ const best = d.trades.reduce((a, b) => (b.net! > a.net! ? b : a));
 const f0 = first["hyundai"];
 const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}:${String((k % 12) * 5).padStart(2, "0")}`;
 ---
-<Study slug="hyundai" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["first", "Which price moves"], ["trade", "Trading the gap"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="hyundai" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["first", "Which price leads"], ["trade", "Trading the convergence"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Hyundai Motor shares trade in Seoul for six and a half hours a day. The contract on Hyperliquid trades all the time, including while Seoul is open. During those hours there are two live prices for the same company, and they often differ by 20&nbsp;<Term k="bp">bp</Term> or more.</p>
+    <p>Hyundai Motor trades in Seoul for six and a half hours a day. Its <Term k="perp">perpetual</Term> on Hyperliquid trades around the clock, so during the Seoul session there are two live prices for the same company. They often differ by 20&nbsp;<Term k="bp">bp</Term> or more.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>This is the gap between the two prices on 6 November, from the opening in Seoul to just before the close. In the first hour the contract was as much as {Math.round(Math.abs(Math.min(...f0.gap)))}&nbsp;<Term k="bp">bp</Term> cheaper than the share. By the afternoon it was up to {Math.round(Math.max(...f0.gap))}&nbsp;bp dearer.</p>
+    <h2>Motivation</h2>
+    <p>This is the <Term k="basis">basis</Term> on 6 November, from the Seoul open to just before the close. The perpetual traded at a discount of up to {Math.round(Math.abs(Math.min(...f0.gap)))}&nbsp;bp in the first hour and at a premium of up to {Math.round(Math.max(...f0.gap))}&nbsp;bp by the afternoon.</p>
     <figure>
-      <Path obs values={f0.gap} min={-40} max={60} ticks={[-40, -20, 0, 20, 40, 60]} tips={f0.gap.map((v, k) => `${clock(k)} in Seoul\ncontract ${Math.abs(v).toFixed(0)} bp ${v < 0 ? "cheaper" : "dearer"}`)}
+      <Path obs values={f0.gap} min={-40} max={60} ticks={[-40, -20, 0, 20, 40, 60]} tips={f0.gap.map((v, k) => `${clock(k)} in Seoul\nperpetual at a ${Math.abs(v).toFixed(0)} bp ${v < 0 ? "discount" : "premium"}`)}
         labels={[{ at: 0, text: "09:00" }, { at: 24, text: "11:00" }, { at: 48, text: "13:00" }, { at: f0.gap.length - 1, text: "15:15" }]}
-        label={`Gap between the contract and the share through one Seoul trading day, from ${Math.min(...f0.gap)} to ${Math.max(...f0.gap)} bp.`} />
-      <figcaption>Price of the contract compared with the share, every five minutes on 6 November 2026. Above zero the contract is dearer. I chose one of the days with the largest swings.</figcaption>
+        label={`Basis between the perpetual and the share through one Seoul trading day, from ${Math.min(...f0.gap)} to ${Math.max(...f0.gap)} bp.`} />
+      <figcaption>Premium or discount of the perpetual to the share, every five minutes on 6 November 2026. I chose one of the days with the widest range.</figcaption>
     </figure>
-    <p>Over {f0.days} trading days the gap was 20&nbsp;bp or more for {pct(f0.over20)} of the time. One of the two prices has to be out of date. If it is the contract, I could trade on Hyperliquid alone and wait for it to catch up, which is cheap. If it is the share, I would need to trade in Seoul.</p>
+    <p>Over {f0.days} trading days the basis was 20&nbsp;bp or wider {pct(f0.over20)} of the time, so one of the two prices has to be stale. If it is the perpetual, the convergence can be traded on Hyperliquid alone, which is cheap. If it is the share, the trade needs execution in Seoul.</p>
   </section>
 
   <section id="method">
-    <h2>How I tested it</h2>
-    <p>I lined up both prices second by second over {d.days} days. The share price is the one Hyperliquid takes from Seoul and converts to dollars. I looked for moments when the gap was at least 20&nbsp;bp away from its average over the last half hour, and followed both prices for 15 minutes. There were {d.events} of them.</p>
+    <h2>Methodology</h2>
+    <p>I aligned both prices second by second over {d.days} days. The share price is Hyperliquid’s <Term k="oracle">oracle</Term>, which is sourced from Seoul and converted to dollars. An event is a deviation of at least 20&nbsp;bp from the basis’s trailing 30-minute average. I followed both prices for 15 minutes after each of the {d.events} events.</p>
   </section>
 
   <section id="first">
-    <h2>Which price moves</h2>
+    <h2>Which price leads</h2>
     <figure>
-      <Path values={d.share} name="Share in Seoul" other={{ values: d.contract, name: "Contract on Hyperliquid" }} min={-5} max={30} ticks={[0, 10, 20, 30]}
-        tips={d.share.map((v, k) => `${k === 0 ? "When the gap appears" : `${k} min later`}\nshare ${sg(v, 1)} bp\ncontract ${sg(d.contract[k], 1)} bp`)}
+      <Path values={d.share} name="Share in Seoul" other={{ values: d.contract, name: "Perpetual on Hyperliquid" }} min={-5} max={30} ticks={[0, 10, 20, 30]}
+        tips={d.share.map((v, k) => `${k === 0 ? "At the dislocation" : `${k} min later`}\nshare ${sg(v, 1)} bp\nperpetual ${sg(d.contract[k], 1)} bp`)}
         labels={[{ at: 0, text: "Gap appears" }, { at: 5, text: "5 min" }, { at: 10, text: "10 min" }, { at: last, text: "15 min" }]}
-        label={`After a gap of ${d.start_gap} bp appears, the share moves ${d.share[last]} bp towards the contract within 15 minutes and the contract moves ${d.contract[last]} bp.`} />
-      <figcaption>Average price change after a gap appears, with the direction of the gap counted as up. If the share closes the gap, its line rises. If the contract does, its line falls.</figcaption>
+        label={`After a dislocation of ${d.start_gap} bp appears, the share moves ${d.share[last]} bp towards the perpetual within 15 minutes and the perpetual moves ${d.contract[last]} bp.`} />
+      <figcaption>Average cumulative return after a dislocation, signed by its direction. If the share closes the gap, its line rises. If the perpetual does, its line falls.</figcaption>
     </figure>
-    <p>The gap starts at {Math.round(d.start_gap)}&nbsp;bp. Within a minute the share has moved {Math.round(d.share[1])}&nbsp;bp towards the contract, and after 15 minutes {Math.round(d.share[last])}&nbsp;bp (±&nbsp;{d.se_share}). The contract ends where it began (±&nbsp;{d.se_contract}). The figures after ± are one standard error.</p>
-    <p>So the contract is ahead. This rules out the cheap version of the trade, because the contract has no catching up to do.</p>
+    <p>The average dislocation is {Math.round(d.start_gap)}&nbsp;bp. Within a minute the share has moved {Math.round(d.share[1])}&nbsp;bp towards the perpetual, and after 15 minutes {Math.round(d.share[last])}&nbsp;bp (± {d.se_share}). The perpetual ends where it began (± {d.se_contract}). Figures in brackets are standard errors.</p>
+    <p>Price discovery happens in the perpetual. This rules out the cheap version of the trade, because the perpetual has no catching up to do.</p>
   </section>
 
   <section id="trade">
-    <h2>Trading the gap</h2>
-    <p>The other version trades both sides: buy the share and sell the contract when the contract is dearer, and the reverse when it is cheaper. I tried several sizes of gap before entering.</p>
+    <h2>Trading the convergence</h2>
+    <p>The alternative trades both legs: long the share and short the perpetual at a premium, and the reverse at a discount. I tested several entry thresholds.</p>
     <table>
-      <thead><tr><th>Gap needed to enter</th><th class="num">Trades</th><th class="num">Before fees</th><th class="num">After fees</th></tr></thead>
+      <thead><tr><th>Entry threshold</th><th class="num">Trades</th><th class="num">Gross return</th><th class="num">Net return</th></tr></thead>
       <tbody>{d.trades.map((t) => <tr><td>{t.gap} bp</td><td class="num">{num(t.trades)}</td><td class="num">{sg(t.gross!, 1)} bp</td><td class="num">{sg(t.net!, 1)} bp</td></tr>)}</tbody>
     </table>
-    <p>Fees come to {d.fees.toFixed(1)}&nbsp;bp for the round trip, and 20 of those are the Korean tax on selling shares. On top of that, the contract’s own spread is about {Math.round(d.spread)}&nbsp;bp. The best setting, a gap of {best.gap}&nbsp;bp, made {best.gross}&nbsp;bp before fees on {best.trades} trades and {neg(best.net!)} after.</p>
+    <p>Round-trip fees come to {d.fees.toFixed(1)}&nbsp;bp, of which 20 are the Korean securities transaction tax on the sale. The perpetual’s own spread is about another {Math.round(d.spread)}&nbsp;bp. The best threshold, {best.gap}&nbsp;bp, earned {best.gross}&nbsp;bp gross on {best.trades} trades and {neg(best.net!)} net.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>The share price comes through Hyperliquid’s feed, which adds its own delay. Some of the fast move in the first minute is the feed catching up, and a trader in Seoul would see a smaller gap than I do.</li>
-      <li>I assumed that the share trades one price step wide, and did not have its actual quotes.</li>
+      <li>The share price comes through Hyperliquid’s oracle, which adds latency. Some of the fast move in the first minute is the oracle catching up, and a trader in Seoul would see a smaller gap than I do.</li>
+      <li>I assumed a one-tick spread in the share and did not have its actual quotes.</li>
       <li>The result is for one company over {d.days} days. Samsung and SK Hynix behaved similarly in a shorter check.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>I dropped the trade. The finding itself is useful for my other work in Korean stocks: while Seoul is open, a gap between the contract and the share price feed is a sign that the feed is behind, and I should not bet against the contract.</p>
+    <p>I dropped the trade. The finding is still useful for my other work in Korean equities. While Seoul is open, a gap between the perpetual and the oracle is a sign that the oracle is stale, and I should not fade the perpetual.</p>
   </section>
 </Study>

@@ -12,71 +12,71 @@ const lost = ks.map((k) => Math.round((1 - s.rules[k].total / h.rules[k].total) 
 const f0 = first["two-exchanges"];
 const at0 = (k: number) => { const s = 35 * 60 + k * 5; return `05:${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 ---
-<Study slug="two-exchanges" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["first", "The first result"], ["check", "The same half hour, recorded twice"], ["why", "Why the laptop was wrong"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="two-exchanges" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["first", "The first result"], ["check", "The same half hour, recorded twice"], ["why", "Stale quotes"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Lighter is a newer exchange that lists contracts on many of the same US stocks as Hyperliquid, and charges no fee on a standard account. When two exchanges list the same thing, their prices drift apart for moments at a time. Buying on one and selling on the other is called arbitrage, and it carries little market risk.</p>
+    <p>Lighter is a newer exchange that lists <Term k="perp">perpetuals</Term> on many of the same US stocks as Hyperliquid and charges no fee on a standard account. Prices for the same underlying on two venues diverge for moments at a time, which suggests an arbitrage with little market risk.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>I recorded both exchanges for half an hour on my laptop and drew the gap between them. This is Nebius, an artificial intelligence company and one of the stocks where the gap moved the most.</p>
+    <h2>Motivation</h2>
+    <p>I recorded both venues for half an hour on my laptop and plotted the spread between them. This is Nebius, one of the stocks where it moved the most.</p>
     <figure>
-      <Path obs values={f0.gap} min={-12} max={12} ticks={[-12, -8, -4, 0, 4, 8, 12]} tips={f0.gap.map((v, k) => `${at0(k)} New York\nLighter ${Math.abs(v).toFixed(1)} bp ${v < 0 ? "below" : "above"} its usual gap`)}
+      <Path obs values={f0.gap} min={-12} max={12} ticks={[-12, -8, -4, 0, 4, 8, 12]} tips={f0.gap.map((v, k) => `${at0(k)} ET\nLighter ${Math.abs(v).toFixed(1)} bp ${v < 0 ? "below" : "above"} its median spread`)}
         labels={[{ at: 0, text: "05:35" }, { at: 120, text: "05:45" }, { at: 240, text: "05:55" }, { at: f0.gap.length - 1, text: "06:05" }]}
-        label={`Gap between the two exchanges every five seconds for half an hour, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp around its usual level.`} />
-      <figcaption>Price on Lighter compared with Hyperliquid, every five seconds on 21 October 2026, measured from the middle value of the half hour.</figcaption>
+        label={`Spread between the two exchanges every five seconds for half an hour, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp around its median.`} />
+      <figcaption>Price on Lighter relative to Hyperliquid, every five seconds on 21 October 2026, as a deviation from its median over the half hour.</figcaption>
     </figure>
-    <p>The gap was 4&nbsp;<Term k="bp">bp</Term> or more from its usual level {pct(f0.over4)} of the time, and it kept closing again within seconds. Each of those swings looks like a small profit with hardly any risk.</p>
+    <p>The spread was at least 4&nbsp;<Term k="bp">bp</Term> from its median {pct(f0.over4)} of the time, and it kept closing again within seconds. Each of those swings looks like a nearly riskless profit.</p>
   </section>
 
   <section id="strategy">
     <h2>Strategy</h2>
     <ol>
-      <li>Every second, compare the prices at which I could really trade on both exchanges.</li>
-      <li>When the gap is several <Term k="bp">bp</Term> wider than its middle value over the last ten minutes, buy on the cheaper exchange and sell on the other.</li>
-      <li>Close both sides when the gap is back to that middle value.</li>
+      <li>Every second, compare executable prices on both venues.</li>
+      <li>When the spread is several bp wider than its ten-minute median, buy the cheap leg and sell the rich one.</li>
+      <li>Exit both legs when the spread returns to the median.</li>
     </ol>
   </section>
 
   <section id="first">
     <h2>The first result</h2>
-    <p>I recorded both exchanges for half an hour on my laptop and ran the strategy on {d.stocks} stocks. With an entry gap of 4&nbsp;bp it completed {h.rules["4"].trades} round trips and made {num(h.rules["4"].total)}&nbsp;bp in total after fees.</p>
-    <p>One detail was odd. After each signal, it was nearly always the Hyperliquid price that moved to close the gap. Hyperliquid is the larger and more active of the two, so I would have expected it to lead.</p>
+    <p>I ran the strategy on {d.stocks} stocks over the half hour recorded on my laptop. With an entry threshold of 4&nbsp;bp it completed {h.rules["4"].trades} round trips and made {num(h.rules["4"].total)}&nbsp;bp in total after fees.</p>
+    <p>One detail was odd. After each signal, it was nearly always the Hyperliquid price that moved to close the spread. Hyperliquid is the larger and more active venue, so I would have expected it to lead.</p>
   </section>
 
   <section id="check">
     <h2>The same half hour, recorded twice</h2>
-    <p>I also had a server near the exchange that was recording Hyperliquid at the time. I replaced the laptop’s Hyperliquid prices with the server’s, kept the Lighter prices as they were, and ran the same test again.</p>
+    <p>A server near the exchange had been recording Hyperliquid at the same time. I replaced the laptop’s Hyperliquid prices with the server’s, kept the Lighter prices as they were, and reran the test.</p>
     <figure>
-      <Bars bars={ks.flatMap((k) => [{ v: h.rules[k].total, label: "Laptop", tip: `${k} bp gap, laptop\n${h.rules[k].trades} round trips\n+${h.rules[k].total} bp in total` }, { v: s.rules[k].total, label: "Server", tip: `${k} bp gap, server\n${s.rules[k].trades} round trips\n+${s.rules[k].total} bp in total` }])} min={0} max={900} ticks={[0, 300, 600, 900]} unit=" bp" height="15rem" gap={20}
-        refs={ks.map((k, i) => ({ from: i * 2 + 0.12, to: i * 2 + 1.88, v: 900, text: `${k} bp gap to enter` }))}
-        label={`Total profit by entry gap and recording. ${ks.map((k) => `${k} bp: laptop ${h.rules[k].total}, server ${s.rules[k].total}`).join("; ")}.`} />
-      <figcaption>Total result in half an hour across all stocks, after fees, for three entry gaps.</figcaption>
+      <Bars bars={ks.flatMap((k) => [{ v: h.rules[k].total, label: "Laptop", tip: `${k} bp threshold, laptop\n${h.rules[k].trades} round trips\n+${h.rules[k].total} bp in total` }, { v: s.rules[k].total, label: "Server", tip: `${k} bp threshold, server\n${s.rules[k].trades} round trips\n+${s.rules[k].total} bp in total` }])} min={0} max={900} ticks={[0, 300, 600, 900]} unit=" bp" height="15rem" gap={20}
+        refs={ks.map((k, i) => ({ from: i * 2 + 0.12, to: i * 2 + 1.88, v: 900, text: `${k} bp threshold` }))}
+        label={`Total net return by entry threshold and recording. ${ks.map((k) => `${k} bp: laptop ${h.rules[k].total}, server ${s.rules[k].total}`).join("; ")}.`} />
+      <figcaption>Total net return over the half hour across all stocks, for three entry thresholds.</figcaption>
     </figure>
     <table>
-      <thead><tr><th>Gap needed to enter</th><th class="num">Round trips, laptop</th><th class="num">Round trips, server</th></tr></thead>
+      <thead><tr><th>Entry threshold</th><th class="num">Round trips, laptop</th><th class="num">Round trips, server</th></tr></thead>
       <tbody>{ks.map((k) => <tr><td>{k} bp</td><td class="num">{h.rules[k].trades}</td><td class="num">{s.rules[k].trades}</td></tr>)}</tbody>
     </table>
     <p>Between {Math.min(...lost)}% and {Math.max(...lost)}% of the profit was gone.</p>
   </section>
 
   <section id="why">
-    <h2>Why the laptop was wrong</h2>
-    <p>The laptop’s Hyperliquid prices were often old. From one second to the next, the best price changed {pct(h.changes!)} of the time in the laptop recording and {pct(s.changes!)} of the time in the server recording. Whenever the market moved, Lighter’s price reached me first, and a gap appeared that existed only on my screen.</p>
-    <p>The remaining {s.rules["4"].total}&nbsp;bp at the middle setting is small. The best price on Hyperliquid is usually good for a few thousand dollars, so half an hour of trading would have earned a few dollars, before allowing for the 0.3 seconds Lighter holds back orders from a free account.</p>
+    <h2>Stale quotes</h2>
+    <p>The laptop’s Hyperliquid quotes were often stale. The best price changed from one second to the next {pct(h.changes!)} of the time in the laptop recording and {pct(s.changes!)} of the time in the server recording. Whenever the market moved, Lighter’s price reached me first, and a spread appeared that existed only on my screen.</p>
+    <p>The remaining {s.rules["4"].total}&nbsp;bp at the middle threshold is small. Top-of-book depth on Hyperliquid is usually a few thousand dollars, so half an hour of trading would have earned a few dollars, before allowing for the 300 ms delay that Lighter applies to orders from a free account.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>This is one half hour before the market opened. A busy period could look different.</li>
-      <li>The Lighter prices still come from the laptop, so they may be late as well. That could hide some gaps or create others.</li>
+      <li>The sample is one half hour before the market opened. A busier period could look different.</li>
+      <li>The Lighter prices still come from the laptop, so they may be late as well. That could hide some spreads or create others.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>There was no arbitrage here for someone at my speed. Since then, whenever two prices disagree I first check that they were recorded in the same place with the same delay. The studies of <a href="/studies/price-jumps">price jumps</a> and <a href="/studies/hyundai">Hyundai</a> both depend on that check.</p>
+    <p>There was no arbitrage here at my latency. Since then, whenever two prices disagree I first check that they were recorded in the same place with the same delay. The studies of <a href="/studies/price-jumps">cross-venue lead-lag</a> and <a href="/studies/hyundai">Hyundai</a> both depend on that check.</p>
   </section>
 </Study>

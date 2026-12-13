@@ -25,42 +25,42 @@ const f0 = first["fifty-strategies"];
 const won0 = f0.won, sum0 = f0.weekends.reduce<number[]>((a, w) => [...a, (a.at(-1) ?? 0) + w.net], []);
 const wkName = (s: string) => new Date(`${s}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 ---
-<Study slug="fifty-strategies" sections={[["background", "Background"], ["start", "Why I started"], ["strategies", "What I tested"], ["method", "How I tested it"], ["results", "Results"], ["passed", "What passed"], ["failed", "Why the others failed"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="fifty-strategies" sections={[["background", "Background"], ["start", "Motivation"], ["strategies", "Strategy universe"], ["method", "Methodology"], ["results", "Results"], ["passed", "What passed"], ["failed", "Why the rest failed"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>The <a href="/studies/weekend-moves">weekend study</a> tested one idea I had thought of myself. This one takes 50 ideas, most of them from published research on stocks, futures, currencies and crypto, and runs them all on Hyperliquid data with the same costs and the same pass mark.</p>
-    <p>Testing many ideas brings its own problem. A strategy with no real edge can still look good by chance, and with 50 attempts that becomes likely. At the usual bar of t = 2, about one worthless strategy in 50 would be expected to pass. I used a <Term k="t">t-statistic</Term> of 3, which Harvey, Liu and Zhu (2016) recommend for research that tests many ideas.</p>
+    <p>The <a href="/studies/weekend-moves">weekend study</a> tested one idea of my own. This one takes 50 ideas, most of them from published research on equities, futures, FX and crypto, and runs them all on Hyperliquid data with the same costs and the same hurdle.</p>
+    <p>Running 50 tests creates a multiple-testing problem. At the conventional hurdle of t = 2, about one worthless strategy in 50 would be expected to pass by chance. I used a <Term k="t">t-statistic</Term> of 3, which Harvey, Liu and Zhu (2016) recommend for this setting.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>In its simplest form, the weekend rule made money after costs on {won0} of {f0.weekends.length} weekends.</p>
+    <h2>Motivation</h2>
+    <p>In its simplest form, the weekend rule was profitable net of costs on {won0} of {f0.weekends.length} weekends.</p>
     <figure>
       <Path values={sum0.map((v) => Math.round(v))} max={900} ticks={[0, 300, 600, 900]} tips={f0.weekends.map((w, k) => `Weekend of ${wkName(w.friday)}\n${neg(Math.round(w.net))} bp a trade\n${Math.round(sum0[k])} bp so far`)}
         labels={[0, 10, 20, f0.weekends.length - 1].map((k) => ({ at: k, text: wkName(f0.weekends[k].friday) }))}
-        label={`Running total of the simple weekend rule over ${f0.weekends.length} weekends, reaching ${Math.round(sum0.at(-1)!)} bp.`} />
-      <figcaption>Running total of the average trade each weekend after costs, for the first version of the weekend rule in 2026. This is a <span class="sim">backtest</span>, so it is drawn in blue.</figcaption>
+        label={`Cumulative net return of the simple weekend rule over ${f0.weekends.length} weekends, reaching ${Math.round(sum0.at(-1)!)} bp.`} />
+      <figcaption>Cumulative average net return per trade by weekend, for the first version of the weekend rule in 2026. This is a <span class="sim">backtest</span>.</figcaption>
     </figure>
-    <p>Hyperliquid’s stock contracts are new, and one simple idea had done this well. Perhaps other well-known strategies would also work there because few people had tried them yet. I also wanted to know how easily a result like this turns up by chance.</p>
+    <p>Hyperliquid’s equity <Term k="perp">perpetuals</Term> are new, and one simple idea had done this well. Other published strategies might also work in a market that few people had studied yet. I also wanted to know how easily a result like this arises by chance.</p>
   </section>
 
   <section id="strategies">
-    <h2>What I tested</h2>
-    <p>The 50 strategies fall into five groups.</p>
+    <h2>Strategy universe</h2>
+    <p>The 50 strategies fall into five families.</p>
     <table>
-      <thead><tr><th>Group</th><th>Idea</th><th class="num">Tests</th><th class="num">Best t</th></tr></thead>
+      <thead><tr><th>Family</th><th>Rationale</th><th class="num">Tests</th><th class="num">Best t</th></tr></thead>
       <tbody>{by.map((f) => <tr><td>{f.name}</td><td>{f.what}</td><td class="num">{f.n}</td><td class="num">{tv(f.best.t)}</td></tr>)}</tbody>
     </table>
   </section>
 
   <section id="method">
-    <h2>How I tested it</h2>
-    <p>I wrote one test program, so every strategy follows the same rules:</p>
+    <h2>Methodology</h2>
+    <p>Every strategy runs through one backtester, under the same rules:</p>
     <ul>
-      <li>A signal uses only data available at the time, and the trade starts at a later price.</li>
-      <li>Each trade pays the exchange fee and <Term k="halfspread">half the spread</Term>, both when it opens and when it closes, with the spread measured separately for each contract.</li>
-      <li>Trades made in the same day or week count as one observation, because they tend to win or lose together.</li>
-      <li>To pass, a strategy needed a t-statistic of at least 3, a profit in both halves of the data, and a return of at least 25% a year on the money set aside for it.</li>
+      <li>Signals use only information available at the time, and entry is at a later price.</li>
+      <li>Each side pays the exchange fee and <Term k="halfspread">half the spread</Term>, measured separately for each contract.</li>
+      <li>Returns are aggregated by day or week before computing the t-statistic, because concurrent trades are correlated.</li>
+      <li>To pass, a strategy needed a t-statistic of at least 3, positive returns in both halves of the sample, and at least 25% a year on the capital committed.</li>
     </ul>
   </section>
 
@@ -69,13 +69,13 @@ const wkName = (s: string) => new Date(`${s}T00:00:00Z`).toLocaleDateString("en-
     <p>{Word(screen.verdicts.PROMISING)} strategies passed, {word(screen.verdicts.WEAK)} were weak, {screen.verdicts.DEAD} had no edge, one returned too little and one had too little data to judge.</p>
     <figure>
       <Bars bars={ranked.map((t) => ({ v: t.t, tip: `${plain[t.id]}\nt = ${tv(t.t)}\n${verdict[t.verdict]}` }))} min={-8} max={7} ticks={[-8, -4, 0, 4]} height="18rem" gap={14} rule={{ v: 3, text: "Pass mark, t = 3" }}
-        label="The t-statistics of 50 strategies after costs, from highest to lowest. Three are above 3." />
-      <figcaption>Each bar is one strategy, ranked by t-statistic after costs. Point at a bar to see which it is. {Word(off)} bars run past the bottom of the chart, the furthest to {tv(ranked.at(-1)!.t)}.</figcaption>
+        label="The t-statistics of 50 strategies net of costs, from highest to lowest. Three are above 3." />
+      <figcaption>Net t-statistic of each strategy, ranked. Point at a bar for its name. {Word(off)} bars are truncated, the furthest at {tv(ranked.at(-1)!.t)}.</figcaption>
     </figure>
     <details>
-      <summary>All 50 strategies, with the research behind each</summary>
+      <summary>All 50 strategies and the related literature</summary>
       <div class="scroll"><table>
-        <thead><tr><th>Strategy</th><th>Related paper</th><th class="num">t</th><th>Result</th></tr></thead>
+        <thead><tr><th>Strategy</th><th>Related paper</th><th class="num">t</th><th>Verdict</th></tr></thead>
         <tbody>{ranked.map((t) => <tr><td>{plain[t.id]}</td><td>{paper(t.literature)}</td><td class="num">{tv(t.t)}</td><td>{verdict[t.verdict]}</td></tr>)}</tbody>
       </table></div>
     </details>
@@ -83,30 +83,30 @@ const wkName = (s: string) => new Date(`${s}T00:00:00Z`).toLocaleDateString("en-
 
   <section id="passed">
     <h2>What passed</h2>
-    <p>Both strategies that passed bet against weekend moves. One is my original rule, run again as a benchmark. The other adds a market adjustment. If the index contract rises over the weekend, a stock that usually moves with it should rise too, so only the difference counts as a move to bet against.</p>
-    <p>On the same data, the adjustment raised the average trade from {Math.round(plainRule.net_bp)} to {Math.round(reopen.test.net_bp)}&nbsp;<Term k="bp">bp</Term> after costs. I switched to that version on 26 October, before trading any real money.</p>
-    <p>A third strategy had the highest t-statistic of all, {tv(carry.t)}. It holds a stock, sells the matching contract, and collects the funding payments that buyers of the contract make to sellers. The profit was steady but small, at about 8% a year on the money set aside, so it failed the return requirement.</p>
+    <p>Both strategies that passed fade weekend moves. One is my original rule, rerun as a benchmark. The other adds a <Term k="beta">beta</Term> adjustment, so that it fades only the part of a stock’s move that the index does not explain.</p>
+    <p>On the same data, the adjustment raised the average net return from {Math.round(plainRule.net_bp)} to {Math.round(reopen.test.net_bp)}&nbsp;<Term k="bp">bp</Term> a trade. I switched to that version on 26 October, before trading any real money.</p>
+    <p>A third strategy had the highest t-statistic of all, {tv(carry.t)}. It is a cash-and-carry trade, long the stock and short the perpetual to collect <Term k="funding">funding</Term>. The return was steady but only about 8% a year on the capital committed, so it failed the return requirement.</p>
   </section>
 
   <section id="failed">
-    <h2>Why the others failed</h2>
-    <p>Costs explain part of it. {Word(lost.length)} strategies made money before costs and lost it after. Trading the same stock on different parts of Hyperliquid made {eg.gross_bp.toFixed(1)}&nbsp;bp a trade before costs and {tv(eg.net_bp)}&nbsp;bp after. Collecting the funding gap between Hyperliquid and Binance went from {eg2.gross_bp.toFixed(1)} to {tv(eg2.net_bp)}&nbsp;bp.</p>
-    <p>The most negative bars in the chart belong mainly to strategies that trade very often. They lose a small, steady amount on each trade, and a steady loss gives a large negative t-statistic.</p>
-    <p>Most of the rest, including trend following, pairs trading and buying low-risk stocks, gave results that can’t be told apart from luck in this data.</p>
+    <h2>Why the rest failed</h2>
+    <p>Costs explain part of it. {Word(lost.length)} strategies were profitable gross and unprofitable net. Arbitrage in the same stock across different parts of Hyperliquid went from {eg.gross_bp.toFixed(1)}&nbsp;bp a trade gross to {tv(eg.net_bp)}&nbsp;bp net. Funding arbitrage between Hyperliquid and Binance went from {eg2.gross_bp.toFixed(1)} to {tv(eg2.net_bp)}&nbsp;bp.</p>
+    <p>The most negative t-statistics belong mainly to high-turnover strategies, which lose a small and consistent amount on each trade.</p>
+    <p>Most of the rest, including trend following, pairs trading and low-beta, could not be distinguished from noise in this sample.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>Most tests cover about seven months. A strategy that trades once a week has only about 30 observations, so a failure here says little about the original paper, which often used decades of data.</li>
-      <li>I tested one version of each idea, with settings close to the paper. I did not search for better ones.</li>
-      <li>The weekend strategy was already known to work on this data, so its pass was expected. The market adjustment was new.</li>
+      <li>Most tests cover about seven months. A weekly strategy has only about 30 observations, so a failure here says little about the original paper, which often used decades of data.</li>
+      <li>I tested one specification of each idea, with parameters close to the paper, and did not optimise them.</li>
+      <li>The weekend strategy was already known to work on this data, so its pass was expected. The beta adjustment was new.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>Known strategies did not carry over to this exchange once costs were included. What survived depends on something particular to Hyperliquid, which is that its stock contracts keep trading when the outside price feed is off.</p>
-    <p>The screen gave me a better weekend rule and a test program I could reuse. The lesson I kept for later work is that the pass mark has to rise with the number of ideas tried.</p>
+    <p>Published strategies did not carry over to this exchange once costs were included. What survived depends on something specific to Hyperliquid, which is that its equity perpetuals keep trading while the <Term k="oracle">oracle</Term> is off.</p>
+    <p>The screen gave me a better weekend rule and a backtester I could reuse. The lesson I kept for later work is that the hurdle has to rise with the number of ideas tried.</p>
   </section>
 </Study>

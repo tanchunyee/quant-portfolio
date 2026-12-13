@@ -7,78 +7,78 @@ import Bars from "../../components/Bars.astro";
 import d from "../../data/stock_gap.json";
 import { sg, num, neg, pct } from "../../data/format";
 const steps = [
-  ["Enter at the average price of the hour the gap appeared", d.hindsight],
+  ["Enter at the average price of the signal hour", d.hindsight],
   ["Enter one hour later", d.late],
-  ["Use each stock’s own trading cost", d.own_cost],
-  [`Keep only the ${d.cheap} stocks that cost 8 bp or less`, d.cheap_all],
+  ["Apply stock-specific costs", d.own_cost],
+  [`Restrict to the ${d.cheap} stocks that cost 8 bp or less`, d.cheap_all],
 ] as const;
 const q = (s: string) => `${["Jan–Mar", "Apr–Jun", "Jul–Sep", "Oct–Dec"][Math.floor((+s.slice(5, 7) - 1) / 3)]} ${s.slice(2, 4)}`;
 const qs = d.quarters.filter((x) => x.n >= 20), few = d.quarters.filter((x) => x.n < 20);
 const f0 = first["stock-and-contract"];
 const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice(0, 19) + "Z") + k * 3.6e6).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 ---
-<Study slug="stock-and-contract" sections={[["background", "Background"], ["start", "Why I started"], ["strategy", "Strategy"], ["results", "Four versions of the backtest"], ["time", "Results over time"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="stock-and-contract" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["results", "Four versions of the backtest"], ["time", "Performance over time"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>A <Term k="perp">perpetual contract</Term> should trade close to the price of its stock. On Hyperliquid it usually sits a few <Term k="bp">basis points</Term> above it. Every so often, mostly outside market hours, that gap becomes much wider than normal for the stock in question.</p>
-    <p>If the gap then returns to normal, you can buy the cheaper of the two, sell the dearer one, and wait. The two trades cancel each other’s market risk.</p>
+    <p>An equity <Term k="perp">perpetual</Term> should trade close to its underlying. On Hyperliquid it usually sits a few <Term k="bp">basis points</Term> above it. Now and then, mostly outside regular hours, that <Term k="basis">basis</Term> moves well beyond its normal range for the stock.</p>
+    <p>If the basis mean-reverts, selling the rich leg and buying the cheap one earns the convergence with little market exposure.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>Plotting one stock was enough to see the idea. For two weeks the gap on Nvidia keeps leaving its usual level and coming back, often within a day.</p>
+    <h2>Motivation</h2>
+    <p>One chart was enough to motivate the test. Over two weeks the Nvidia basis repeatedly leaves its trailing average and comes back, often within a day.</p>
     <figure>
-      <Path obs values={f0.gap} other={{ values: f0.usual }} min={-45} max={40} ticks={[-40, -20, 0, 20, 40]} tips={f0.gap.map((v, k) => `${hour(k)} UTC\ngap ${sg(v, 1)} bp\nusual ${sg(f0.usual[k], 1)} bp`)}
+      <Path obs values={f0.gap} other={{ values: f0.usual }} min={-45} max={40} ticks={[-40, -20, 0, 20, 40]} tips={f0.gap.map((v, k) => `${hour(k)} UTC\nbasis ${sg(v, 1)} bp\naverage ${sg(f0.usual[k], 1)} bp`)}
         labels={[{ at: 0, text: "23 Feb" }, { at: 96, text: "27 Feb" }, { at: 192, text: "3 Mar" }, { at: f0.gap.length - 1, text: "8 Mar" }]}
-        label={`Hourly gap between the Nvidia contract and the stock over two weeks, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp, returning to its usual level each time.`} />
-      <figcaption><span class="obs">The gap</span> between the contract and the stock every hour, and <span class="usual">its usual level</span>, the average of the three days before. I chose these two weeks in 2026 because they had some of the widest gaps, so a typical fortnight is quieter.</figcaption>
+        label={`Hourly basis between the Nvidia perpetual and the stock over two weeks, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp, returning to its trailing average each time.`} />
+      <figcaption><span class="obs">Basis</span> between the perpetual and the stock, hourly, and <span class="usual">its trailing three-day average</span>. I chose this fortnight in 2026 because it had some of the widest dislocations, so a typical one is quieter.</figcaption>
     </figure>
-    <p>In {f0.wide_hours} of these {f0.gap.length} hours the gap was 15&nbsp;<Term k="bp">bp</Term> or more from its usual level. Each of those looks like a chance to trade on its return. The chart can’t show whether the return is large enough to pay for two trades, which is what I tested.</p>
+    <p>In {f0.wide_hours} of these {f0.gap.length} hours the basis was at least 15&nbsp;bp from its average. The chart does not show whether the convergence is large enough to pay for two legs, which is what I tested.</p>
   </section>
 
   <section id="strategy">
     <h2>Strategy</h2>
     <ol>
-      <li>Every hour, compare the gap with its own average over the last three days.</li>
-      <li>When it is at least 15&nbsp;bp away from that average and US markets are outside regular hours, trade on its return.</li>
-      <li>Close both sides between 10:00 and 11:00 New York time, once the stock market is open and trading is cheap.</li>
+      <li>Each hour, compare the basis with its trailing three-day average.</li>
+      <li>When the deviation is at least 15&nbsp;bp and the US cash market is closed, trade the convergence.</li>
+      <li>Exit both legs between 10:00 and 11:00 ET, once the cash market is open and spreads are tight.</li>
     </ol>
-    <p>The test covers {d.symbols} stocks from November 2025 to October 2026 and includes the hourly funding payments between buyers and sellers of the contract.</p>
+    <p>The sample covers {d.symbols} stocks from November 2025 to October 2026. Returns include hourly <Term k="funding">funding</Term>.</p>
   </section>
 
   <section id="results">
     <h2>Four versions of the backtest</h2>
     <p>The first version looked excellent. I then replaced its assumptions one at a time with more realistic ones. Each row keeps the changes above it.</p>
     <table>
-      <thead><tr><th>Version</th><th class="num">Trades</th><th class="num">Average, after costs</th><th class="num">Made money</th><th class="num">t</th></tr></thead>
+      <thead><tr><th>Version</th><th class="num">Trades</th><th class="num">Net return</th><th class="num">Hit rate</th><th class="num">t</th></tr></thead>
       <tbody>{steps.map(([n, r]) => <tr><td>{n}</td><td class="num">{num(r.n)}</td><td class="num">{sg(r.net, 1)} bp</td><td class="num">{pct(r.hit)}</td><td class="num">{neg(r.t.toFixed(1))}</td></tr>)}</tbody>
     </table>
-    <p>The first row uses information nobody has. The hourly gap is an average, known only when the hour is over, so you can’t trade at it. Entering an hour later removes half the profit.</p>
-    <p>The first two rows also charge every stock the same 5&nbsp;bp. The real cost is {d.cost_med}&nbsp;bp for a typical stock and several hundred for the worst. With the right costs the strategy loses heavily, and what survives is a small group of large, heavily traded companies.</p>
+    <p>The first row has look-ahead bias. The hourly basis is an average, known only once the hour is over, so it is not a tradable entry price. Entering an hour later removes half the profit.</p>
+    <p>The first two rows also charge every stock a flat 5&nbsp;bp. The actual cost is {d.cost_med}&nbsp;bp for a typical stock and several hundred for the worst. With stock-specific costs the strategy loses heavily, and what survives is a small group of liquid large caps.</p>
   </section>
 
   <section id="time">
-    <h2>Results over time</h2>
-    <p>For those {d.cheap} stocks the average over the year is {sg(d.cheap_all.net, 1)}&nbsp;bp with t = {d.cheap_all.t}, which would pass my usual bar. The average hides a decline.</p>
+    <h2>Performance over time</h2>
+    <p>For those {d.cheap} stocks the full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp with t = {d.cheap_all.t}, which would clear my usual hurdle. The average hides a decline.</p>
     <figure>
-      <Bars points bars={qs.map((x) => ({ v: x.net, se: 1.96 * x.se, label: q(x.q), tip: `${q(x.q)}\n${sg(x.net, 1)} bp after costs\n${x.n} trades` }))} min={-5} max={25} ticks={[-5, 0, 5, 10, 15, 20, 25]} unit=" bp" height="16rem"
-        label={`Average result after costs by quarter: ${qs.map((x) => `${q(x.q)} ${x.net} bp`).join(", ")}.`} />
-      <figcaption>Average result per trade after costs, by quarter, for the {d.cheap} cheapest stocks. The vertical lines show the 95% range. {few.map((x) => `${q(x.q)} has only ${x.n} trades and is left out.`)}</figcaption>
+      <Bars points bars={qs.map((x) => ({ v: x.net, se: 1.96 * x.se, label: q(x.q), tip: `${q(x.q)}\n${sg(x.net, 1)} bp net\n${x.n} trades` }))} min={-5} max={25} ticks={[-5, 0, 5, 10, 15, 20, 25]} unit=" bp" height="16rem"
+        label={`Average net return by quarter: ${qs.map((x) => `${q(x.q)} ${x.net} bp`).join(", ")}.`} />
+      <figcaption>Average net return per trade by quarter, for the {d.cheap} lowest-cost stocks, with 95% confidence intervals. {few.map((x) => `${q(x.q)} has only ${x.n} trades and is left out.`)}</figcaption>
     </figure>
-    <p>Up to 4 June 2026 the average was {sg(d.cheap_before.net, 1)}&nbsp;bp. From 5 June it was {sg(d.cheap_after.net, 1)}&nbsp;bp with t = {d.cheap_after.t}. More people trading the same gap would produce that pattern, as would lower volatility, and I can’t tell the two apart from this data.</p>
+    <p>Up to 4 June 2026 the average was {sg(d.cheap_before.net, 1)}&nbsp;bp. From 5 June it was {sg(d.cheap_after.net, 1)}&nbsp;bp with t = {d.cheap_after.t}. Crowding would produce that pattern, as would lower volatility, and this data cannot separate the two.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>The stock price here is the one the exchange uses as its reference. The price available at a broker can differ, especially outside market hours.</li>
-      <li>Costs were measured in October 2026 and applied to the whole year.</li>
-      <li>I chose the {d.cheap} stocks by their cost and not by their results, but I did so after seeing the full group lose money.</li>
+      <li>The underlying price is the exchange’s <Term k="oracle">oracle</Term>. The executable price at a broker can differ, especially outside regular hours.</li>
+      <li>Costs were measured in October 2026 and applied to the whole sample.</li>
+      <li>I selected the {d.cheap} stocks on cost and not on performance, but only after seeing the full universe lose money.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>I paused this. At {d.cheap_after.net}&nbsp;bp a trade there is no room for error in the costs. The exercise of correcting one assumption at a time has stayed useful, because each of them looked harmless and two of them changed the answer.</p>
+    <p>I paused this. At {d.cheap_after.net}&nbsp;bp a trade there is no margin for error in the cost estimate. Correcting one assumption at a time was the more useful exercise, because each of them looked harmless and two of them changed the conclusion.</p>
   </section>
 </Study>

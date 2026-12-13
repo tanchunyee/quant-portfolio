@@ -8,60 +8,60 @@ import { num, date } from "../../data/format";
 const all = [...d.ages, d.control];
 const f0 = first["new-listings"];
 ---
-<Study slug="new-listings" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I measured it"], ["results", "Results"], ["money", "How much there is to earn"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="new-listings" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["money", "Size of the opportunity"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Hyperliquid lets outside companies add new markets, and over the last half year about {d.per_week} new contracts appeared each week. On the first day there are few market makers, so the gap between buying and selling prices is wide. A wide gap pays whoever quotes prices.</p>
+    <p>Third parties can list new <Term k="perp">perpetuals</Term> on Hyperliquid, and about {d.per_week} appeared each week over the last half year. Few market makers quote them on the first day, so spreads are wide, which should reward anyone who does.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>The number of new contracts is what made this worth a look. Over half a year {f0.total} of them appeared, and no week went by without at least two.</p>
+    <h2>Motivation</h2>
+    <p>The rate of new listings made this worth a look. {f0.total} contracts were listed in half a year, with at least two every week.</p>
     <figure>
       <Bars obs bars={f0.weeks.map((w, k) => ({ v: w.n, label: k % 5 === 0 ? date(w.from) : undefined, tip: `Week of ${date(w.from)}\n${w.n} new contracts` }))} min={0} max={10} ticks={[0, 5, 10]} height="13rem" gap={16}
         label={`New contracts listed each week for ${f0.weeks.length} weeks, between ${Math.min(...f0.weeks.map((w) => w.n))} and ${Math.max(...f0.weeks.map((w) => w.n))} a week.`} />
-      <figcaption>New contracts listed on Hyperliquid each week, from late May to late November 2026.</figcaption>
+      <figcaption>New perpetuals listed on Hyperliquid each week, from late May to late November 2026.</figcaption>
     </figure>
-    <p>A chance that comes round every week is worth preparing for, even if each one is small. My question was how long the wide gap lasts, and whether it is long enough for a small trader to take part.</p>
+    <p>A recurring opportunity is worth preparing for, even if each instance is small. My question was how long the wide spread lasts, and whether that is long enough for a small participant.</p>
   </section>
 
   <section id="method">
-    <h2>How I measured it</h2>
-    <p>I took {d.contracts} contracts listed in the last seven weeks of the data and compared them, by age, with {d.control.contracts} established contracts in the same markets.</p>
-    <p>There is no record of old quotes for new contracts, so I estimated the spread from prices. When trades alternate between the buying and the selling price, the price bounces back and forth, and the size of the bounce reveals the spread. This is Roll’s method, from 1984. I then multiplied half the spread by the value traded each day to estimate the most that all market makers together could have earned.</p>
+    <h2>Methodology</h2>
+    <p>I took {d.contracts} contracts listed in the last seven weeks of the sample and compared them, by age, with {d.control.contracts} established contracts in the same markets.</p>
+    <p>There is no quote history for new contracts, so I used the Roll (1984) estimator, which infers the spread from the bid-ask bounce in successive price changes. Half the spread times daily volume then gives an upper bound on what all market makers together could have earned.</p>
   </section>
 
   <section id="results">
     <h2>Results</h2>
-    <p>The spread stays near {Math.round(d.ages[0].spread)} to {Math.round(d.ages[1].spread)}&nbsp;<Term k="bp">bp</Term> for two days, halves on the third, and is about {Math.round(d.ages[3].spread)}&nbsp;bp for the rest of the week.</p>
+    <p>The median spread stays near {Math.round(d.ages[0].spread)} to {Math.round(d.ages[1].spread)}&nbsp;<Term k="bp">bp</Term> for two days, halves on the third, and is about {Math.round(d.ages[3].spread)}&nbsp;bp for the rest of the week.</p>
     <figure>
       <Bars bars={all.map((a) => ({ v: a.spread, label: a.label.replace("Days 4 to 7", "4–7").replace("Weeks 3 and 4", "Wk 3–4").replace("Week 2", "Wk 2").replace("First day", "Day 1").replace("Established", "Old"), tip: `${a.label}\n${a.spread} bp spread\n${a.contracts} contracts` }))} min={0} max={60} ticks={[0, 20, 40, 60]} unit=" bp" height="15rem" gap={22}
-        label={`Middle estimated spread by age of the contract: ${all.map((a) => `${a.label} ${a.spread} bp`).join(", ")}.`} />
-      <figcaption>Middle estimated spread by age of the contract. “Old” is the group of {d.control.contracts} established contracts.</figcaption>
+        label={`Median estimated spread by age of the contract: ${all.map((a) => `${a.label} ${a.spread} bp`).join(", ")}.`} />
+      <figcaption>Median estimated spread by age of the contract. “Old” is the control group of {d.control.contracts} established contracts.</figcaption>
     </figure>
-    <p>The rise from the second week onwards covers fewer contracts each time and is partly a change in which contracts are counted, so I would not read much into it.</p>
+    <p>The rise from the second week onwards covers fewer contracts each time and partly reflects a change in the sample, so I would not read much into it.</p>
   </section>
 
   <section id="money">
-    <h2>How much there is to earn</h2>
+    <h2>Size of the opportunity</h2>
     <table>
-      <thead><tr><th>Age</th><th class="num">Contracts</th><th class="num">Traded per day</th><th class="num">High to low in a day</th><th class="num">Available to all quoters, per day</th></tr></thead>
+      <thead><tr><th>Age</th><th class="num">Contracts</th><th class="num">Daily volume</th><th class="num">Daily range</th><th class="num">Revenue pool per day</th></tr></thead>
       <tbody>{all.map((a) => <tr><td>{a.label}</td><td class="num">{a.contracts}</td><td class="num">${num(Math.round(a.volume / 1000))}k</td><td class="num">{(a.range / 100).toFixed(1)}%</td><td class="num">${a.pool}</td></tr>)}</tbody>
     </table>
-    <p>In the first two days a typical new contract offered about ${d.ages[0].pool} to ${d.ages[1].pool} a day to all market makers combined, against ${d.control.pool} for an established one. The price of a new contract also moves by {Math.round(d.ages[0].range / 100)}% between the high and the low of its first day, so a market maker can lose much more than that by holding the wrong side.</p>
+    <p>In the first two days a typical new contract offered about ${d.ages[0].pool} to ${d.ages[1].pool} a day to all market makers combined, against ${d.control.pool} for an established one. The first-day range is also about {Math.round(d.ages[0].range / 100)}%, so inventory losses can be much larger than that.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>The spread is estimated from 15-minute prices. The first minutes after a listing, which may be the best ones, are invisible at that resolution.</li>
-      <li>The earnings figure is a ceiling before any losses to better-informed traders.</li>
-      <li>{d.contracts} contracts is a small group, and they differ a lot in how popular they are.</li>
+      <li>Spreads are estimated from 15-minute prices. The first minutes after a listing, which may be the best ones, are invisible at that resolution.</li>
+      <li>The revenue pool is an upper bound, before any <Term k="adverse">adverse selection</Term>.</li>
+      <li>{d.contracts} contracts is a small sample, and they differ a lot in liquidity.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The opportunity is real and short. To go further I would need to record quotes and trades from the first second of a listing, and to have a program ready to quote before anyone else. With about {Math.round(d.per_week)} listings a week and a few hundred dollars shared among everyone, I left it there.</p>
+    <p>The opportunity is real and short-lived. To go further I would need quotes and trades from the first second of a listing, and a quoting engine ready before anyone else’s. With about {Math.round(d.per_week)} listings a week and a few hundred dollars shared among all market makers, I left it there.</p>
   </section>
 </Study>

@@ -10,69 +10,69 @@ const now = at(0), w = d.week2;
 const name = (s: number) => s < 0 ? `${Math.abs(s)} s before` : s === 0 ? "On arrival" : `${s} s after`;
 const f0 = first["price-jumps"];
 ---
-<Study slug="price-jumps" sections={[["background", "Background"], ["start", "Why I started"], ["method", "How I tested it"], ["results", "Results"], ["faster", "Would a faster connection help"], ["second", "A second week"], ["limits", "Limits"], ["conclusion", "Conclusion"]]}>
+<Study slug="price-jumps" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["faster", "Would lower latency help"], ["second", "Out-of-sample week"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Outside market hours, US stocks still trade at brokers while the matching contracts trade on Hyperliquid. The study of <a href="/studies/order-size">order size</a> found that the contract follows a trade at the broker, mostly within a second.</p>
+    <p>In extended hours, US equities trade at brokers while the matching <Term k="perp">perpetuals</Term> trade on Hyperliquid. My study of <a href="/studies/order-size">trade size</a> found that the perpetual follows an equity trade, mostly within a second.</p>
   </section>
 
   <section id="start">
-    <h2>Why I started</h2>
-    <p>For each overnight trade in a stock at the broker, I measured how the contract on Hyperliquid moved afterwards. It went the same way, and most of the move came in the first second.</p>
+    <h2>Motivation</h2>
+    <p>For each overnight trade in a stock at the broker, I measured the perpetual’s subsequent return in the direction of the trade. The response was positive, and most of it came in the first second.</p>
     <figure>
       <Bars obs points bars={f0.after.map((x) => ({ v: x.mean, se: 1.96 * x.se, label: x.label, tip: `${x.label} after the trade\n${sg(x.mean, 1)} bp in the same direction` }))} min={0} max={3} ticks={[0, 1, 2, 3]} unit=" bp" height="14rem"
-        label={`Average move of the contract after a trade at the broker: ${f0.after.map((x) => `${x.mean} bp after ${x.label}`).join(", ")}.`} />
-      <figcaption>Average move of the contract in the direction of a trade at the broker, by time since the trade, over {Math.round(f0.trades / 1000)},000 overnight trades in October 2026. The vertical lines show the 95% range.</figcaption>
+        label={`Average signed return of the perpetual after a trade at the broker: ${f0.after.map((x) => `${x.mean} bp after ${x.label}`).join(", ")}.`} />
+      <figcaption>Average signed return of the perpetual after a trade at the broker, by horizon, over {Math.round(f0.trades / 1000)},000 overnight trades in October 2026. Vertical lines are 95% confidence intervals.</figcaption>
     </figure>
-    <p>So the broker’s price does lead. An average trade moves the contract by only about 2&nbsp;<Term k="bp">bp</Term>, which is too little to trade on. A jump of 40&nbsp;bp or more leaves more room, so I tested whether the contract is slow enough to react to those.</p>
+    <p>So the equity leads. The average response is only about 2&nbsp;<Term k="bp">bp</Term>, which is too little to trade on. A jump of 40&nbsp;bp or more leaves more room, so I tested whether the perpetual is slow enough to react to those.</p>
   </section>
 
   <section id="method">
-    <h2>How I tested it</h2>
+    <h2>Methodology</h2>
     <ol>
-      <li>Find every moment when the stock’s price at the broker moved at least 40&nbsp;bp more than the contract within two seconds, with an actual trade confirming it.</li>
-      <li>Trade the contract in the direction of the jump, at the price available after a given delay.</li>
-      <li>Close 30 seconds later. Subtract <Term k="halfspread">half the spread</Term> at each end and the fees.</li>
+      <li>Find every instance where the stock moved at least 40&nbsp;bp more than the perpetual within two seconds, confirmed by a trade.</li>
+      <li>Take liquidity in the perpetual in the direction of the jump, at the price available after a given latency.</li>
+      <li>Exit after 30 seconds, paying <Term k="halfspread">half the spread</Term> on each side plus fees.</li>
     </ol>
-    <p>The delay is counted from the moment the broker’s price reached my server, which is in Europe. One week of recordings gave {d.events} jumps in {d.symbols} stocks. I left out one fund, SNXX, that produced another {d.left_out} jumps by itself and would have decided the result.</p>
+    <p>Latency is measured from the moment the broker’s price reached my server, which is in Europe. One week of recordings gave {d.events} jumps in {d.symbols} stocks. I excluded one fund, SNXX, which produced another {d.left_out} jumps by itself and would have dominated the result.</p>
   </section>
 
   <section id="results">
     <h2>Results</h2>
     <figure>
-      <Bars points bars={d.delays.map((x) => ({ v: x.net, se: 1.96 * x.se, label: x.delay_s === 0 ? "0" : neg(x.delay_s), tip: `${name(x.delay_s)}\nmove ${x.move} bp, cost ${x.cost} bp\n${sg(x.net, 1)} bp after costs` }))} min={-20} max={30} ticks={[-20, -10, 0, 10, 20, 30]} unit=" bp" height="17rem"
-        label={`Average result after costs by delay. ${d.delays.map((x) => `${name(x.delay_s)} ${x.net} bp`).join(", ")}.`} />
-      <figcaption>Average result per trade after costs, by delay in seconds. Zero is the moment the price reached my server. Negative delays were not possible for me. The vertical lines show the 95% range.</figcaption>
+      <Bars points bars={d.delays.map((x) => ({ v: x.net, se: 1.96 * x.se, label: x.delay_s === 0 ? "0" : neg(x.delay_s), tip: `${name(x.delay_s)}\nmove ${x.move} bp, cost ${x.cost} bp\n${sg(x.net, 1)} bp net` }))} min={-20} max={30} ticks={[-20, -10, 0, 10, 20, 30]} unit=" bp" height="17rem"
+        label={`Average net return by delay. ${d.delays.map((x) => `${name(x.delay_s)} ${x.net} bp`).join(", ")}.`} />
+      <figcaption>Average net return per trade by latency in seconds. Zero is the moment the price reached my server, and negative latencies were not achievable for me. Vertical lines are 95% confidence intervals.</figcaption>
     </figure>
-    <p>Trading the instant the price arrived made {now.net}&nbsp;bp on average, with t = {now.t}. The typical trade lost {Math.abs(now.median)}&nbsp;bp and only {pct(now.hit)} made money, so the average depends on a few large wins. A tenth of a second later the average is negative.</p>
+    <p>Trading on arrival earned {now.net}&nbsp;bp on average, with t = {now.t}. The median trade lost {Math.abs(now.median)}&nbsp;bp and the hit rate was {pct(now.hit)}, so the mean depends on a few large wins. A tenth of a second later the average is negative.</p>
     <table>
-      <thead><tr><th>Time of the trade</th><th class="num">Contract’s move still to come</th><th class="num">Cost</th><th class="num">Result</th></tr></thead>
+      <thead><tr><th>Entry</th><th class="num">Remaining move</th><th class="num">Cost</th><th class="num">Net return</th></tr></thead>
       <tbody>{d.delays.map((x) => <tr><td>{name(x.delay_s)}</td><td class="num">{x.move.toFixed(1)} bp</td><td class="num">{x.cost.toFixed(1)} bp</td><td class="num">{sg(x.net, 1)} bp</td></tr>)}</tbody>
     </table>
   </section>
 
   <section id="faster">
-    <h2>Would a faster connection help</h2>
-    <p>The first two points in the chart show what a trader could have made with the information earlier than I had it. The price takes about a third of a second to travel from the broker to my server, so a server closer to both ends might trade a tenth of a second before mine.</p>
-    <p>At that point the average was {sg(at(-0.1).net, 1)}&nbsp;bp with t = {at(-0.1).t.toFixed(1)}. That was the one encouraging result, and it needed a second week to confirm it.</p>
+    <h2>Would lower latency help</h2>
+    <p>The first two points in the chart show what a faster trader could have earned. The price takes about a third of a second to travel from the broker to my server, so a server closer to both venues might trade a tenth of a second before mine.</p>
+    <p>At that latency the average was {sg(at(-0.1).net, 1)}&nbsp;bp with t = {at(-0.1).t.toFixed(1)}. That was the one encouraging result, and it needed a second week to confirm it.</p>
   </section>
 
   <section id="second">
-    <h2>A second week</h2>
-    <p>The following week, trading on arrival made {sg(w.net, 1)}&nbsp;bp, which looked better. Nearly all of it came from one moment, the market drop at 16:40 on 9 December that also stopped my <a href="/studies/simulated-fills#stop">test of waiting orders</a>. Without it, the other {w.n_ex_shock} jumps lost {Math.abs(w.net_ex_shock)}&nbsp;bp each on average.</p>
+    <h2>Out-of-sample week</h2>
+    <p>The following week, trading on arrival earned {sg(w.net, 1)}&nbsp;bp, which looked better. Nearly all of it came from one event, the market sell-off at 16:40 ET on 9 December that also triggered the kill switch in my <a href="/studies/simulated-fills#stop">passive fill test</a>. Excluding it, the other {w.n_ex_shock} jumps lost {Math.abs(w.net_ex_shock)}&nbsp;bp each on average.</p>
   </section>
 
   <section id="limits">
-    <h2>Limits</h2>
+    <h2>Limitations</h2>
     <ul>
-      <li>This is two weeks of data, and jumps come in clusters, so there are fewer independent events than the count suggests.</li>
-      <li>The test takes the best displayed price. Larger trades would pay more.</li>
-      <li>Many jumps at the broker are caused by one order in a thin market, and those have no reason to move the contract.</li>
+      <li>The sample is two weeks and jumps cluster, so there are fewer independent events than the count suggests.</li>
+      <li>The test trades at the best displayed price. Larger size would incur market impact.</li>
+      <li>Many jumps at the broker are caused by one order in a thin book, and carry no information for the perpetual.</li>
     </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The contract follows the stock, and others are already trading on it faster than I can. What is left after costs comes from rare market-wide shocks, which are hard to plan for. I dropped the idea.</p>
+    <p>The perpetual follows the equity, and faster participants already trade that relationship. What is left after costs comes from rare market-wide shocks, which are hard to plan for. I dropped the idea.</p>
   </section>
 </Study>
