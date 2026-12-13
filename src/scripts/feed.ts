@@ -1,7 +1,7 @@
 // Hyperliquid's public market data, with a short recording as a fallback when the socket is blocked.
 import { merge, type Level, type Side, type Snapshot } from "./order-book";
 
-export interface Trade { side: Side; price: number; notional: number }
+export interface Trade { side: Side; notional: number }
 export type Source = "connecting" | "live" | "recorded";
 interface Handlers { book(b: Snapshot): void; trade(t: Trade): void; source(s: Source): void }
 type Recorded = [number, "b", Level[], Level[]] | [number, "t", [string, number, number][]];
@@ -64,7 +64,7 @@ export class Feed {
         this.take({ time: m.data.time, bids, asks });
       } else if (m.channel === "trades") {
         if (history) { history = false; return; }
-        for (const t of m.data) this.on.trade({ side: t.side === "B" ? "buy" : "sell", price: +t.px, notional: +t.px * +t.sz });
+        this.report(m.data.map((t: Raw & { side: string }) => [t.side, +t.px, +t.sz]));
       }
     };
     s.onclose = () => {
@@ -75,6 +75,13 @@ export class Feed {
       this.after(this.wait, () => this.connect());
       this.wait = Math.min(this.wait * 2, MAX_WAIT);
     };
+  }
+
+  /** One order often fills against several others, so the fills in a message are added up. */
+  private report(fills: [string, number, number][]) {
+    const total = (s: string) => fills.reduce((sum, f) => sum + (f[0] === s ? f[1] * f[2] : 0), 0);
+    const bought = total("B"), sold = total("A");
+    if (bought + sold > 0) this.on.trade(bought >= sold ? { side: "buy", notional: bought } : { side: "sell", notional: sold });
   }
 
   private take(b: Snapshot) {
@@ -95,7 +102,7 @@ export class Feed {
       if (k === tape.length) { this.deep = this.top = undefined; step(0); return; }
       const e = tape[k];
       if (e[1] === "b") this.take({ time: e[0], bids: e[2], asks: e[3] });
-      else for (const [s, p, q] of e[2]) this.on.trade({ side: s === "B" ? "buy" : "sell", price: p, notional: p * q });
+      else this.report(e[2]);
       this.after(k + 1 < tape.length ? tape[k + 1][0] - e[0] : 500, () => step(k + 1));
     };
     step(0);

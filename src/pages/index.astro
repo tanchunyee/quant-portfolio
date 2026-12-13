@@ -17,17 +17,18 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
 <Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the hypothesis, the backtest, the robustness checks and the live result.`}>
   <section class="page top">
     <h1>Quantitative trading research</h1>
-    <div class="intro">
-      <p class="lede">I’m Tan Chun Yee. I research short-horizon trading strategies in my own time, backtest them net of costs, and trade the promising ones live with small amounts of my own capital.</p>
-      <div>
-        <p>This site covers {studies.length} studies from October to December 2026. I traded {word(inGroup("traded").length)} strategies live, and all of them lost money. Three have been stopped or paused, and I am still working on the last.</p>
-        <p>Another {word(inGroup("tested").length)} were backtested only. The other {word(others)} cover market microstructure and research methodology.</p>
-        <p>The next two sections set out the market and how I work. You can also <a href="#traded">go straight to the studies</a>.</p>
-      </div>
-    </div>
+    <p class="lede">I’m Tan Chun Yee. I research short-horizon trading strategies in my own time, backtest them net of costs, and trade the promising ones live with small amounts of my own capital.</p>
   </section>
 
   <LiveBook />
+
+  <section class="page overview">
+    <div class="three">
+      <p>This site covers {studies.length} studies from October to December 2026. I traded {word(inGroup("traded").length)} strategies live, and all of them lost money. Three have been stopped or paused, and I am still working on the last.</p>
+      <p>Another {word(inGroup("tested").length)} were backtested only. The other {word(others)} cover market microstructure and research methodology.</p>
+      <p>The next two sections set out the market and how I work. You can also <a href="#traded">go straight to the studies</a>.</p>
+    </div>
+  </section>
 
   <section class="page" id="background">
     <h2>Background</h2>
@@ -132,12 +133,10 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
 <style>
   h1 { font-size: clamp(2.4rem, 5.3vw, 4.25rem); }
   .top { padding-top: clamp(1.5rem, 5vw, 4rem); }
-  .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem 4.5rem; margin-top: clamp(1.6rem, 3vw, 2.4rem); }
-  .lede { font-size: clamp(1.3rem, 2.2vw, 1.65rem); line-height: 1.4; }
-  .intro p + p { margin-top: 0.9rem; }
-  .top { padding-bottom: clamp(3rem, 5vw, 4.5rem); }
+  .lede { font-size: clamp(1.25rem, 1.7vw, 1.35rem); line-height: 1.4; margin-top: clamp(1rem, 2vw, 1.5rem); }
+  section.overview { padding-top: 2.5rem; }
   section:not(.top) { padding-block: clamp(3rem, 5vw, 4.5rem); position: relative; }
-  section:not(.top)::before { content: ""; position: absolute; top: 0; left: clamp(1.25rem, 4vw, 4rem); right: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
+  section:not(.top, .overview)::before { content: ""; position: absolute; top: 0; left: clamp(1.25rem, 4vw, 4rem); right: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
   h2 + * { margin-top: 1.4rem; }
   h3 { font: 600 1.0625rem/1.3 var(--figure); letter-spacing: 0; }
   h3 + p { margin-top: 0.45rem; }
@@ -176,7 +175,7 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   .livegrid tr:last-child td { border-bottom: 0; font-weight: 600; }
   @media (max-width: 64rem) { section:not(.top) { scroll-margin-top: 2rem; } }
   @media (max-width: 56rem) {
-    .intro, .three, .livegrid, .list li, .group { grid-template-columns: minmax(0, 1fr); }
+    .three, .livegrid, .list li, .group { grid-template-columns: minmax(0, 1fr); }
     .steps li { grid-template-columns: 1.4rem minmax(0, 1fr); }
     .steps p { grid-column: 2; }
   }

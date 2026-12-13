@@ -1,25 +1,20 @@
 ---
-// The order book of one perpetual, live in the reader's browser. Yellow = market data, blue outline = hypothetical order.
+// The opening picture: the order book of one perpetual, live in the reader's browser. There is nothing to operate.
 const source = "https://github.com/tanchunyee/quant-portfolio/tree/main/src/scripts";
 ---
-<section class="page book" id="order-book" data-coin="xyz:NVDA" data-sample="/book-sample.json" data-state="connecting">
-  <header>
-    <h2>Live order book: Nvidia perpetual</h2>
-    <p><span class="state">Connecting to the exchange.</span> <button type="button" class="pause">Pause</button></p>
-  </header>
-  <canvas role="img" aria-label="Cumulative depth of the live Nvidia order book on Hyperliquid, with bids on the left and offers on the right. The cost of the chosen order is given in the text below."></canvas>
-  <div class="axis" aria-hidden="true"><span class="low">&nbsp;</span><span>Bids</span><span class="mid">&nbsp;</span><span>Offers</span><span class="high">&nbsp;</span></div>
-  <div class="order">
-    <fieldset>
-      <legend class="skip">Side of the order</legend>
-      <label><input type="radio" name="side" value="buy" checked /><span>Buy</span></label>
-      <label><input type="radio" name="side" value="sell" /><span>Sell</span></label>
-    </fieldset>
-    <label class="amount"><span>Order size</span><input type="range" min="3" max="6.7" step="0.01" value="5.398" /><output class="size">$250,000</output></label>
-    <button type="button" class="run">Sweep the book</button>
+<section class="page book" id="order-book" data-coin="xyz:NVDA" data-sample="/book-sample.json">
+  <h2>Nvidia, trading right now</h2>
+  <p class="state">Connecting to the exchange.</p>
+  <div class="scene">
+    <canvas role="img" aria-label="Live order book for Nvidia. Orders to buy rise to the left of the price and orders to sell rise to the right."></canvas>
+    <span class="flash" aria-hidden="true"></span>
   </div>
-  <p class="quote">&nbsp;</p>
-  <p class="small">Each column is <span class="step">1 cent</span> of price and each <span class="obs">square</span> is <span class="unit">$50,000</span> of resting orders, cumulative from the best price. The <span class="sim">blue outline</span> is a hypothetical market order, and nothing is sent to the exchange. A ripple marks a real trade. Your browser keeps this book itself, by merging two of Hyperliquid’s public websocket feeds. <a href={source}>Read the code</a>.</p>
+  <div class="key">
+    <p><b>Buyers</b><span><span class="buy">&nbsp;</span> waiting</span></p>
+    <p class="now"><b class="mid">&nbsp;</b><span>Price</span></p>
+    <p><b>Sellers</b><span><span class="sell">&nbsp;</span> waiting</span></p>
+  </div>
+  <p class="small">The higher the wall, the more money is waiting. Behind it are the last few seconds, and each wave is a real trade. <a href={source}>See the code</a><button type="button" class="pause">Pause</button></p>
 </section>
 <noscript><style>#order-book { display: none; }</style></noscript>
 <script>
@@ -27,34 +22,20 @@ const source = "https://github.com/tanchunyee/quant-portfolio/tree/main/src/scri
   mount(document.getElementById("order-book")!);
 </script>
 <style>
-  .book { padding-bottom: clamp(3rem, 5vw, 4.5rem); }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 2rem; font: 400 0.9375rem/1.4 var(--figure); color: var(--text-2); }
-  h2 { font: 600 1.0625rem/1.3 var(--figure); letter-spacing: 0; color: var(--text); }
-  button { font: 500 0.9375rem/1.3 var(--figure); color: var(--text); background: none; border: 1px solid var(--line); border-radius: 0; padding: 0.45rem 0.9rem; cursor: pointer; }
-  button:hover { border-color: var(--text); }
-  .pause { border: 0; padding: 0.2rem 0; margin-left: 0.6rem; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-  canvas { display: block; width: 100%; height: 19rem; margin-top: 1.2rem; cursor: crosshair; }
-  .axis { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 0.5rem; font: 400 0.8125rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--text-2); text-align: center; }
-  .axis .low { text-align: left; }
-  .axis .high { text-align: right; }
-  .axis .mid { color: var(--text); font-weight: 600; }
-  .order { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.8rem; margin-top: 1.5rem; font: 400 0.9375rem/1.3 var(--figure); }
-  fieldset { display: flex; border: 0; margin: 0; padding: 0; }
-  fieldset label { position: relative; cursor: pointer; }
-  fieldset input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-  fieldset span { display: block; padding: 0.45rem 0.9rem; border: 1px solid var(--line); color: var(--text-2); }
-  fieldset label + label span { border-left: 0; }
-  fieldset input:checked + span { background: var(--raise); color: var(--text); font-weight: 600; }
-  fieldset input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px; }
-  .amount { display: flex; align-items: center; gap: 0.8rem; flex: 1 1 18rem; }
-  .amount > span { white-space: nowrap; color: var(--text-2); }
-  .amount input { flex: 1; min-width: 5rem; accent-color: var(--sim); }
-  output { min-width: 5.4rem; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .quote { margin-top: 1rem; min-height: 3.1em; max-width: 48rem; font-variant-numeric: tabular-nums; }
-  .small { margin-top: 0.6rem; max-width: 48rem; }
-  @media (max-width: 40rem) {
-    canvas { height: 13rem; }
-    .amount { flex-basis: 100%; order: 3; }
-    .quote { min-height: 4.7em; }
-  }
+  .book { padding-top: clamp(1.4rem, 2.4vw, 1.9rem); }
+  h2 { font: 600 1.25rem/1.3 var(--figure); letter-spacing: -0.005em; color: var(--text); }
+  .state { font: 400 1rem/1.4 var(--figure); color: var(--text-2); margin-top: 0.15rem; }
+  .scene { position: relative; }
+  canvas { display: block; width: 100%; height: 22.5rem; }
+  .flash { position: absolute; left: 50%; bottom: 3.2rem; translate: -50% 0; opacity: 0; white-space: nowrap; font: 600 1rem/1.2 var(--figure); font-variant-numeric: tabular-nums; padding: 0.3rem 0.6rem; background: var(--text); color: var(--ground); }
+  .key { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; margin-top: 0.6rem; font: 400 1rem/1.35 var(--figure); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .key p:last-child { text-align: right; }
+  .key .now { text-align: center; }
+  .key b { display: block; font-weight: 600; font-size: 1.25rem; line-height: 1.3; color: var(--text); }
+  .key > p > span { display: block; }
+  .key .mid { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1; padding-bottom: 0.2rem; }
+  .small { margin-top: 1.3rem; max-width: none; }
+  .pause { font: inherit; color: var(--link); background: none; border: 0; padding: 0; margin-left: 1rem; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+  .pause:hover { text-decoration-color: currentColor; }
+  @media (max-width: 40rem) { canvas { height: 16rem; } .key { font-size: 0.9375rem; } .key b { font-size: 1.0625rem; } .flash { bottom: 2rem; font-size: 0.875rem; } }
 </style>
