@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Term from "../components/Term.astro";
 import Bars from "../components/Bars.astro";
+import LiveBook from "../components/LiveBook.astro";
 import WeekendPath from "../components/WeekendPath.astro";
 import live from "../data/live.json";
 import { groups, studies, probeCost } from "../data/studies";
@@ -25,6 +26,8 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
       </div>
     </div>
   </section>
+
+  <LiveBook />
 
   <section class="page" id="background">
     <h2>Background</h2>
@@ -127,6 +130,7 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   </section>
 </Base>
 <style>
+  h1 { font-size: clamp(2.4rem, 5.3vw, 4.25rem); }
   .top { padding-top: clamp(1.5rem, 5vw, 4rem); }
   .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 1.5rem 4.5rem; margin-top: clamp(1.6rem, 3vw, 2.4rem); }
   .lede { font-size: clamp(1.3rem, 2.2vw, 1.65rem); line-height: 1.4; }

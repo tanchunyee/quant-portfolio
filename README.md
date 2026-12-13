@@ -1,6 +1,6 @@
 # Research portfolio
 
-Static site built with Astro. It has no backend and makes no external requests.
+Static site built with Astro. It has no backend. The only external connection is the live order book on the home page.
 
 - `npm install`, then `npm run dev` for a local preview or `npm run build` for `dist/`.
 - `src/data/studies.ts` lists every study with its group, menu name, question, finding and summary figures. The menu, the home page and the study layout all read it. To add a study, add an entry there and a page with the same slug in `src/pages/studies/`.
@@ -10,4 +10,5 @@ Static site built with Astro. It has no backend and makes no external requests.
 - Every study has a “Motivation” section after the background, with one chart of the evidence that led to it. Those charts read `src/data/first.json`.
 - In every chart, hollow cyan marks and cyan lines are simulated or backtested, solid orange marks are real orders, and yellow marks are market data before any trading rule.
 - The copy is written for readers who already know finance. Standard terms are used without explanation, and less common ones have a short hover definition in `src/data/terms.ts`.
+- The live order book (`src/components/LiveBook.astro`) reads Hyperliquid's public websocket from the visitor's browser and animates it with anime.js. `src/scripts/order-book.ts` holds the book logic, `feed.ts` the connection and `live-book.ts` the drawing. It never sends an order. If the socket is blocked it plays `public/book-sample.json`, recorded on 12 December 2026 (New York time). `npm test` covers the book logic.
 - Deploy on Vercel with the Astro preset and default settings.
