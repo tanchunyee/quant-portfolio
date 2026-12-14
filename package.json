@@ -4,9 +4,10 @@
   "description": "Research portfolio of Tan Chun Yee",
   "scripts": {
     "dev": "astro dev",
+    "edit": "TEXT_EDITOR=1 astro dev --open",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --test src/scripts/*.test.ts"
+    "test": "node --test src/scripts/*.test.ts text-editor/*.test.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -15,5 +16,8 @@
     "animejs": "^5.0.1",
     "astro": "^7.5.1"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@astrojs/compiler-rs": "0.6.0"
+  }
 }
