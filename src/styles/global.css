@@ -5,6 +5,7 @@
   --rule: #44475a;     /* Current Line */
   --line: #6272a4;     /* Comment: axes and stems. Too dark for text on this ground */
   --text-2: #b4bbd8;   /* Comment, lightened until small text is readable */
+  --axis: #d3b8ff;     /* Purple, lightened: axis text. On a chart, purple is a label and every other colour is data */
   --raise: #343746;
   --sim: #8be9fd;      /* Cyan */
   --real: #ffb86c;     /* Orange */
@@ -41,6 +42,8 @@ figcaption { margin-top: 0.75rem; max-width: 48rem; }
 .real::before { background: var(--real); border-color: var(--real); }
 .obs::before { background: var(--obs); border-color: var(--obs); }
 .usual::before { content: ""; display: inline-block; width: 1.1em; margin-right: 0.4em; vertical-align: middle; border-top: 2px solid var(--text); }
+/* a note on a chart: a purple tag that touches the purple mark it explains */
+.note { background: var(--head); color: var(--ground); font: 600 0.8125rem/1.2 var(--figure); padding: 0.28rem 0.5rem; white-space: nowrap; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: 1rem; background: var(--ground); padding: 0.5rem 1rem; z-index: 10; }
 

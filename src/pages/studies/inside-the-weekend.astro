@@ -16,17 +16,17 @@ const dayName = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturd
 <Study slug="inside-the-weekend" sections={[["background", "Background"], ["start", "Motivation"], ["reversal", "Reversal by session"], ["strategy", "Strategy"], ["results", "Results"], ["when", "When the reversal happens"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>The <a href="/studies/weekend-moves">weekend study</a> fades weekend moves when the <Term k="oracle">oracle</Term> resumes on Sunday evening. That gives one trade a week.</p>
+    <p>The <a href="/studies/weekend-moves">weekend study</a> fades weekend moves when the <Term k="reference">reference price</Term> returns on Sunday evening. That gives one trade a week.</p>
   </section>
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>Little company news arrives between Friday and Sunday evening, and volatility reflects that. The average absolute hourly return falls by more than half once the oracle stops, but it does not fall to zero.</p>
+    <p>Little company news arrives between Friday and Sunday evening, and volatility reflects that. The average absolute hourly return falls by more than half once the reference price stops, but it does not fall to zero.</p>
     <figure>
       <Bars obs bars={f0.hours.map((v, h) => ({ v, label: h % 24 === 12 ? dayName[Math.floor(h / 24)].slice(0, 3) : undefined, tip: `${dayName[Math.floor(h / 24)]} ${String(h % 24).padStart(2, "0")}:00 ET\naverage move ${Math.round(v)} bp` }))} min={0} max={180} ticks={[0, 50, 100, 150]} unit=" bp" height="15rem" gap={12}
-        refs={[{ from: 116, to: 164, v: quiet, text: "Oracle off" }]}
-        label={`Average absolute hourly return for each hour of the week. It averages ${Math.round(quiet)} bp while the oracle is off and ${Math.round(busy)} bp during the rest of the week.`} />
-      <figcaption>Average absolute one-hour return by hour of the week, across {f0.stocks} US equity <Term k="perp">perpetuals</Term>. The white line marks the average from Friday 20:00 to Sunday 20:00 ET.</figcaption>
+        refs={[{ from: 116, to: 164, v: quiet, text: "No reference price" }]}
+        label={`Average absolute hourly return for each hour of the week. It averages ${Math.round(quiet)} bp while there is no reference price and ${Math.round(busy)} bp during the rest of the week.`} />
+      <figcaption>Average absolute one-hour return by hour of the week, across {f0.stocks} US equity <Term k="perp">perpetuals</Term>. The purple line marks the average from Friday 20:00 to Sunday 20:00 ET.</figcaption>
     </figure>
     <p>The perpetuals still move about {Math.round(quiet)}&nbsp;<Term k="bp">bp</Term> an hour with almost no news to explain it, so a weekend move is more likely to be noise than a weekday one. If that noise also mean-reverts during the weekend, there could be many trades a week instead of one.</p>
   </section>
@@ -65,8 +65,8 @@ const dayName = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturd
 
   <section id="when">
     <h2>When the reversal happens</h2>
-    <p>I then followed the full weekend move past the reopening. In the two hours around the oracle’s return, {Math.round(d.reopen_share * 100)}% of it reversed, with t = {Math.abs(d.reopen_t).toFixed(1)}. That is the window the main weekend strategy already trades.</p>
-    <p>This is consistent with the rationale for that strategy. Without a reference price, there is little during the weekend to correct a mispricing. The correction comes when the oracle supplies an anchor.</p>
+    <p>I then followed the full weekend move past the reopening. In the two hours around the return of the reference price, {Math.round(d.reopen_share * 100)}% of it reversed, with t = {Math.abs(d.reopen_t).toFixed(1)}. That is the window the main weekend strategy already trades.</p>
+    <p>Without a reference price there is little during the weekend to correct a mispricing, and the correction comes once that price is back.</p>
   </section>
 
   <section id="limits">
@@ -80,6 +80,6 @@ const dayName = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturd
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The direction was right and the magnitude too small. Weekend returns do reverse more than weekday returns, but by less than the cost of trading them. I kept the weekend strategy as it was, trading only the reopening.</p>
+    <p>Weekend returns do reverse more than weekday returns, but by less than the cost of trading them. I kept the weekend strategy as it was, trading only the reopening.</p>
   </section>
 </Study>

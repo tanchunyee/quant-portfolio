@@ -22,12 +22,12 @@ const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["1
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>The attraction is how far some of them go on to rise. For each spike I took the first close at which it could be identified and the highest close over the following month.</p>
+    <p>For each spike I took the first close at which it could be identified and the highest close over the following month.</p>
     <figure>
       <Rows wide rows={best0} max={0.4} label={`Highest close in the month after a spike. ${best0.map((b) => `${b.name}: ${b.text}`).join(", ")}.`} />
       <figcaption>Highest close in the 20 trading days after a spike, relative to the close on the signal day, as a share of {f0.n} spikes.</figcaption>
     </figure>
-    <p>{pct(f0.over20)} of the stocks closed at least 20% higher at some point, and one in ten closed at least 50% higher. Picking the best day of the month is hindsight. The test was whether a fixed rule could capture any of it.</p>
+    <p>{pct(f0.over20)} of the stocks closed at least 20% higher at some point, and one in ten closed at least 50% higher. The best day is only known in hindsight, so I tested whether a fixed rule could capture any of the gain.</p>
   </section>
 
   <section id="strategy">
@@ -49,7 +49,7 @@ const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["1
         label={`Median cumulative return around a spike. Up ${p[3]}% on the day, then drifting down to ${p.at(-1)}% twenty days later.`} />
       <figcaption>Median cumulative return relative to the price before the spike. The shaded area is the five-day holding period.</figcaption>
     </figure>
-    <p>The median stock is up {Math.round(p[3])}% by the close of the signal day, then drifts down and retains {Math.round(p.at(-1)!)}% after a month. The gain goes to existing holders. Anyone who buys in response to the spike gets the drift.</p>
+    <p>The median stock is up {Math.round(p[3])}% by the close of the signal day, then drifts down and retains {Math.round(p.at(-1)!)}% after a month. A buyer who reacts to the spike misses the gain and holds through the drift.</p>
   </section>
 
   <section id="results">
@@ -70,7 +70,7 @@ const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["1
 
   <section id="signals">
     <h2>Technical signals</h2>
-    <p>With the data in hand I also tested {d.ta_signals} standard technical signals, such as moving-average crossovers and oversold oscillators, on the liquid stocks. I held each over three horizons, making {d.ta_rows} tests. {d.ta_net_positive === 1 ? "One" : d.ta_net_positive} made money net of costs, and none beat holding the average stock.</p>
+    <p>I also tested {d.ta_signals} standard technical signals, such as moving-average crossovers and oversold oscillators, on the liquid stocks. I held each over three horizons, making {d.ta_rows} tests. {d.ta_net_positive === 1 ? "One" : d.ta_net_positive} made money net of costs, and none beat holding the average stock.</p>
   </section>
 
   <section id="limits">
@@ -84,6 +84,6 @@ const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["1
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>Chasing price spikes in Manila loses money. It is one of the clearest results on the site, because it holds in every year and every version. I dropped it.</p>
+    <p>Buying after price spikes in Manila loses money in every year and every version I tested, so I dropped it.</p>
   </section>
 </Study>

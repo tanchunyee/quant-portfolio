@@ -27,7 +27,7 @@ const at0 = (k: number) => { const s = 35 * 60 + k * 5; return `05:${String(Math
         label={`Spread between the two exchanges every five seconds for half an hour, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp around its median.`} />
       <figcaption>Price on Lighter relative to Hyperliquid, every five seconds on 21 October 2026, as a deviation from its median over the half hour.</figcaption>
     </figure>
-    <p>The spread was at least 4&nbsp;<Term k="bp">bp</Term> from its median {pct(f0.over4)} of the time, and it kept closing again within seconds. Each of those swings looks like a nearly riskless profit.</p>
+    <p>The spread was at least 4&nbsp;<Term k="bp">bp</Term> from its median {pct(f0.over4)} of the time, and it kept closing again within seconds. If the quotes were tradable, each swing would be a nearly riskless profit.</p>
   </section>
 
   <section id="strategy">
@@ -42,7 +42,7 @@ const at0 = (k: number) => { const s = 35 * 60 + k * 5; return `05:${String(Math
   <section id="first">
     <h2>The first result</h2>
     <p>I ran the strategy on {d.stocks} stocks over the half hour recorded on my laptop. With an entry threshold of 4&nbsp;bp it completed {h.rules["4"].trades} round trips and made {num(h.rules["4"].total)}&nbsp;bp in total after fees.</p>
-    <p>One detail was odd. After each signal, it was nearly always the Hyperliquid price that moved to close the spread. Hyperliquid is the larger and more active venue, so I would have expected it to lead.</p>
+    <p>After each signal, it was nearly always the Hyperliquid price that moved to close the spread. Hyperliquid is the larger and more active venue, so I would have expected it to lead.</p>
   </section>
 
   <section id="check">
@@ -58,12 +58,12 @@ const at0 = (k: number) => { const s = 35 * 60 + k * 5; return `05:${String(Math
       <thead><tr><th>Entry threshold</th><th class="num">Round trips, laptop</th><th class="num">Round trips, server</th></tr></thead>
       <tbody>{ks.map((k) => <tr><td>{k} bp</td><td class="num">{h.rules[k].trades}</td><td class="num">{s.rules[k].trades}</td></tr>)}</tbody>
     </table>
-    <p>Between {Math.min(...lost)}% and {Math.max(...lost)}% of the profit was gone.</p>
+    <p>With the server’s prices, the profit fell by {Math.min(...lost)}% to {Math.max(...lost)}%.</p>
   </section>
 
   <section id="why">
     <h2>Stale quotes</h2>
-    <p>The laptop’s Hyperliquid quotes were often stale. The best price changed from one second to the next {pct(h.changes!)} of the time in the laptop recording and {pct(s.changes!)} of the time in the server recording. Whenever the market moved, Lighter’s price reached me first, and a spread appeared that existed only on my screen.</p>
+    <p>The laptop’s Hyperliquid quotes were often stale. The best price changed from one second to the next {pct(h.changes!)} of the time in the laptop recording and {pct(s.changes!)} of the time in the server recording. Whenever the market moved, Lighter’s price reached me first, and the recording showed a spread that was not there.</p>
     <p>The remaining {s.rules["4"].total}&nbsp;bp at the middle threshold is small. Top-of-book depth on Hyperliquid is usually a few thousand dollars, so half an hour of trading would have earned a few dollars, before allowing for the 300 ms delay that Lighter applies to orders from a free account.</p>
   </section>
 

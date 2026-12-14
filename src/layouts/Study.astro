@@ -26,11 +26,15 @@ const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, 
     <div class="text"><slot /></div>
     <nav class="onward" aria-label="Other studies">
       {next ? <a href={`/studies/${next.slug}`}><span>{next.group === s.group ? "Next study" : `Next, in “${groups.find((g) => g.id === next.group)!.title}”`}</span><b>{next.title}</b>{next.question}</a>
-        : <a href="/#live"><span>Next</span><b>Live results</b>P&amp;L of the strategies I traded.</a>}
+        : <a href="/#studies"><span>Back to the home page</span><b>Strategies traded live</b>The four that went as far as real orders, with their results.</a>}
       {prev && <p class="small"><a href={`/studies/${prev.slug}`}>Previous: {prev.title}</a></p>}
     </nav>
   </article>
 </Base>
+<script>
+  import { mount } from "../scripts/live-charts";
+  mount();
+</script>
 <style is:global>
   .text > section { scroll-margin-top: 0; border-top: 1px solid var(--line); padding-block: 2.6rem 3rem; }
   .text h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); margin-bottom: 0.8rem; }

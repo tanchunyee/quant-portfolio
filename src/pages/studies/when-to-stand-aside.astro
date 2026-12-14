@@ -47,7 +47,7 @@ const nov = f0.nights.filter((n) => n.day >= "2026-11-17" && n.day <= "2026-11-2
       <thead><tr><th>Approach</th><th class="num">Trades</th><th class="num">Net return</th><th class="num">t</th><th class="num">Sum of all trades</th></tr></thead>
       <tbody>{([["Take every trade", all], ["All five model variants", model], ["Nvidia rule", rule]] as const).map(([n, m]) => <tr><td>{n}</td><td class="num">{m.trades}</td><td class="num">{sg(m.bp, 1)} bp</td><td class="num">{m.t}</td><td class="num">{sg(m.total / 100, 1)}%</td></tr>)}</tbody>
     </table>
-    <p>The model never skipped a trade. At every refit, both regimes came out as reversal regimes, one strong and one weak. Even the weak one was expected to cover its costs, so there was never a reason to stand aside.</p>
+    <p>The model never skipped a trade. At every refit, both regimes came out as reversal regimes, one strong and one weak. Even the weak one was expected to cover its costs.</p>
     <p>Its probabilities also failed to rank the nights. I sorted the trades into terciles by the estimated probability of news. From lowest to highest, they earned {Math.round(terc[0])}, {Math.round(terc[1])} and {Math.round(terc[2])}&nbsp;bp a trade. If the model worked, returns would fall steadily across the three.</p>
   </section>
 
@@ -73,6 +73,6 @@ const nov = f0.nights.filter((n) => n.day >= "2026-11-17" && n.day <= "2026-11-2
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>I added no filter. After a drawdown it is easy to find a rule that would have avoided it, and this test showed that the one I found would have cost more than it saved. The Chinese and Hong Kong book stayed paused.</p>
+    <p>I added no filter. The Nvidia rule, which I found after the drawdown, would have cost more than it saved. The Chinese and Hong Kong book stayed paused.</p>
   </section>
 </Study>

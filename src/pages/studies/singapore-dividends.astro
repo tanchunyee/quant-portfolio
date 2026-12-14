@@ -4,11 +4,15 @@ import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import Checks from "../../components/Checks.astro";
+import Path from "../../components/Path.astro";
+import examples from "../../data/examples.json";
 import d from "../../data/exdiv.json";
-import { sg, num, pct, long } from "../../data/format";
+import { sg, num, pct, long, date } from "../../data/format";
 
 const bp = (v: number) => Math.round(v);
-const e = d.example;
+const e = d.example, full = e.close - e.dividend;
+const days = examples.ocbc.days, ex = days.findIndex((x) => x.day === e.ex);
+const prints = days.flatMap((x) => [{ v: x.open, at: `${long(x.day)}, open` }, { v: x.close, at: `${long(x.day)}, close` }]);
 const positive = d.years.filter((y) => y.net_bp > 0).length;
 const text: Record<string, string> = {
   rule: "Base case", early: "2015 to 2020", late: "2021 to 2026", no_best5: "Excluding the five most profitable stocks",
@@ -33,7 +37,7 @@ const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40
         label={`Number of events by how much of the dividend the opening price lost. The median event lost ${f0.median}% and ${pct(f0.under)} lost less than the full dividend.`} />
       <figcaption>Distribution of the opening price drop as a share of the dividend, for dividends of 1% or more in stocks trading at least S$1 million a day, gross of fees.</figcaption>
     </figure>
-    <p>The drop was smaller than the dividend in {pct(f0.under)} of events, with a median of {f0.median}%. The open question was whether the remainder survives fees and can be captured at executable prices.</p>
+    <p>The drop was smaller than the dividend in {pct(f0.under)} of events, with a median of {f0.median}%. I then tested whether the remainder survives fees.</p>
   </section>
 
   <section id="strategy">
@@ -48,6 +52,14 @@ const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40
   <section id="example">
     <h2>Worked example</h2>
     <p>OCBC went ex-dividend on {long(e.ex)} 2026. I chose it because its return is close to the strategy average.</p>
+    <figure>
+      <Path obs values={prints.map((p) => p.v)} prefix="S$" digits={2} unit="" min={21.4} max={23} ticks={[21.5, 22, 22.5, 23]} trade={[ex * 2 - 1, ex * 2]} tradeText={`Buy at S$${e.close.toFixed(2)}, sell at S$${e.open.toFixed(2)}`}
+        level={{ v: full, from: ex * 2, text: `Full drop, S$${full.toFixed(2)}` }}
+        tips={prints.map((p) => `${p.at}\nS$${p.v.toFixed(2)}`)}
+        labels={[0, ex, days.length - 1].map((k) => ({ at: k * 2, text: date(days[k].day) }))}
+        label={`OCBC opening and closing prices around the ex-dividend date. It closes at ${e.close} and opens at ${e.open} Singapore dollars, above the ${full.toFixed(2)} that would reflect the full dividend.`} />
+      <figcaption>OCBC opening and closing prices over eight trading days. The shaded night is the trade. The dashed line is the buying price less the dividend.</figcaption>
+    </figure>
     <table>
       <tbody>
         <tr><th>Buy at the cum-dividend close</th><td class="num">S${e.close.toFixed(2)}</td></tr>
@@ -99,6 +111,6 @@ const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>Singapore stocks do tend to under-adjust at the ex-dividend open. The effect persisted over 12 years and was robust to the choice of thresholds. Its capacity is too small to be more than a side project, so I did not trade it.</p>
+    <p>Singapore stocks do tend to under-adjust at the ex-dividend open. The effect persisted over 12 years and was robust to the choice of thresholds. I did not trade it, because the capacity is too small.</p>
   </section>
 </Study>

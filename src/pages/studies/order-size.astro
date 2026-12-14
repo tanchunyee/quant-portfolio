@@ -25,7 +25,7 @@ const f0 = first["order-size"];
         label={`Share of traded value, by size bucket. ${f0.groups.map((g) => `${g.label}: ${pct(g.value)}`).join(", ")}.`} />
       <figcaption>Share of traded value by size bucket, with trades ranked by size within each stock. Broker and Hyperliquid trades combined.</figcaption>
     </figure>
-    <p>If trade size reveals informed flow, it should show in the top bucket. The test was cheap to run, because I was already recording every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
+    <p>If trade size reveals informed flow, it should show in the top bucket. I tested this on recordings of every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
   </section>
 
   <section id="method">
@@ -57,7 +57,7 @@ const f0 = first["order-size"];
       <thead><tr><th>Size bucket</th><th class="num">After 1 second</th><th class="num">After 1 minute</th></tr></thead>
       <tbody>{s1.map((x, k) => <tr><td>{x.label}</td><td class="num">{pm(x)} bp</td><td class="num">{pm(s60[k])} bp</td></tr>)}</tbody>
     </table>
-    <p>The response here is clear, at about 2&nbsp;bp even after small trades. Most of it arrives within the first second, and size again adds only about {(s1[4].bp - s1[0].bp).toFixed(1)}&nbsp;bp. That raised a follow-up question, which the study of <a href="/studies/price-jumps">cross-venue lead-lag</a> takes up: is the perpetual slow enough to trade after the largest moves?</p>
+    <p>The response here is clear, at about 2&nbsp;bp even after small trades. Most of it arrives within the first second, and size again adds only about {(s1[4].bp - s1[0].bp).toFixed(1)}&nbsp;bp. The study of <a href="/studies/price-jumps">cross-venue lead-lag</a> tests whether the perpetual is slow enough to trade after the largest moves.</p>
   </section>
 
   <section id="limits">
@@ -71,6 +71,6 @@ const f0 = first["order-size"];
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>Trade size does carry information, but too little to trade on alone. An effect of 1&nbsp;bp could improve the timing of an order I was placing anyway. It cannot pay for a round trip.</p>
+    <p>Trade size does carry information, but too little to trade on alone. An effect of 1&nbsp;bp might help to time an order, but it does not cover a round trip.</p>
   </section>
 </Study>

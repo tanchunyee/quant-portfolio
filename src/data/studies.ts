@@ -18,7 +18,6 @@ import exdiv from "./exdiv.json";
 import live from "./live.json";
 import probe from "./probe.json";
 import reopen from "./reopen.json";
-import screen from "./screen.json";
 import sim from "./sim.json";
 import { neg, num, usd, word, Word } from "./format";
 
@@ -30,7 +29,7 @@ export const groups = [
   { id: "traded", title: "Strategies traded live", about: "These four went as far as real orders. If you only read one, I suggest the passive fill test, which compares a simulator with realised fills." },
   { id: "tested", title: "Strategies backtested only", about: "Each of these is a trading rule with a result net of costs. Some were profitable in the backtest, but none had enough edge or capacity to trade." },
   { id: "questions", title: "Market microstructure", about: "These look at price discovery, order flow and liquidity. The answers inform strategy design even when there is nothing to trade directly." },
-  { id: "lessons", title: "Research methodology", about: "These are about the testing itself: multiple testing, data quality, and whether a model adds anything." },
+  { id: "lessons", title: "Research methodology", about: "These are about the testing itself: data quality, and whether a model adds anything." },
 ] as const;
 
 export interface Study {
@@ -41,13 +40,13 @@ export const studies: Study[] = [
   {
     slug: "weekend-moves", group: "traded", nav: "Weekend reversal, US equities",
     title: "Weekend reversal in US equity perpetuals",
-    question: "US equity perpetuals trade through the weekend while the cash market is closed. Do their weekend moves reverse when the reference price returns?",
-    answer: `Partly, in the backtest. Fading weekend moves earned ${Math.round(reopen.test.net_bp)} bp a trade net of costs, but the effect decayed over the year. I traded it on three weekends, lost $${Math.abs(live.by_book.reopen).toFixed(2)} and stopped.`,
+    question: "US equity perpetuals on Hyperliquid trade through the weekend while the market is closed. Do their weekend moves reverse when the reference price returns?",
+    answer: `Partly, in the backtest. Fading weekend moves earned ${Math.round(reopen.test.net_bp)} bp a trade net of costs, but the signal has eroded throughout the year. I traded it on three weekends, lost $${Math.abs(live.by_book.reopen).toFixed(2)} and stopped.`,
     market: "US equity perpetuals on Hyperliquid",
     data: `Hourly prices for ${reopen.stocks} stocks over ${reopen.test.n_periods} weekends, April to October 2026`,
     backtest: `${Math.round(reopen.test.net_bp)} bp a trade, t = ${reopen.test.t.toFixed(1)}`,
     live: `${usd(live.by_book.reopen)} over ${sessions("reopen")} weekends`,
-    decision: "Stopped",
+    decision: "Paused",
   },
   {
     slug: "asia-before-the-open", group: "traded", nav: "Pre-open reversal, Asian equities",
@@ -69,7 +68,7 @@ export const studies: Study[] = [
     data: "Five days of recorded trades and quotes, then two and a half days of real orders",
     backtest: `${Math.round(sim["75"].net_bp)} bp a fill over ${sim["75"].fills} fills`,
     live: `${probe.filled} of ${probe.through} orders filled, cost about $${probeCost}`,
-    decision: "Dropped",
+    decision: "Paused",
   },
   {
     slug: "market-making", group: "traded", nav: "Market making, US equities",
@@ -119,7 +118,7 @@ export const studies: Study[] = [
     slug: "inside-the-weekend", group: "tested", nav: "Intra-weekend mean reversion",
     title: "Mean reversion inside the weekend",
     question: "Weekend moves partly reverse at the reopening. Do prices also mean-revert during the weekend, early enough to trade before then?",
-    answer: `They do, but by less than the cost of trading. Only ${inside.all.positive} of 25 parameter combinations was profitable net of costs, which chance alone could produce. Most of the reversal comes when the oracle resumes.`,
+    answer: `They do, but by less than the cost of trading. Only ${inside.all.positive} of 25 parameter combinations was profitable net of costs, which chance alone could produce. Most of the reversal comes when the reference price returns.`,
     market: "US equity perpetuals on Hyperliquid",
     data: `Hourly prices over ${inside.weekends} weekends, March to November 2026`,
     backtest: `${inside.all.positive} of 25 versions profitable, best t = ${inside.all.best_t}`,
@@ -204,21 +203,10 @@ export const studies: Study[] = [
     decision: "Needs data from the moment of listing",
   },
   {
-    slug: "fifty-strategies", group: "lessons", nav: "Screening 50 strategies",
-    title: "Screening 50 strategies against a higher hurdle",
-    question: "Do well-known strategies, most of them from published papers, survive costs on this exchange?",
-    answer: `Mostly not. ${screen.verdicts.DEAD} of the 50 had no edge. The only two that passed were versions of the weekend reversal, and one of them improved on my original rule.`,
-    market: "Equity, index, commodity, FX and crypto perpetuals on Hyperliquid",
-    data: "About seven months of hourly prices, plus funding rates, order books, earnings and dividend dates",
-    backtest: `${screen.verdicts.PROMISING} of 50 passed`,
-    live: "Not traded separately",
-    decision: "Better weekend rule adopted",
-  },
-  {
-    slug: "two-exchanges", group: "lessons", nav: "Arbitrage from a stale feed",
-    title: "An arbitrage created by a stale feed",
+    slug: "two-exchanges", group: "lessons", nav: "Cross-exchange arbitrage",
+    title: "Cross-exchange arbitrage in equity perpetuals",
     question: "The same equity perpetuals trade on Hyperliquid and on another exchange, Lighter. Is there a cross-exchange arbitrage?",
-    answer: `Only in the wrong data. Quotes recorded on my laptop showed ${two.home.rules["4"].trades} round trips in half an hour. Replacing one feed with a recording from a server near the exchange left ${two.server.rules["4"].trades}.`,
+    answer: `No. Quotes recorded on my laptop showed ${two.home.rules["4"].trades} round trips in half an hour, but most of them came from stale prices. Replacing one feed with a recording from a server near the exchange left ${two.server.rules["4"].trades}.`,
     market: `Perpetuals on ${two.stocks} US stocks, on Hyperliquid and Lighter`,
     data: `The same ${two.minutes} minutes on 21 October 2026, recorded twice`,
     backtest: `+${two.server.rules["4"].total} bp in total, down from +${two.home.rules["4"].total}`,

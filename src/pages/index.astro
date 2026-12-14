@@ -1,26 +1,24 @@
 ---
 import Base from "../layouts/Base.astro";
-import Bars from "../components/Bars.astro";
+import Term from "../components/Term.astro";
+import ModelMarks from "../components/ModelMarks.astro";
 import SinceClose from "../components/SinceClose.astro";
-import live from "../data/live.json";
-import { studies, probeCost } from "../data/studies";
-import mm from "../data/market_making.json";
-import { usd, num, date, books } from "../data/format";
+import { studies } from "../data/studies";
 
 const traded = studies.filter((s) => s.group === "traded");
-const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
 ---
 <Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the hypothesis, the backtest, the robustness checks and the live result.`}>
   <section class="page top">
-    <h1>Quantitative trading research</h1>
+    <h1>My Trading Research</h1>
     <p class="lede">I’m Tan Chun Yee. I research short-horizon trading strategies in my own time, backtest them net of costs, and trade the promising ones live with small amounts of my own capital.</p>
+    <p class="venue">Most of this work is related to Hyperliquid, an on-chain exchange that lists <Term k="perp">perpetual futures</Term> on US stocks. They trade around the clock, so their prices keep moving after Wall Street closes.</p>
   </section>
 
   <SinceClose />
 
   <section class="page" id="studies">
     <h2>Studies</h2>
-    <p class="measure">This site covers {studies.length} studies. 4 were traded live, 6 were backtested, and the other 9 cover market microstructure and research methodology. They are all in the menu.</p>
+    <p class="measure">This site covers {studies.length} studies. 4 were traded live, 6 were backtested, and the other 8 cover market microstructure and research methodology.</p>
     <table class="list">
       <thead><tr><th>Traded live</th><th>Result</th><th>Status</th></tr></thead>
       <tbody>{traded.map((s) => <tr><th><a href={`/studies/${s.slug}`}>{s.title}</a></th><td>{s.live}</td><td>{s.decision}</td></tr>)}</tbody>
@@ -30,67 +28,42 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   <section class="page" id="method">
     <h2>Research process</h2>
     <ol class="steps">
-      <li><h3>Start from a mechanism</h3><p>There has to be a reason for a price to be wrong, such as a closed home market or an approaching ex-dividend date.</p></li>
-      <li><h3>Backtest net of costs</h3><p>I apply a fixed rule using only point-in-time data, and charge fees and half the spread on each side.</p></li>
-      <li><h3>Test robustness</h3><p>I vary the parameters, raise the costs and split the sample. A real effect should survive most of that.</p></li>
-      <li><h3>Trade it small</h3><p>Live orders test what a backtest has to assume, mainly fills and slippage.</p></li>
-      <li><h3>Decide</h3><p>I compare live results with the backtest, then continue, change the rule or stop.</p></li>
+      <li><h3>Hypothesis</h3><p>Each study begins with a reason the price might be wrong, such as the home market being closed or a stock going ex-dividend.</p></li>
+      <li><h3>Backtest</h3><p>The rule uses only data available at the time. Returns are net of fees and half the spread on each side.</p></li>
+      <li><h3>Robustness</h3><p>I rerun it with different parameters, higher costs and separate time periods. My usual hurdle is a t-statistic of 3.</p></li>
+      <li><h3>Live test</h3><p>If the result holds, I trade it live at small size to measure fills and slippage. The largest account so far was about $3,000.</p></li>
+      <li><h3>Review</h3><p>I compare live results with the backtest and decide whether to continue, change the rule or stop.</p></li>
     </ol>
   </section>
 
-  <section class="page" id="live">
-    <h2>Live results</h2>
-    <div class="livegrid">
-      <div>
-        <p>I ran the weekend and Asian strategies live from 8 November to 3 December 2026. I deposited ${num(live.deposits)} and ended with ${num(live.equity)}, a loss of {Math.round((1 - live.equity / live.deposits) * 100)}%.</p>
-        <p>Most of the loss came from the Chinese and Hong Kong book on 19 November. Both strategies were profitable in the backtest, and {live.sessions.length} live sessions are too few to separate a flawed backtest from variance. The Asian study covers <a href="/studies/asia-before-the-open#luck">how I tried to tell them apart</a>.</p>
-        <table>
-          <thead><tr><th>Strategy</th><th class="num">Sessions</th><th class="num">Net P&amp;L</th></tr></thead>
-          <tbody>
-            {["reopen", "krjp", "cn"].map((b) => <tr><td>{books[b]}</td><td class="num">{count(b)}</td><td class="num">{usd(live.by_book[b as keyof typeof live.by_book])}</td></tr>)}
-            <tr><td>Total</td><td class="num">{live.sessions.length}</td><td class="num">{usd(live.total)}</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <figure>
-        <Bars real bars={live.sessions.map((s, k) => ({ v: s.pnl, label: k === 0 || k === 4 || k === live.sessions.length - 1 ? date(s.session) : undefined, tip: `${date(s.session)}, ${books[s.book]}\n${usd(s.pnl)}` }))} min={-235} max={70} ticks={[-200, -150, -100, -50, 0, 50]} prefix="$" height="18rem"
-          label={`Net P&L in each of ${live.sessions.length} live sessions, totalling ${live.total} dollars.`} />
-        <figcaption>Net P&amp;L by session. Two tests ran on other accounts: the passive fill test cost about ${probeCost} and market making ${Math.abs(mm.total_net!).toFixed(2)}. Across the site, <span class="real">solid orange</span> is live trading, <span class="sim">blue outlines</span> are backtests or simulations, and <span class="obs">yellow</span> is market data before any trading rule.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="page">
-    <h2>Use of AI</h2>
-    <p class="measure">I chose the questions, set the rules for each test, and decided what to trade and when to stop. Claude, an AI model, wrote most of the code and ran much of the analysis.</p>
+  <section class="page" id="ai">
+    <h2>How I use AI</h2>
+    <p class="measure">AI streamlines my workflow, and I am still learning how to use it well. I choose the problem, set the rules for each test, and decide what to trade and when to stop. AI then writes most of the code and runs the backtests, so I can test an idea much sooner than I could alone.</p>
+    <p class="measure">I’ve also tested whether a language model could <a href="/studies/ideas-from-ai">come up with strategies itself</a>. None of its twelve ideas passed.</p>
+    <ModelMarks />
   </section>
 </Base>
 <style>
   h1 { font-size: clamp(2.4rem, 5.3vw, 4.25rem); }
   .top { padding-top: clamp(1.5rem, 5vw, 4rem); }
   .lede { font-size: clamp(1.25rem, 1.7vw, 1.35rem); line-height: 1.4; margin-top: clamp(1rem, 2vw, 1.5rem); }
+  .venue { max-width: 58rem; margin-top: 1rem; color: var(--text-2); }
+  .measure + .measure { margin-top: 0.9rem; }
   section:not(.top) { padding-block: clamp(3rem, 5vw, 4.5rem); position: relative; }
   section:not(.top)::before { content: ""; position: absolute; top: 0; left: clamp(1.25rem, 4vw, 4rem); right: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
   h2 + * { margin-top: 1.4rem; }
   h3 { font: 600 1.0625rem/1.3 var(--figure); letter-spacing: 0; }
   h3 + p { margin-top: 0.45rem; }
   .measure { max-width: 43rem; }
-  .steps { list-style: none; padding: 0; counter-reset: s; max-width: 58rem; }
-  .steps li { counter-increment: s; display: grid; grid-template-columns: 2rem 13rem minmax(0, 1fr); gap: 0.2rem 1rem; padding-block: 1rem; border-top: 1px solid var(--rule); align-items: baseline; }
-  .steps li::before { content: counter(s); font: 600 1.0625rem/1.3 var(--figure); color: var(--text-2); }
+  .steps { list-style: none; padding: 0; max-width: 58rem; }
+  .steps li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.2rem 1rem; padding-block: 1rem; border-top: 1px solid var(--rule); align-items: baseline; }
   .steps p { margin: 0; }
   .list { margin-top: 2rem; max-width: 58rem; }
   .list tbody th { width: 46%; padding-block: 0.95rem; font: 500 1.25rem/1.25 var(--prose); letter-spacing: -0.01em; }
   .list td { padding-block: 0.95rem; vertical-align: baseline; }
-  .livegrid { display: grid; grid-template-columns: 5fr 6fr; gap: 2rem 4.5rem; }
-  .livegrid p + p { margin-top: 0.9rem; }
-  .livegrid table { margin-top: 1.4rem; }
-  .livegrid tr:last-child td { border-bottom: 0; font-weight: 600; }
   @media (max-width: 64rem) { section:not(.top) { scroll-margin-top: 2rem; } }
   @media (max-width: 56rem) {
-    .livegrid { grid-template-columns: minmax(0, 1fr); }
-    .steps li { grid-template-columns: 1.4rem minmax(0, 1fr); }
-    .steps p { grid-column: 2; }
+      .steps li { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 40rem) {
     .list thead { display: none; }

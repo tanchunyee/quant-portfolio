@@ -20,12 +20,12 @@ const own = f0.rows.find((r) => r.name === "NIFTY")!;
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>The spread is what caught my eye. In a snapshot of the exchange’s order books in late November, the Nifty perpetual stood out from better-known contracts.</p>
+    <p>In a snapshot of the exchange’s order books in late November, the Nifty perpetual had a much wider spread than better-known contracts.</p>
     <figure>
       <Rows wide rows={gaps} max={own.spread} label={`Quoted bid-ask spread. ${gaps.map((g) => `${g.name} ${g.text}`).join(", ")}.`} />
       <figcaption>Quoted spread on Hyperliquid, from one snapshot in November 2026. The {Math.round(d.spread)}&nbsp;bp given above for the Nifty is estimated from a month of trades and is lower.</figcaption>
     </figure>
-    <p>A wide spread attracts market makers, but it can also be fair compensation for trading against informed flow. It is worth finding out which before quoting.</p>
+    <p>A wide spread attracts market makers, but it can also be fair compensation for trading against informed flow. I used past trades to find out which applies here.</p>
   </section>
 
   <section id="data">
@@ -59,7 +59,7 @@ const own = f0.rows.find((r) => r.name === "NIFTY")!;
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
-      <li>The two largest buckets have {big.after.n} and {top.after.n} usable orders. The sign is clear, the magnitude is not.</li>
+      <li>The two largest buckets have {big.after.n} and {top.after.n} usable orders. The sign is clear but the magnitude is uncertain.</li>
       <li>There is no quote history, so I estimated the mid from the trades themselves.</li>
       <li>About {pct(1 - d.coverage)} of the value comes from accounts I did not identify.</li>
     </ul>
@@ -67,6 +67,6 @@ const own = f0.rows.find((r) => r.name === "NIFTY")!;
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>There is money in this market for a provider who waits for large orders and avoids the mid-sized ones, but the total is small. The method was worth more to me than the result. It profiles the counterparties before any capital is at risk, and it works for any contract on the exchange.</p>
+    <p>Waiting for large orders and avoiding the mid-sized ones looks profitable for a liquidity provider before closing costs, but the total is small. The same method works for any contract on the exchange.</p>
   </section>
 </Study>

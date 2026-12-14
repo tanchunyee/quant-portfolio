@@ -1,26 +1,30 @@
 ---
-// One or two price lines over time, with the hours of the trade shaded if there is one.
+// One or two price lines over time, with the hours of the trade shaded if there is one, and a level to compare with.
 interface Mark { at: number; text: string }
-interface Props { values: number[]; tips: string[]; max: number; ticks: number[]; labels: Mark[]; trade?: [number, number]; tradeText?: string; label: string; unit?: string; min?: number; name?: string; obs?: boolean; other?: { values: number[]; name?: string } }
-const { values, tips, max, ticks, labels, trade, tradeText, label, unit = " bp", min = 0, name, obs = false, other } = Astro.props;
+interface Props { values: number[]; tips: string[]; max: number; ticks: number[]; labels: Mark[]; trade?: [number, number]; tradeText?: string; label: string; unit?: string; min?: number; name?: string; nameAt?: number; obs?: boolean; other?: { values: number[]; name?: string }; prefix?: string; digits?: number; level?: { v: number; from: number; text: string } }
+const { values, tips, max, ticks, labels, trade, tradeText, label, unit = " bp", min = 0, name, nameAt, obs = false, other, prefix = "", digits, level } = Astro.props;
 const n = values.length - 1;
+const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${digits === undefined ? Math.abs(t) : Math.abs(t).toFixed(digits)}${t === ticks.at(-1) ? unit : ""}`;
+const tight = (k: number) => [labels[k - 1], labels[k + 1]].some((m) => m && Math.abs(m.at - labels[k].at) / n < 0.22); // wraps on a phone
 const x = (k: number) => (k / n) * 100;
 const y = (v: number) => ((max - v) / (max - min)) * 100;
 const line = (v: number[]) => v.map((p, k) => `${x(k)},${y(p)}`).join(" ");
 ---
-<div class:list={["path", { obsv: obs }]} role="img" aria-label={label}>
+<div class:list={["path", { obsv: obs, long: prefix.length > 1 }]} role="img" aria-label={label} data-min={min} data-max={max} data-unit={unit} data-prefix={prefix} data-digits={digits}>
   <div class="plot">
-    {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{String(t).replace("-", "−")}{t === ticks.at(-1) ? unit : ""}</span></div>)}
-    {trade && <div class="trade" style={`left:${x(trade[0])}%;width:${x(trade[1]) - x(trade[0])}%`}><span>{tradeText}</span></div>}
+    {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{f(t)}</span></div>)}
+    {trade && <div class:list={["trade", { late: trade[1] / n > 0.85 }]} style={`left:${x(trade[0])}%;width:${x(trade[1]) - x(trade[0])}%`}><span class="note">{tradeText}</span></div>}
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={line(values)} />{other && <polyline class="other" points={line(other.values)} />}</svg>
-    {name && <span class="name" style={`top:${y(Math.max(...values.slice(-5)))}%`}>{name}</span>}
-    {other?.name && <span class="name" style={`top:${y(Math.max(...other.values.slice(-5)))}%`}>{other.name}</span>}
+    {level && <div class="level" style={`top:${y(level.v)}%;left:${x(level.from)}%`}><span class="note">{level.text}</span></div>}
+    {name && <span class:list={["name", { mid: nameAt !== undefined }]} style={nameAt === undefined ? `top:${y(Math.max(...values.slice(-5)))}%` : `top:${y(Math.max(...values.slice(nameAt - 2, nameAt + 3)))}%;left:${x(nameAt)}%`}>{name}</span>}
+    {other?.name && <span class:list={["name o", { mid: nameAt !== undefined, under: nameAt !== undefined }]} style={nameAt === undefined ? `top:${y(Math.max(...other.values.slice(-5)))}%` : `top:${y(Math.min(...other.values.slice(nameAt - 2, nameAt + 3)))}%;left:${x(nameAt)}%`}>{other.name}</span>}
     {values.map((v, k) => <b data-tip={tips[k]} style={`left:${x(k - 0.5)}%;width:${100 / n}%`}><i style={`top:${y(v)}%`}></i>{other && <i class="o" style={`top:${y(other.values[k])}%`}></i>}</b>)}
   </div>
-  <div class="labels">{labels.map((l, k) => <span class:list={{ first: l.at === 0, last: l.at === n }} style={`left:${x(l.at)}%`}>{l.text}</span>)}</div>
+  <div class="labels">{labels.map((l, k) => <span class:list={{ tight: tight(k) }} style={`left:${x(l.at)}%`}>{l.text}</span>)}</div>
 </div>
 <style>
-  .path { padding: 2rem 0 0 3rem; font: 400 0.8125rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .path { padding: 2rem 1rem 0 3.7rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
+  .path.long { padding-left: 4.4rem; }
   .plot { position: relative; height: 17rem; }
   .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
   .tick.zero { border-color: var(--text); }
@@ -31,16 +35,30 @@ const line = (v: number[]) => v.map((p, k) => `${x(k)},${y(p)}`).join(" ");
   .obsv b i { border-color: var(--obs); }
   polyline.other, .obsv polyline.other { stroke: var(--text); }
   b i.o { border-color: var(--text); }
-  .name { position: absolute; right: 0; transform: translateY(calc(-100% - 0.5rem)); color: var(--text); font-weight: 600; }
-  .trade { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--text) 14%, transparent); border-inline: 1px solid var(--text-2); }
-  .trade span { position: absolute; bottom: calc(100% + 0.35rem); left: 50%; transform: translateX(-50%); color: var(--text); font-weight: 600; white-space: nowrap; }
-  @media (max-width: 40rem) { .trade span { transform: translateX(-60%); } }
+  .name { position: absolute; right: 0; transform: translateY(calc(-100% - 0.5rem)); color: var(--sim); font-size: 0.9375rem; font-weight: 600; }
+  .name.mid { right: auto; transform: translate(-50%, calc(-100% - 0.4rem)); white-space: nowrap; }
+  .name.under { transform: translate(-50%, 0.4rem); }
+  .obsv .name { color: var(--obs); }
+  .path .name.o { color: var(--text); }
+  .trade { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--head) 26%, transparent); border-inline: 1.5px solid var(--head); }
+  .trade span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); }
+  .trade.late span { left: auto; right: -1.5px; transform: none; }
+  .level { position: absolute; right: 0; border-top: 1.5px dashed var(--head); pointer-events: none; }
+  .level span { position: absolute; bottom: 0; right: 0; }
+  @media (max-width: 40rem) { .trade:not(.late) span { transform: translateX(-60%); } }
   b { position: absolute; top: 0; bottom: 0; }
   b i { position: absolute; left: 50%; width: 9px; height: 9px; transform: translate(-50%, -50%); background: var(--ground); border: 2px solid var(--sim); opacity: 0; }
   b:hover i { opacity: 1; }
-  .labels { position: relative; height: 2.6rem; margin-top: 0.5rem; }
+  .plot :global(.head) { position: absolute; width: 8px; height: 8px; transform: translate(-50%, -50%); background: var(--sim); text-decoration: none; pointer-events: none; }
+  .obsv .plot :global(.head) { background: var(--obs); }
+  .path .plot :global(.head.o) { background: var(--text); }
+  .plot :global(.head span) { position: absolute; left: 1rem; bottom: 0.5rem; white-space: nowrap; color: var(--sim); background: var(--ground); padding: 0 0.25rem; font-size: 0.9375rem; font-weight: 600; transition: opacity 400ms; }
+  .obsv .plot :global(.head span) { color: var(--obs); }
+  .path .plot :global(.head.o span) { color: var(--text); }
+  .plot :global(.head.low span) { bottom: auto; top: 0.5rem; }
+  .plot :global(.head.back span) { left: auto; right: 1rem; }
+  .plot :global(.head.done span) { opacity: 0; }
+  .labels { position: relative; height: 2.6rem; margin-top: 0.75rem; }
   .labels span { position: absolute; transform: translateX(-50%); width: max-content; max-width: 5.5rem; text-align: center; }
-  .labels .first { transform: none; text-align: left; }
-  .labels .last { transform: translateX(-100%); text-align: right; }
-  @media (max-width: 40rem) { .plot { height: 13rem; } }
+  @media (max-width: 40rem) { .plot { height: 13rem; } .path { font-size: 0.8125rem; padding-left: 3rem; } .path.long { padding-left: 3.7rem; } .labels span { max-width: 3.4rem; } .labels .tight { width: min-content; } }
 </style>

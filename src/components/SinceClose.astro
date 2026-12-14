@@ -10,7 +10,7 @@ const source = "https://github.com/tanchunyee/quant-portfolio/tree/main/src/scri
     {Array.from({ length: 6 }, () => <p class="label" aria-hidden="true"><span></span> <b></b></p>)}
     <div class="axis" aria-hidden="true"></div>
   </div>
-  <p class="small">Each line is the perpetual on one stock. How much of these moves reverses is the question behind my <a href="/studies/weekend-moves">weekend study</a>. <a href={source}>See the code</a></p>
+  <p class="small">Each line is the perpetual on one stock.<a href={source}>See the code</a></p>
 </section>
 <noscript><style>#since-close { display: none; }</style></noscript>
 <script>
@@ -25,10 +25,9 @@ const source = "https://github.com/tanchunyee/quant-portfolio/tree/main/src/scri
   canvas { display: block; width: 100%; height: 22.5rem; touch-action: pan-y; }
   .label { position: absolute; opacity: 0; margin-top: -0.65em; white-space: nowrap; font: 400 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--text); pointer-events: none; }
   .label b { font-weight: 600; }
-  .axis { position: absolute; left: 0; right: 0; bottom: 0; height: 1.2rem; font: 400 0.8125rem/1.3 var(--figure); color: var(--text-2); pointer-events: none; }
+  .axis { position: absolute; left: 0; right: 0; bottom: 0; height: 1.2rem; font: 500 0.9375rem/1.3 var(--figure); color: var(--axis); pointer-events: none; }
   .axis :global(span) { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-  .axis :global(.first) { transform: none; }
-  .axis :global(.last) { color: var(--text); font-weight: 600; transform: translateX(-100%); }
+  .axis :global(.last) { color: var(--text); font-weight: 600; }
   .small { margin-top: 1.1rem; max-width: none; }
   .small a:last-child { margin-left: 0.6rem; }
   @media (max-width: 40rem) { canvas { height: 18rem; } .label { font-size: 0.75rem; } .axis { font-size: 0.75rem; } .state { min-height: 4.2em; } }

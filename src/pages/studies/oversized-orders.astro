@@ -25,9 +25,9 @@ const bars = f0.bars.slice(6), spike = f0.bars.find((b) => b.t === "04:00")!;
     <figure>
       <Range bars={bars.map((b) => ({ ...b, label: ["03:30", "04:00", "04:30", "05:00"].includes(b.t) ? b.t : undefined, tip: `${b.t} ET\nlowest ${sg(b.lo, 1)}%, highest ${sg(b.hi, 1)}%\nclose ${sg(b.close, 1)}%` }))} min={-3} max={1} ticks={[-3, -2, -1, 0, 1]}
         label={`Five-minute price ranges. At 04:00 the price falls ${Math.abs(spike.lo).toFixed(1)}% and is back within ${Math.abs(spike.close).toFixed(1)}% by the end of the same five minutes.`} />
-      <figcaption>Five-minute high, low and close, relative to the price just before 04:00 ET. The tick to the right of each bar is the close. I picked this example because it is so clear, and most spikes are messier.</figcaption>
+      <figcaption>Five-minute high, low and close, relative to the price just before 04:00 ET. The tick to the right of each bar is the close. This is a clear example, and most spikes are noisier.</figcaption>
     </figure>
-    <p>The price dropped {Math.abs(spike.lo).toFixed(1)}% and was back within {Math.abs(spike.close).toFixed(1)}% by the end of the same bar. A bid resting 1% or 2% below the market would have filled well under fair value. I wanted to know whether quoting that way on every contract would be profitable.</p>
+    <p>The price dropped {Math.abs(spike.lo).toFixed(1)}% and was back within {Math.abs(spike.close).toFixed(1)}% by the end of the same bar. A bid resting 1% or 2% below the market would have filled well under fair value. I tested whether quoting that way on every contract is profitable.</p>
   </section>
 
   <section id="strategy">
@@ -37,7 +37,7 @@ const bars = f0.bars.slice(6), spike = f0.bars.find((b) => b.t === "04:00")!;
       <li>Reprice both every five minutes.</li>
       <li>On a fill, exit after 30 minutes.</li>
     </ol>
-    <p>Distance is the key parameter. Too tight, and ordinary volatility fills the order. Too wide, and it never fills. I tested eight distances between 25 and 500&nbsp;<Term k="bp">bp</Term>.</p>
+    <p>If the distance is too small, ordinary volatility fills the order, and if it is too large the order never fills. I tested eight distances between 25 and 500&nbsp;<Term k="bp">bp</Term>.</p>
   </section>
 
   <section id="method">
@@ -65,7 +65,7 @@ const bars = f0.bars.slice(6), spike = f0.bars.find((b) => b.t === "04:00")!;
       <thead><tr><th>Contract</th><th class="num">Distance</th><th class="num">Fills</th><th class="num">Net return</th><th class="num">t</th></tr></thead>
       <tbody>{d.passed.map((r) => <tr><td>{r.name}</td><td class="num">{r.d} bp</td><td class="num">{r.fills}</td><td class="num">{sg(r.bp, 1)} bp</td><td class="num">{neg(r.t.toFixed(1))}</td></tr>)}</tbody>
     </table>
-    <p>With {d.chosen} contracts tested, a handful would reach t = 2 by chance. ICE, with {d.passed[0].fills} fills and t = {d.passed[0].t}, is the hardest to dismiss. It is also thinly traded, and other participants already quote at similar distances.</p>
+    <p>With {d.chosen} contracts tested, a handful would reach t = 2 by chance. ICE, with {d.passed[0].fills} fills and t = {d.passed[0].t}, is the strongest result. It is also thinly traded, and other participants already quote at similar distances.</p>
   </section>
 
   <section id="limits">

@@ -9,8 +9,13 @@ const clamp = (v: number) => Math.min(max, Math.max(min, v));
 const y = (v: number) => ((max - clamp(v)) / (max - min)) * 100;
 const x = (k: number) => (k / bars.length) * 100;
 const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${Math.abs(t)}${t === ticks.at(-1) ? unit : ""}`;
+// a note sits on its line when the bars under it are low enough, and otherwise above the plot with a stem down to the line
+const notes = refs.map((r) => {
+  const under = bars.slice(Math.floor(r.from), Math.ceil(r.from + (r.to - r.from) * 0.6)).map((b) => b.v), last = r.to >= bars.length && r.from > 0;
+  return { ...r, last, near: Math.max(...under) <= r.v + (max - min) * 0.05 };
+});
 ---
-<div class:list={["bars", { money: real, obsv: obs, refs: refs.length }]} style={`--h:${height};--gap:${gap}%`} role="img" aria-label={label}>
+<div class:list={["bars", { money: real, obsv: obs, refs: refs.length, flags: vlines.length, few: !edge && bars.length <= 8, long: Math.max(...ticks.map((t) => f(t).length)) > 6 }]} style={`--h:${height};--gap:${gap}%;--n:${bars.length}`} role="img" aria-label={label} data-zero={y(0)}>
   <div class="plot">
     {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{f(t)}</span></div>)}
     {bars.map((b, k) => (
@@ -20,19 +25,21 @@ const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${Math.abs(t)}${t === ti
           : b.v !== 0 && <i style={`top:${y(Math.max(b.v, 0))}%;height:max(1px, ${Math.abs(y(b.v) - y(0))}%)`}></i>}
       </div>
     ))}
-    {refs.map((r) => (
+    {notes.map((r) => (<>
       <div class="ref" style={`left:${x(r.from)}%;width:${x(r.to) - x(r.from)}%;top:${y(r.v)}%`}></div>
-      <p class="reftext" style={`left:${x(r.from)}%;width:${x(r.to) - x(r.from)}%`}>{r.text}</p>
-    ))}
-    {rule && <div class="rule" style={`top:${y(rule.v)}%`}><span>{rule.text}</span></div>}
-    {vlines.map((l) => <div class:list={["vline", l.side]} style={`left:${l.at * 100}%`}><span>{l.text}</span></div>)}
+      {!r.near && <div class="stem" style={`${r.last ? "right:0" : `left:${x(r.from)}%`};height:${y(r.v)}%`}></div>}
+      <p class="note reftext" style={r.near ? `left:${x(r.from)}%;max-width:${x(r.to) - x(r.from)}%;bottom:${100 - y(r.v)}%` : `${r.last ? "right:0" : `left:${x(r.from)}%`};max-width:48%;bottom:100%`}>{r.text}</p>
+    </>))}
+    {rule && <div class="rule" style={`top:${y(rule.v)}%`}><span class="note">{rule.text}</span></div>}
+    {vlines.map((l) => <div class:list={["vline", l.side, { far: l.at > 0.7 }]} style={`left:${l.at * 100}%`}><span class="note">{l.text}</span></div>)}
   </div>
   <div class="labels">
     {bars.map((b, k) => b.label && <span style={`left:${x(k + (edge ? 0 : 0.5))}%`}>{b.label}</span>)}
   </div>
 </div>
 <style>
-  .bars { padding-left: 2.9rem; font: 400 0.8125rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .bars { padding-left: 3.7rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
+  .bars.long { padding-left: 4.3rem; }
   .plot { position: relative; height: var(--h); }
   .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
   .tick.zero { border-color: var(--text); }
@@ -44,18 +51,22 @@ const f = (t: number) => `${t < 0 ? "−" : ""}${prefix}${Math.abs(t)}${t === ti
   .obsv .col i { background: var(--obs); border-color: var(--obs); }
   .obsv .col u { background: var(--obs); }
   .col:hover i { background: var(--line); }
+  .col i, .col u { transition: opacity 160ms; }
+  .plot:has(.col:hover) .col:not(:hover) :is(i, u) { opacity: 0.35; }
   .col i.pt { left: 50%; right: auto; width: 10px; height: 10px; transform: translate(-50%, -50%); }
   .col u { position: absolute; left: calc(50% - 1px); width: 2px; background: var(--sim); opacity: 0.55; }
-  .ref { position: absolute; border-top: 3px solid var(--text); pointer-events: none; }
-  .refs { padding-top: 2rem; }
-  .reftext { position: absolute; bottom: calc(100% + 0.25rem); color: var(--text); font-weight: 600; text-wrap: balance; }
-  @media (max-width: 40rem) { .refs { padding-top: 3.2rem; } }
-  .rule { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text); pointer-events: none; }
-  .rule span { position: absolute; right: 0; bottom: 0.25rem; color: var(--text); white-space: nowrap; }
-  .vline { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--text); pointer-events: none; }
-  .vline span { position: absolute; top: 0; left: 0.4rem; color: var(--text); white-space: nowrap; }
-  .vline.left span { left: auto; right: 0.4rem; }
-  @media (max-width: 40rem) { .vline:not(.left) span { left: auto; right: 0; top: -1.3rem; } }
-  .labels { position: relative; height: 1.3rem; margin-top: 0.45rem; }
+  .ref { position: absolute; border-top: 3px solid var(--head); pointer-events: none; }
+  .stem { position: absolute; top: 0; border-left: 1.5px solid var(--head); pointer-events: none; }
+  .refs, .flags { padding-top: 2.2rem; }
+  .reftext { position: absolute; width: max-content; white-space: normal; text-wrap: balance; pointer-events: none; }
+  .rule { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--head); pointer-events: none; }
+  .rule span { position: absolute; right: 0; transform: translateY(-50%); }
+  .vline { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--head); pointer-events: none; }
+  .vline span { position: absolute; bottom: 100%; left: -1.5px; }
+  .vline.left span { left: auto; right: 0; }
+  @media (max-width: 40rem) { .refs { padding-top: 3.2rem; } .note { font-size: 0.75rem; padding-inline: 0.35rem; } }
+  .labels { position: relative; height: 1.3rem; margin-top: 0.75rem; }
   .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .few .labels span { width: calc(100% / var(--n)); text-align: center; white-space: normal; text-wrap: balance; }
+  @media (max-width: 40rem) { .bars { font-size: 0.8125rem; padding-left: 3rem; } .bars.long { padding-left: 3.6rem; } .few .labels { height: 2.4rem; } .vline.far:not(.left) span { transform: translateX(-35%); } }
 </style>

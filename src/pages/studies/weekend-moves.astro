@@ -6,12 +6,15 @@ import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import Checks from "../../components/Checks.astro";
 import WeekendPath from "../../components/WeekendPath.astro";
+import Path from "../../components/Path.astro";
+import examples from "../../data/examples.json";
 import r from "../../data/reopen.json";
 import live from "../../data/live.json";
 import { sg, usd, num, pct, date, long } from "../../data/format";
 
 const bp = (v: number) => Math.round(v);
-const e = r.example;
+const e = r.example, path = examples.nvidia;
+const clock = (h: number) => `${["Friday", "Saturday", "Sunday", "Monday"][Math.floor((20 + h) / 24)]} ${String((20 + h) % 24).padStart(2, "0")}:00 ET`;
 const text: Record<string, string> = {
   rule: "Base case", plain: "No beta adjustment", first: "First half of the sample", second: "Second half of the sample",
   thr25: "25 bp entry threshold (base 50)", thr100: "100 bp entry threshold", beta20: "20-day beta (base 60)", beta120: "120-day beta",
@@ -37,23 +40,22 @@ const up = f0.bins[5], down = f0.bins[1];
   <section id="background">
     <h2>Background</h2>
     <p>Hyperliquid lists <Term k="perp">perpetual futures</Term> on US equities that trade around the clock, including at weekends when the cash market is shut.</p>
-    <p>During the week an external <Term k="oracle">oracle price</Term> anchors each contract to its stock. The oracle stops at 20:00 ET on Friday and resumes at 20:00 ET on Sunday. In between, the perpetual is priced only by its own order flow. My hypothesis was that part of the weekend move is noise, which reverses once the reference price returns.</p>
+    <p>Thus during the weekend, the perpetual is priced only by its own order flow. My hypothesis was that part of the weekend move is noise, which reverses once the reference price returns.</p>
   </section>
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>If weekend moves were fully informative, they would not predict the return after the oracle resumes. The first check was therefore each stock’s weekend return against its return in the following hour.</p>
+    <p>If weekend moves were fully informative, they would not predict the return immediately after the weekend ends. The first check was therefore each stock’s weekend return against its return in the following hour.</p>
     <figure>
       <Scatter dots={f0.dots} avg={avg} x={{ min: -500, max: 500, ticks: [-400, -200, 0, 200, 400], title: "Weekend return to Sunday 19:00 ET" }} y={{ min: -250, max: 250, ticks: [-200, -100, 0, 100, 200], title: "Return from 20:00 to 21:00 ET on Sunday" }}
         label={`Weekend move against the move in the hour after the reopening, for ${f0.n} cases. Stocks that rose fell back, and stocks that fell recovered.`} />
       <figcaption>Each <span class="obs">dot</span> is one stock on one weekend, {num(f0.n)} observations over {f0.weekends} weekends, gross of costs. Both returns are relative to the cross-sectional average. The <span class="usual">line</span> joins the means of seven buckets. A few outliers fall outside the axes.</figcaption>
     </figure>
-    <p>The relationship is noisy, but the bucket means slope down. Stocks that had outperformed by 1.5% to 3% over the weekend gave back {(Math.abs(up.mean) / 100).toFixed(2)}% in the next hour, and stocks that had underperformed by as much recovered {(down.mean / 100).toFixed(2)}%. That was enough to specify a rule and test it properly.</p>
+    <p>Stocks that had outperformed by 1.5% to 3% over the weekend gave back {(Math.abs(up.mean) / 100).toFixed(2)}% in the next hour, and stocks that had underperformed by as much recovered {(down.mean / 100).toFixed(2)}%.</p>
   </section>
 
   <section id="strategy">
     <h2>Strategy</h2>
-    <p>The rule is the same for every stock and every weekend:</p>
     <ol>
       <li>At 19:00 ET on Sunday, take each stock’s return since 20:00 ET on Friday.</li>
       <li>Strip out the market component, which is the stock’s <Term k="beta">beta</Term> times the weekend return of a perpetual on an index of 100 large US companies.</li>
@@ -66,6 +68,13 @@ const up = f0.bins[5], down = f0.bins[1];
   <section id="example">
     <h2>Worked example</h2>
     <p>Nvidia, weekend of 21 August. I chose it because its return is close to the strategy average.</p>
+    <figure>
+      <Path obs values={path.stock} name="Nvidia" nameAt={27} other={{ values: path.index, name: "US index" }} unit="%" min={-1.5} max={2.5} ticks={[-1, 0, 1, 2]} trade={[48, 49]} tradeText={`Short at $${e.px[2].toFixed(2)}, cover at $${e.px[3].toFixed(2)}`}
+        tips={path.stock.map((v, h) => `${clock(h)}\nNvidia ${sg(v, 1)}%\nindex ${sg(path.index[h], 1)}%`)}
+        labels={[{ at: 0, text: "Fri 20:00" }, { at: 24, text: "Sat 20:00" }, { at: 48, text: "Sun 20:00" }, { at: 60, text: "Mon 08:00" }]}
+        label={`Nvidia and index perpetuals over the weekend of 21 August. Nvidia is up ${pc(e.move_bp)} by 19:00 on Sunday while the index is down ${pc(e.index_bp)}, and Nvidia falls during the trade.`} />
+      <figcaption>Hourly return of the Nvidia perpetual and of the index perpetual since Friday 20:00 ET. The shaded hour is the trade.</figcaption>
+    </figure>
     <table>
       <tbody>
         <tr><th>Friday 20:00 ET</th><td class="num">${e.px[0].toFixed(2)}</td></tr>
@@ -95,12 +104,12 @@ const up = f0.bins[5], down = f0.bins[1];
     <p>The rule earned {bp(r.test.net_bp)}&nbsp;bp a trade net of costs, with a t-statistic of {r.test.t.toFixed(1)} and a hit rate of {pct(r.test.hit)}. On average, the traded stocks gave back {bp(r.path[48] - r.path[49])}&nbsp;bp of their weekend move during the holding hour.</p>
     <figure>
       <WeekendPath />
-      <figcaption>Average cumulative return of the {r.test.n_trades} backtested trades relative to the cross-section, signed so that every weekend move is positive. The run-up is there by construction, because the rule selects stocks that have moved. The result is the reversal after 20:00 ET on Sunday.</figcaption>
+      <figcaption>Average cumulative return of the {r.test.n_trades} backtested trades relative to the cross-section, signed so that every weekend move is positive. The run-up is there by construction, because the rule selects stocks that have moved. Only the reversal after 20:00 ET on Sunday is a result.</figcaption>
     </figure>
     <p>I then varied one parameter at a time to check that the result did not depend on a particular setting.</p>
     <Checks rows={checks} unit="Trades" />
     <p>The result holds in both halves of the sample and for every parameter I varied. It is sensitive to costs. At three times the estimated cost the net return falls to {bp(get("cost3").net_bp)}&nbsp;bp and is no longer statistically significant.</p>
-    <p>The beta adjustment came out of my <a href="/studies/fifty-strategies">screen of 50 strategies</a>. Without it the rule earned {bp(get("plain").net_bp)}&nbsp;bp. A simulated $17,000 account at 3× leverage made ${num(bookMean)} a weekend on average and was profitable on {bookWon} of {r.book.length} weekends.</p>
+    <p>The beta adjustment came out of a later screen of other strategies on the same data. Without it the rule earned {bp(get("plain").net_bp)}&nbsp;bp. A simulated $17,000 account at 3× leverage made ${num(bookMean)} a weekend on average and was profitable on {bookWon} of {r.book.length} weekends.</p>
   </section>
 
   <section id="decay">
@@ -139,6 +148,6 @@ const up = f0.bins[5], down = f0.bins[1];
   <section id="conclusion">
     <h2>Conclusion</h2>
     <p>Weekend moves in these perpetuals did partly reverse in 2026, and the effect was robust to parameter changes. By November most of it had gone from the hour I was trading, and I stopped on 26 November.</p>
-    <p>It led to two further studies. One screens <a href="/studies/fifty-strategies">50 known strategies</a> on the same exchange. The other tests whether the same reversal happens <a href="/studies/asia-before-the-open">every night in Asian equities</a>.</p>
+    <p>A further study tests whether the same reversal happens <a href="/studies/asia-before-the-open">every night in Asian equities</a>.</p>
   </section>
 </Study>

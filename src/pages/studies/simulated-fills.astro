@@ -43,7 +43,7 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
         label={`Median distance of the price from fair value, from ten minutes before an outsized print to thirty minutes after. It is near zero before the trade, ${f0.trade} bp at the print and near zero a minute later.`} />
       <figcaption>Median of {f0.events} such prints in {f0.stocks} stocks, October 2026. At time zero the line shows the trade price, and elsewhere the broker’s mid. Fair value is derived from the stock’s perpetual on Hyperliquid.</figcaption>
     </figure>
-    <p>The median print was {Math.round(f0.trade)}&nbsp;bp away from fair value, and that distance is the gross edge of whoever provided the liquidity. Individual cases are noisier. Five minutes after the print, {pct(f0.near["5"])} of them were within 25&nbsp;bp of fair value. The strategy was to be that liquidity provider.</p>
+    <p>The median print was {Math.round(f0.trade)}&nbsp;bp away from fair value, and that distance is the gross edge of whoever provided the liquidity. Individual cases are noisier. Five minutes after the print, {pct(f0.near["5"])} of them were within 25&nbsp;bp of fair value.</p>
   </section>
 
   <section id="strategy">
@@ -64,14 +64,14 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
         label={`Simulated net P&L per day, totalling ${s.cap_pnl} dollars over five days.`} />
       <figcaption>Simulated net P&amp;L by day, with $7,700 of capital.</figcaption>
     </figure>
-    <p>A return that high usually points to an error in the simulation, so I went looking for one.</p>
+    <p>A return that high is implausible, so I checked the assumptions behind it.</p>
   </section>
 
   <section id="problem">
     <h2>The fill assumption</h2>
-    <p>The prices were real, but the simulator had to decide which of my orders would have filled. It assumed a fill whenever the market traded through my price.</p>
+    <p>The simulator assumed that an order filled whenever the market traded through its price.</p>
     <p>In regular hours that is reasonable, because the Order Protection Rule in Reg NMS prevents trades through a protected quote on another venue. The rule does not cover extended hours. A trade can print at a worse price on one venue while my order rests on another.</p>
-    <p>Every P&amp;L figure above depends on this assumption, and recorded data cannot validate it. Only live orders can.</p>
+    <p>Every P&amp;L figure above depends on this assumption, and recorded data cannot validate it.</p>
   </section>
 
   <section id="test">
@@ -118,12 +118,12 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
 
   <section id="stop">
     <h2>The kill switch on 9 December</h2>
-    <p>The market sold off at 16:40 ET and seven of my bids filled within {probe.burst_span_s} seconds. Four of the hedges failed to execute, the loss breached the $60 limit, and the program shut itself down as designed.</p>
+    <p>The market sold off at 16:40 ET and seven of my bids filled within {probe.burst_span_s} seconds. Four of the hedges failed to execute, the loss breached the $60 limit, and the kill switch stopped the program.</p>
     <table>
       <thead><tr><th>Time</th><th>Stock</th><th class="num">Edge at the fill</th></tr></thead>
       <tbody>{probe.burst.map((b) => <tr><td>{b.t}</td><td>{b.sym}</td><td class="num">{neg(b.edge_bp.toFixed(1))} bp</td></tr>)}</tbody>
     </table>
-    <p>This risk is built into the strategy. A dislocation in one stock tends to revert. In a market-wide move, every order on one side fills together and there may be no reversion.</p>
+    <p>A dislocation in one stock tends to revert. In a market-wide move, every order on one side fills together and there may be no reversion.</p>
   </section>
 
   <section id="limits">
@@ -139,6 +139,6 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
   <section id="conclusion">
     <h2>Conclusion</h2>
     <p>I dropped the strategy. The test cost about ${total}, of which ${Math.round(probe.commission_usd)} was commission. The next stage would have put up to $5,000 at risk.</p>
-    <p>I had worked on the exit logic before checking whether the entries would fill at all. The fill assumption should have been tested first, because every other number depended on it.</p>
+    <p>I had worked on the exit logic before checking whether the entries would fill. I should have tested the fill assumption first.</p>
   </section>
 </Study>

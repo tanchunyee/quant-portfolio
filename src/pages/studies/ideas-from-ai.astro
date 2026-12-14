@@ -1,6 +1,5 @@
 ---
 import Study from "../../layouts/Study.astro";
-import Fifty from "../../components/Fifty.astro";
 import Term from "../../components/Term.astro";
 import d from "../../data/ai_ideas.json";
 import { sg, num, neg, word, Word } from "../../data/format";
@@ -24,18 +23,13 @@ const two = ids.find((i) => i.id === "D02")!;
 <Study slug="ideas-from-ai" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["untraded", "Ideas that never traded"], ["closest", "The closest attempts"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Large language models have read a great deal of the trading literature. I wanted to know whether one could propose a strategy for this exchange that I had missed, given a fair description and honest feedback.</p>
+    <p>I wanted to know whether a language model could propose a strategy for this exchange that I had missed, given a description of it and the result of each test.</p>
     <p>I used DeepSeek to generate the ideas, so that the model proposing them was separate from the one that helped me write the backtests.</p>
   </section>
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>I had already screened <a href="/studies/fifty-strategies">50 strategies</a> on this exchange, most of them from published papers. Two passed, and both were versions of the weekend reversal I had found myself.</p>
-    <figure>
-      <Fifty />
-      <figcaption>One square for each strategy in the screen. The two filled ones passed. Point at a square for its name.</figcaption>
-    </figure>
-    <p>Most of the well-known ideas had now been tried. A language model has covered far more of the literature than I have, so it seemed a reasonable place to look for a third.</p>
+    <p>I had already tested many published strategies on this exchange, and only versions of the weekend reversal held up. A language model has covered far more of the literature than I have.</p>
   </section>
 
   <section id="method">
@@ -62,12 +56,12 @@ const two = ids.find((i) => i.id === "D02")!;
   <section id="untraded">
     <h2>Ideas that never traded</h2>
     <p>{Word(none)} of the twelve had entry conditions that the market never met. The fifth, for example, needed at least 15 stocks to be trading heavily at the same time, when there are usually about ten. Others required dislocations or volumes several times larger than this exchange has.</p>
-    <p>The rationale behind each idea was plausible. What was missing was calibration. The thresholds suited a deep equity market better than a small new one, even though the prompt included a sample of the data.</p>
+    <p>The ideas were plausible but poorly calibrated. The thresholds suited a deep equity market better than a small new one, even though the prompt included a sample of the data.</p>
   </section>
 
   <section id="closest">
     <h2>The closest attempts</h2>
-    <p>The second idea earned {two.net}&nbsp;<Term k="bp">bp</Term> a trade, but with t = {two.t} over {two.periods} weekends. When I removed its early-exit rule and held until Monday afternoon, the result turned to {neg(d.hold_all.net)}&nbsp;bp a weekend. A robust effect should not depend on one exit rule.</p>
+    <p>The second idea earned {two.net}&nbsp;<Term k="bp">bp</Term> a trade, but with t = {two.t} over {two.periods} weekends. When I removed its early-exit rule and held until Monday afternoon, the result turned to {neg(d.hold_all.net)}&nbsp;bp a weekend. The result depended on that one exit rule.</p>
     <p>The twelfth never traded as specified. With a looser volume filter it earned {d.wider.net}&nbsp;bp a weekend with t = {d.wider.t.toFixed(1)}. By then it had become a version of the <a href="/studies/weekend-moves">weekend strategy</a> I was already trading.</p>
   </section>
 

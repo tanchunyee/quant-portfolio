@@ -6,13 +6,15 @@ import Bars from "../../components/Bars.astro";
 import Intervals from "../../components/Intervals.astro";
 import Checks from "../../components/Checks.astro";
 import AsiaPath from "../../components/AsiaPath.astro";
+import Path from "../../components/Path.astro";
+import examples from "../../data/examples.json";
 import a from "../../data/asia.json";
 import live from "../../data/live.json";
 import { asiaPnl } from "../../data/studies";
 import { sg, usd, neg, long, date, books } from "../../data/format";
 
 const bp = (v: number) => Math.round(v);
-const e = a.example;
+const e = a.example, path = examples.hynix;
 const get = (k: string) => a.checks.find((c) => c.name === k)!;
 const company: Record<string, string> = {
   HYUNDAI: "Hyundai Motor", SKHX: "SK Hynix", SMSN: "Samsung Electronics", SOFTBANK: "SoftBank", KIOXIA: "Kioxia",
@@ -39,13 +41,13 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
 <Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Worked example"], ["method", "Methodology"], ["results", "Results"], ["closed", "Placebo test"], ["live", "Live trading"], ["luck", "Variance or no edge"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>The <a href="/studies/weekend-moves">weekend study</a> found that when an equity perpetual trades without a live <Term k="oracle">oracle</Term>, part of its move later reverses. US stocks are in that position only at weekends. Korean, Japanese, Chinese and Hong Kong stocks are in it every night, for about 17 hours, because their cash sessions are shorter.</p>
+    <p>The <a href="/studies/weekend-moves">weekend study</a> found that when an equity perpetual trades without a live <Term k="reference">reference price</Term>, part of its move later reverses. US stocks are in that position only at weekends. Korean, Japanese, Chinese and Hong Kong stocks are in it every night, for about 17 hours, because their cash sessions are shorter.</p>
     <p>If the effect carries over, it can be traded almost daily instead of once a week.</p>
   </section>
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>I sorted overnight moves into buckets by size and measured the return over the hour around the home open. The pattern from the US weekends was there again, and it was larger.</p>
+    <p>I sorted overnight moves into buckets by size and measured the return over the hour around the home open. As in the US weekend data, large moves partly reversed.</p>
     <figure>
       <Bars obs points edge bars={f0.groups.map((g, k) => ({ v: g.mean, se: 1.96 * g.se, label: edge0[k], tip: `${g.label} overnight\n${sg(g.mean)} bp in the next hour\n${g.n} cases` }))} min={-250} max={200} ticks={[-200, -100, 0, 100, 200]} unit=" bp" height="17rem"
         label={`Average move in the hour around the home open, by size of the overnight move. ${f0.groups.map((g) => `${g.label}: ${g.mean} bp`).join(", ")}.`} />
@@ -69,6 +71,13 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
   <section id="example">
     <h2>Worked example</h2>
     <p>SK Hynix on {long(e.day)}. I chose it because its return is close to the strategy average.</p>
+    <figure>
+      <Path obs values={path.stock} name="SK Hynix" nameAt={12} other={{ values: path.index, name: "Korean index" }} unit="%" min={-2.5} max={4} ticks={[-2, 0, 2, 4]} trade={[16, 17]} tradeText="Short: 08:00 to 09:00"
+        tips={path.stock.map((v, h) => `${String((16 + h) % 24).padStart(2, "0")}:00 in Seoul\nSK Hynix ${sg(v, 1)}%\nindex ${sg(path.index[h], 1)}%`)}
+        labels={[{ at: 0, text: "16:00" }, { at: 8, text: "Midnight" }, { at: 16, text: "08:00" }, { at: 22, text: "14:00" }]}
+        label={`SK Hynix and Korean index perpetuals overnight. SK Hynix is up ${(e.move_bp / 100).toFixed(1)}% by 07:00 while the index is down ${Math.abs(e.index_bp / 100).toFixed(1)}%, and SK Hynix falls during the trade.`} />
+      <figcaption>Hourly return of the SK Hynix perpetual and of the Korean index perpetual since 16:00 the previous day, in Seoul time. The shaded hour is the trade.</figcaption>
+    </figure>
     <table>
       <tbody>
         <tr><th>Overnight return of the perpetual</th><td class="num">{sg(e.move_bp / 100, 1)}%</td></tr>
@@ -84,7 +93,7 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
   <section id="method">
     <h2>Methodology</h2>
     <p>The sample is hourly prices from {long(a.first)} to {long(a.last)} 2026. The design follows the weekend study. The signal is fixed an hour before entry, each stock pays its own fee and <Term k="halfspread">spread</Term>, and the <Term k="t">t-statistic</Term> is computed on days instead of trades.</p>
-    <p>All ten stocks share one set of parameters, so nothing was fitted to an individual name.</p>
+    <p>All ten stocks share one set of parameters.</p>
   </section>
 
   <section id="results">
@@ -113,7 +122,7 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
         label={`Average reversal by type of day. Normal ${c.normal.mean} bp, after a weekend ${c.weekend.mean}, after a holiday ${c.holiday.mean}, home closed ${c.placebo.mean}.`} />
       <figcaption>Average gross reversal per trade, with 95% confidence intervals.</figcaption>
     </figure>
-    <p>There was no reversal on the placebo days, which fits the explanation. With only {c.placebo.n} such trades, I treat it as supporting evidence and not as proof.</p>
+    <p>There was no reversal on the placebo days, which fits the explanation, although there were only {c.placebo.n} such trades.</p>
   </section>
 
   <section id="live">
@@ -136,9 +145,9 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
     <h2>Variance or no edge</h2>
     <p>Korea and Japan ended with five losing sessions in a row. Before pausing I checked three things:</p>
     <ul>
-      <li>Was it an implementation error? No. Replaying the backtest rule on the same days gave a similar loss.</li>
-      <li>Was the drawdown unusual? Not by itself. In the backtest, about one in four nine-session windows contained a drawdown at least that large. A run of five losses was rare, at about 1%.</li>
-      <li>Does it prove the edge is gone? No. Nine sessions favour “no edge” over “full edge” by only about two to one. I estimated that it would take around 46 sessions to separate them.</li>
+      <li>Implementation. Replaying the backtest rule on the same days gave a similar loss, so the bot was not the cause.</li>
+      <li>Size of the drawdown. In the backtest, about one in four nine-session windows contained a drawdown at least that large. A run of five losses was rare, at about 1%.</li>
+      <li>Evidence against the edge. Nine sessions favour “no edge” over “full edge” by only about two to one. I estimated that it would take around 46 sessions to separate them.</li>
     </ul>
     <p>I paused Korea and Japan on 3 December.</p>
   </section>
@@ -154,7 +163,7 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>Of the strategies I traded, this one had the strongest backtest and the worst live result. {mine.length} sessions cannot settle which is closer to the truth. Live trading did expose two weaknesses that the backtest had understated. One is market impact in illiquid names. The other is gap risk at the open, where a single session can undo many small gains.</p>
-    <p>For the next strategy I tested the weakest assumption with real orders <a href="/studies/simulated-fills">before committing capital</a>.</p>
+    <p>Of the strategies I traded, this one had the strongest backtest and the worst live result. The live sample is too small to show whether the edge has gone. The backtest understated market impact in illiquid names and gap risk at the open, where one session can undo many small gains.</p>
+    <p>For the next strategy I tested the <a href="/studies/simulated-fills">fill assumption</a> with real orders before committing capital.</p>
   </section>
 </Study>

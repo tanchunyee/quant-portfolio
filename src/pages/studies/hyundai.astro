@@ -30,7 +30,7 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
 
   <section id="method">
     <h2>Methodology</h2>
-    <p>I aligned both prices second by second over {d.days} days. The share price is Hyperliquid’s <Term k="oracle">oracle</Term>, which is sourced from Seoul and converted to dollars. An event is a deviation of at least 20&nbsp;bp from the basis’s trailing 30-minute average. I followed both prices for 15 minutes after each of the {d.events} events.</p>
+    <p>I aligned both prices second by second over {d.days} days. The share price is Hyperliquid’s <Term k="reference">reference price</Term>, which is sourced from Seoul and converted to dollars. An event is a deviation of at least 20&nbsp;bp from the basis’s trailing 30-minute average. I followed both prices for 15 minutes after each of the {d.events} events.</p>
   </section>
 
   <section id="first">
@@ -43,7 +43,7 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
       <figcaption>Average cumulative return after a dislocation, signed by its direction. If the share closes the gap, its line rises. If the perpetual does, its line falls.</figcaption>
     </figure>
     <p>The average dislocation is {Math.round(d.start_gap)}&nbsp;bp. Within a minute the share has moved {Math.round(d.share[1])}&nbsp;bp towards the perpetual, and after 15 minutes {Math.round(d.share[last])}&nbsp;bp (± {d.se_share}). The perpetual ends where it began (± {d.se_contract}). Figures in brackets are standard errors.</p>
-    <p>Price discovery happens in the perpetual. This rules out the cheap version of the trade, because the perpetual has no catching up to do.</p>
+    <p>Price discovery happens in the perpetual. This rules out trading the perpetual alone, because the perpetual is not the stale price.</p>
   </section>
 
   <section id="trade">
@@ -59,7 +59,7 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
-      <li>The share price comes through Hyperliquid’s oracle, which adds latency. Some of the fast move in the first minute is the oracle catching up, and a trader in Seoul would see a smaller gap than I do.</li>
+      <li>The share price comes through Hyperliquid’s reference price, which adds latency. Some of the fast move in the first minute is the reference price catching up, and a trader in Seoul would see a smaller gap than I do.</li>
       <li>I assumed a one-tick spread in the share and did not have its actual quotes.</li>
       <li>The result is for one company over {d.days} days. Samsung and SK Hynix behaved similarly in a shorter check.</li>
     </ul>
@@ -67,6 +67,6 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>I dropped the trade. The finding is still useful for my other work in Korean equities. While Seoul is open, a gap between the perpetual and the oracle is a sign that the oracle is stale, and I should not fade the perpetual.</p>
+    <p>I dropped the trade. While Seoul is open, a gap between the perpetual and the reference price is a sign that the reference price is stale, and I should not fade the perpetual.</p>
   </section>
 </Study>

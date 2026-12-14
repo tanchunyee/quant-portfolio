@@ -3,7 +3,7 @@ export const terms = {
   bp: "Basis point: 0.01%.",
   t: "The average return divided by its standard error, with correlated trades grouped together.\nMy usual hurdle is 3.",
   perp: "Perpetual future: tracks the price of an underlying without an expiry date.",
-  oracle: "The external reference price Hyperliquid uses for margin and funding.\nFor US stocks it runs from Sunday 20:00 to Friday 20:00 ET.",
+  reference: "The outside price of the underlying, which Hyperliquid uses for margin and funding.\nFor US stocks it runs from Sunday 20:00 to Friday 20:00 ET.",
   beta: "Sensitivity of a stock’s return to the index return, estimated on trailing returns.",
   residual: "The part of a return left after removing beta times the index return.",
   neutral: "Equal dollar amounts long and short.",

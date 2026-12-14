@@ -26,14 +26,14 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>One chart was enough to motivate the test. Over two weeks the Nvidia basis repeatedly leaves its trailing average and comes back, often within a day.</p>
+    <p>Over two weeks the Nvidia basis repeatedly leaves its trailing average and comes back, often within a day.</p>
     <figure>
       <Path obs values={f0.gap} other={{ values: f0.usual }} min={-45} max={40} ticks={[-40, -20, 0, 20, 40]} tips={f0.gap.map((v, k) => `${hour(k)} UTC\nbasis ${sg(v, 1)} bp\naverage ${sg(f0.usual[k], 1)} bp`)}
         labels={[{ at: 0, text: "23 Feb" }, { at: 96, text: "27 Feb" }, { at: 192, text: "3 Mar" }, { at: f0.gap.length - 1, text: "8 Mar" }]}
         label={`Hourly basis between the Nvidia perpetual and the stock over two weeks, between ${Math.min(...f0.gap)} and ${Math.max(...f0.gap)} bp, returning to its trailing average each time.`} />
       <figcaption><span class="obs">Basis</span> between the perpetual and the stock, hourly, and <span class="usual">its trailing three-day average</span>. I chose this fortnight in 2026 because it had some of the widest dislocations, so a typical one is quieter.</figcaption>
     </figure>
-    <p>In {f0.wide_hours} of these {f0.gap.length} hours the basis was at least 15&nbsp;bp from its average. The chart does not show whether the convergence is large enough to pay for two legs, which is what I tested.</p>
+    <p>In {f0.wide_hours} of these {f0.gap.length} hours the basis was at least 15&nbsp;bp from its average. I tested whether the convergence is large enough to pay for trading two legs.</p>
   </section>
 
   <section id="strategy">
@@ -48,7 +48,7 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 
   <section id="results">
     <h2>Four versions of the backtest</h2>
-    <p>The first version looked excellent. I then replaced its assumptions one at a time with more realistic ones. Each row keeps the changes above it.</p>
+    <p>I replaced the assumptions of the first version one at a time with more realistic ones. Each row keeps the changes above it.</p>
     <table>
       <thead><tr><th>Version</th><th class="num">Trades</th><th class="num">Net return</th><th class="num">Hit rate</th><th class="num">t</th></tr></thead>
       <tbody>{steps.map(([n, r]) => <tr><td>{n}</td><td class="num">{num(r.n)}</td><td class="num">{sg(r.net, 1)} bp</td><td class="num">{pct(r.hit)}</td><td class="num">{neg(r.t.toFixed(1))}</td></tr>)}</tbody>
@@ -59,7 +59,7 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 
   <section id="time">
     <h2>Performance over time</h2>
-    <p>For those {d.cheap} stocks the full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp with t = {d.cheap_all.t}, which would clear my usual hurdle. The average hides a decline.</p>
+    <p>For those {d.cheap} stocks the full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp with t = {d.cheap_all.t}, which clears my usual hurdle. The return declined over the sample.</p>
     <figure>
       <Bars points bars={qs.map((x) => ({ v: x.net, se: 1.96 * x.se, label: q(x.q), tip: `${q(x.q)}\n${sg(x.net, 1)} bp net\n${x.n} trades` }))} min={-5} max={25} ticks={[-5, 0, 5, 10, 15, 20, 25]} unit=" bp" height="16rem"
         label={`Average net return by quarter: ${qs.map((x) => `${q(x.q)} ${x.net} bp`).join(", ")}.`} />
@@ -71,7 +71,7 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
-      <li>The underlying price is the exchange’s <Term k="oracle">oracle</Term>. The executable price at a broker can differ, especially outside regular hours.</li>
+      <li>The underlying price is the exchange’s <Term k="reference">reference price</Term>. The executable price at a broker can differ, especially outside regular hours.</li>
       <li>Costs were measured in October 2026 and applied to the whole sample.</li>
       <li>I selected the {d.cheap} stocks on cost and not on performance, but only after seeing the full universe lose money.</li>
     </ul>
@@ -79,6 +79,6 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>I paused this. At {d.cheap_after.net}&nbsp;bp a trade there is no margin for error in the cost estimate. Correcting one assumption at a time was the more useful exercise, because each of them looked harmless and two of them changed the conclusion.</p>
+    <p>I paused this. At {d.cheap_after.net}&nbsp;bp a trade, a small error in the cost estimate would remove the profit.</p>
   </section>
 </Study>

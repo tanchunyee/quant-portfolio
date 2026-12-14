@@ -18,15 +18,18 @@ const w = 100 / bars.length;
   <div class="labels">{bars.map((b, k) => b.label && <span style={`left:${(k + 0.5) * w}%`}>{b.label}</span>)}</div>
 </div>
 <style>
-  .range { padding-left: 2.9rem; font: 400 0.8125rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .range { padding-left: 3.7rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
   .plot { position: relative; height: 16rem; }
   .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
   .tick.zero { border-color: var(--text); }
   .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
   .c { position: absolute; top: 0; bottom: 0; }
   .c:hover { background: var(--raise); }
+  .c { transition: opacity 160ms; }
+  .plot:has(.c:hover) .c:not(:hover) { opacity: 0.4; }
   .c i { position: absolute; left: calc(50% - 2px); width: 4px; background: var(--obs); }
   .c u { position: absolute; left: 50%; right: 12%; height: 3px; margin-top: -1.5px; background: var(--obs); }
-  .labels { position: relative; height: 1.3rem; margin-top: 0.45rem; }
+  .labels { position: relative; height: 1.3rem; margin-top: 0.75rem; }
   .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  @media (max-width: 40rem) { .range { font-size: 0.8125rem; padding-left: 3rem; } .labels { margin-top: 0.8rem; } }
 </style>

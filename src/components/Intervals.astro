@@ -6,7 +6,7 @@ const { rows, min, max, ticks, label } = Astro.props;
 const x = (v: number) => ((v - min) / (max - min)) * 100;
 const s = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))}`;
 ---
-<div class="iv" role="img" aria-label={label}>
+<div class="iv" role="img" aria-label={label} data-zero={x(0)}>
   {rows.map((r) => (
     <div class="row" data-tip={r.tip}>
       <p>{r.name}<br /><span>{r.note}</span></p>
@@ -14,18 +14,20 @@ const s = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))}`;
         {ticks.map((t) => <em class:list={{ zero: t === 0 }} style={`left:${x(t)}%`}></em>)}
         <u style={`left:${x(r.mean - 1.96 * r.se)}%;width:${x(r.mean + 1.96 * r.se) - x(r.mean - 1.96 * r.se)}%`}></u>
         <i style={`left:${x(r.mean)}%`}></i>
+        <span class="v" style={`left:${x(r.mean)}%`}>{s(r.mean)}</span>
       </div>
-      <p class="v">{s(r.mean)}</p>
     </div>
   ))}
-  <div class="row axis"><p></p><div class="track">{ticks.map((t) => <span style={`left:${x(t)}%`}>{s(t)}{t === ticks.at(-1) ? " bp" : ""}</span>)}</div><p></p></div>
+  <div class="row axis"><p></p><div class="track">{ticks.map((t) => <span style={`left:${x(t)}%`}>{s(t)}{t === ticks.at(-1) ? " bp" : ""}</span>)}</div></div>
 </div>
 <style>
   .iv { font: 400 0.875rem/1.35 var(--figure); font-variant-numeric: tabular-nums; }
-  .row { display: grid; grid-template-columns: 8.2rem 1fr 2.2rem; gap: 0.75rem; align-items: center; min-height: 3.5rem; }
+  .row { display: grid; grid-template-columns: 8.2rem 1fr; gap: 0.75rem; align-items: center; min-height: 3.5rem; }
   .row:not(.axis):hover { background: var(--raise); }
-  .row p span, .axis { color: var(--text-2); font-size: 0.8125rem; }
-  .v { text-align: right; font-weight: 600; }
+  .row { transition: opacity 160ms; }
+  .iv:has(.row:not(.axis):hover) .row:not(.axis, :hover) { opacity: 0.45; }
+  .row p span, .axis { color: var(--axis); font-size: 0.9375rem; font-weight: 500; }
+  .track .v { position: absolute; bottom: calc(50% + 0.5rem); transform: translateX(-50%); padding-inline: 0.2rem; background: var(--ground); color: var(--sim); font-size: 0.9375rem; font-weight: 600; line-height: 1; }
   .track { position: relative; align-self: stretch; }
   .track em { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--rule); }
   .track em.zero { border-color: var(--text); }

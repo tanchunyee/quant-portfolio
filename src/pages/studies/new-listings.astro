@@ -16,13 +16,13 @@ const f0 = first["new-listings"];
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>The rate of new listings made this worth a look. {f0.total} contracts were listed in half a year, with at least two every week.</p>
+    <p>{f0.total} contracts were listed in half a year, with at least two every week.</p>
     <figure>
       <Bars obs bars={f0.weeks.map((w, k) => ({ v: w.n, label: k % 5 === 0 ? date(w.from) : undefined, tip: `Week of ${date(w.from)}\n${w.n} new contracts` }))} min={0} max={10} ticks={[0, 5, 10]} height="13rem" gap={16}
         label={`New contracts listed each week for ${f0.weeks.length} weeks, between ${Math.min(...f0.weeks.map((w) => w.n))} and ${Math.max(...f0.weeks.map((w) => w.n))} a week.`} />
       <figcaption>New perpetuals listed on Hyperliquid each week, from late May to late November 2026.</figcaption>
     </figure>
-    <p>A recurring opportunity is worth preparing for, even if each instance is small. My question was how long the wide spread lasts, and whether that is long enough for a small participant.</p>
+    <p>I measured how long the wide spread lasts, and whether that is long enough for a small participant.</p>
   </section>
 
   <section id="method">
@@ -62,6 +62,6 @@ const f0 = first["new-listings"];
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The opportunity is real and short-lived. To go further I would need quotes and trades from the first second of a listing, and a quoting engine ready before anyone else’s. With about {Math.round(d.per_week)} listings a week and a few hundred dollars shared among all market makers, I left it there.</p>
+    <p>The wide spread lasts about two days. To go further I would need quotes and trades from the first second of a listing, and a quoting engine ready before anyone else’s. With about {Math.round(d.per_week)} listings a week and a few hundred dollars a day shared among all market makers, I did not pursue it.</p>
   </section>
 </Study>

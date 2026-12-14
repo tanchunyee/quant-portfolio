@@ -73,20 +73,20 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
 
   <section id="after">
     <h2>Markouts</h2>
-    <p>To see why, I measured the <Term k="markout">markout</Term> of each fill against the Hyperliquid price. If the flow hitting my quotes were uninformed, the average would be close to zero.</p>
+    <p>I measured the <Term k="markout">markout</Term> of each fill against the Hyperliquid price. If the flow hitting my quotes were uninformed, the average would be close to zero.</p>
     <table>
       <thead><tr><th>Horizon</th><th class="num">Pre-market, {p.trades} trades</th><th class="num">Regular session, {r.trades} trades</th></tr></thead>
       <tbody>{(["10", "30", "60"] as const).map((h) => <tr><td>{h} seconds</td><td class="num">{neg(p.after[h].mean)} ± {p.after[h].se} bp</td><td class="num">{neg(r.after[h].mean)} ± {r.after[h].se} bp</td></tr>)}</tbody>
     </table>
     <p class="small">± one standard error.</p>
-    <p>Markouts were negative in both runs. My quotes were filled mostly when the price was about to move against me. That is adverse selection, and it explains why a high hit rate added up to almost nothing.</p>
-    <p>I also tested different exits. Letting winners run and tightening the stop both did worse on these trades. The loss is decided mostly by which quotes get filled, so changing the exit cannot repair it.</p>
+    <p>Markouts were negative in both runs. My quotes were filled mostly when the price was about to move against me. This adverse selection offset the high hit rate.</p>
+    <p>I also tested different exits. Letting winners run and tightening the stop both did worse on these trades. The result depends mostly on which quotes get filled, not on the exit.</p>
   </section>
 
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
-      <li>The sample is {d.total_trades} round trips on a single day. It is enough to show the markout pattern and too small to estimate P&amp;L.</li>
+      <li>The sample is {d.total_trades} round trips on a single day. It is too small to estimate expected P&amp;L.</li>
       <li>One share at the front of the queue fills more easily than a larger order would.</li>
       <li>My orders go through a retail broker. A professional market maker can cancel much faster when the price starts to move.</li>
     </ul>
@@ -94,6 +94,6 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>At these settings the spread roughly compensates for adverse selection and leaves nothing over. The next version quotes only where the spread is at least 12&nbsp;bp, so that each fill starts with more edge. It had not run at the time of writing.</p>
+    <p>At these settings adverse selection used up roughly the whole spread. The next version quotes only where the spread is at least 12&nbsp;bp, so that each fill starts with more edge. It had not run at the time of writing.</p>
   </section>
 </Study>
