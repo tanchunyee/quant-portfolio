@@ -1,17 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
-import Term from "../components/Term.astro";
 import Bars from "../components/Bars.astro";
 import SinceClose from "../components/SinceClose.astro";
-import WeekendPath from "../components/WeekendPath.astro";
 import live from "../data/live.json";
-import { groups, studies, probeCost } from "../data/studies";
+import { studies, probeCost } from "../data/studies";
 import mm from "../data/market_making.json";
-import { usd, num, date, books, word } from "../data/format";
+import { usd, num, date, books } from "../data/format";
 
-const inGroup = (id: string) => studies.filter((s) => s.group === id);
-const [traded, ...rest] = groups;
-const others = inGroup("questions").length + inGroup("lessons").length;
+const traded = studies.filter((s) => s.group === "traded");
 const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
 ---
 <Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the hypothesis, the backtest, the robustness checks and the live result.`}>
@@ -22,35 +18,13 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
 
   <SinceClose />
 
-  <section class="page overview">
-    <div class="three">
-      <p>This site covers {studies.length} studies from October to December 2026. I traded {word(inGroup("traded").length)} strategies live, and all of them lost money. Three have been stopped or paused, and I am still working on the last.</p>
-      <p>Another {word(inGroup("tested").length)} were backtested only. The other {word(others)} cover market microstructure and research methodology.</p>
-      <p>The next two sections set out the market and how I work. You can also <a href="#traded">go straight to the studies</a>.</p>
-    </div>
-  </section>
-
-  <section class="page" id="background">
-    <h2>Background</h2>
-    <div class="three">
-      <div>
-        <h3>Venue</h3>
-        <p>Most of this research uses Hyperliquid, an on-chain derivatives exchange. It lists <Term k="perp">perpetual futures</Term> on large-cap equities, indices and commodities, and they trade around the clock.</p>
-      </div>
-      <div>
-        <h3>Source of mispricing</h3>
-        <p>While the cash market is open, an external <Term k="oracle">oracle price</Term> anchors each perpetual to its underlying. When the home market is closed, the perpetual is priced by its own order flow, and some of that movement may be noise.</p>
-      </div>
-      <div>
-        <h3>Conventions</h3>
-        <p>Returns are in <Term k="bp">basis points</Term> (bp) and net of costs unless stated otherwise. <Term k="t">T-statistics</Term> group trades that overlap in time, because their returns are correlated. My usual hurdle is t&nbsp;=&nbsp;3.</p>
-      </div>
-    </div>
-    <figure>
-      <h3>Weekend reversal in US equity perpetuals</h3>
-      <WeekendPath />
-      <figcaption>Average cumulative return of the stocks traded in the weekend study, relative to the cross-section and signed so that every weekend move is positive. The run-up is there by construction. The result is the reversal when the oracle resumes at 20:00 ET on Sunday.</figcaption>
-    </figure>
+  <section class="page" id="studies">
+    <h2>Studies</h2>
+    <p class="measure">This site covers {studies.length} studies. 4 were traded live, 6 were backtested, and the other 9 cover market microstructure and research methodology. They are all in the menu.</p>
+    <table class="list">
+      <thead><tr><th>Traded live</th><th>Result</th><th>Status</th></tr></thead>
+      <tbody>{traded.map((s) => <tr><th><a href={`/studies/${s.slug}`}>{s.title}</a></th><td>{s.live}</td><td>{s.decision}</td></tr>)}</tbody>
+    </table>
   </section>
 
   <section class="page" id="method">
@@ -63,45 +37,6 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
       <li><h3>Decide</h3><p>I compare live results with the backtest, then continue, change the rule or stop.</p></li>
     </ol>
   </section>
-
-  <section class="page" id={traded.id}>
-    <h2>{traded.title}</h2>
-    <p class="measure">{traded.about}</p>
-    <ul class="list">
-      {inGroup(traded.id).map((s) => (
-        <li>
-          <div>
-            <h3><a href={`/studies/${s.slug}`}>{s.title}</a></h3>
-            <p>{s.question}</p>
-            <p>{s.answer}</p>
-          </div>
-          <dl>
-            <div><dt>Backtest, net of costs</dt><dd>{s.backtest}</dd></div>
-            <div><dt>Live</dt><dd>{s.live}</dd></div>
-            <div><dt>Decision</dt><dd>{s.decision}</dd></div>
-          </dl>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  {rest.map((g) => (
-    <section class="page group" id={g.id}>
-      <div>
-        <h2>{g.title}</h2>
-        <p>{g.about}</p>
-      </div>
-      <ul>
-        {inGroup(g.id).map((s) => (
-          <li>
-            <h3><a href={`/studies/${s.slug}`}>{s.title}</a></h3>
-            <p class="q">{s.question}</p>
-            <p>{s.answer}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
 
   <section class="page" id="live">
     <h2>Live results</h2>
@@ -134,49 +69,34 @@ const count = (b: string) => live.sessions.filter((x) => x.book === b).length;
   h1 { font-size: clamp(2.4rem, 5.3vw, 4.25rem); }
   .top { padding-top: clamp(1.5rem, 5vw, 4rem); }
   .lede { font-size: clamp(1.25rem, 1.7vw, 1.35rem); line-height: 1.4; margin-top: clamp(1rem, 2vw, 1.5rem); }
-  section.overview { padding-top: 2.5rem; }
   section:not(.top) { padding-block: clamp(3rem, 5vw, 4.5rem); position: relative; }
-  section:not(.top, .overview)::before { content: ""; position: absolute; top: 0; left: clamp(1.25rem, 4vw, 4rem); right: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
+  section:not(.top)::before { content: ""; position: absolute; top: 0; left: clamp(1.25rem, 4vw, 4rem); right: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
   h2 + * { margin-top: 1.4rem; }
   h3 { font: 600 1.0625rem/1.3 var(--figure); letter-spacing: 0; }
   h3 + p { margin-top: 0.45rem; }
   .measure { max-width: 43rem; }
-  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 3rem; }
-  #background figure { margin-top: 3.5rem; }
-  #background figure h3 { margin-bottom: 0.8rem; }
   .steps { list-style: none; padding: 0; counter-reset: s; max-width: 58rem; }
   .steps li { counter-increment: s; display: grid; grid-template-columns: 2rem 13rem minmax(0, 1fr); gap: 0.2rem 1rem; padding-block: 1rem; border-top: 1px solid var(--rule); align-items: baseline; }
   .steps li::before { content: counter(s); font: 600 1.0625rem/1.3 var(--figure); color: var(--text-2); }
   .steps p { margin: 0; }
-  .list { list-style: none; padding: 0; margin-top: 2rem; }
-  .list li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.2rem 4.5rem; padding-block: 2rem; border-top: 1px solid var(--rule); }
-  .list h3 { font: 500 clamp(1.4rem, 2.4vw, 1.75rem)/1.15 var(--prose); letter-spacing: -0.014em; }
-  .list p { margin-top: 0.7rem; }
-  .list h3 + p { color: var(--text-2); }
-  .group { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.6rem 4rem; }
-  .group h2 { font-size: clamp(1.6rem, 2.6vw, 2rem); }
-  .group h2 + p { margin-top: 0.8rem; color: var(--text-2); font-size: 1.0625rem; }
-  .group ul { list-style: none; padding: 0; }
-  .group li { padding-block: 1.3rem; border-top: 1px solid var(--rule); }
-  .group li:first-child { border: 0; padding-top: 0.2rem; }
-  .group li:last-child { padding-bottom: 0; }
-  .group h3 { font: 500 1.375rem/1.2 var(--prose); letter-spacing: -0.01em; }
-  .group li p { margin-top: 0.5rem; }
-  .group .q { color: var(--text-2); }
-  dl { margin: 0.2rem 0 0; font: 400 0.9375rem/1.4 var(--figure); }
-  dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding-block: 0.5rem; border-bottom: 1px solid var(--rule); }
-  dl div:first-child { padding-top: 0.2rem; }
-  dl div:last-child { border: 0; }
-  dt { color: var(--text-2); }
-  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .list { margin-top: 2rem; max-width: 58rem; }
+  .list tbody th { width: 46%; padding-block: 0.95rem; font: 500 1.25rem/1.25 var(--prose); letter-spacing: -0.01em; }
+  .list td { padding-block: 0.95rem; vertical-align: baseline; }
   .livegrid { display: grid; grid-template-columns: 5fr 6fr; gap: 2rem 4.5rem; }
   .livegrid p + p { margin-top: 0.9rem; }
   .livegrid table { margin-top: 1.4rem; }
   .livegrid tr:last-child td { border-bottom: 0; font-weight: 600; }
   @media (max-width: 64rem) { section:not(.top) { scroll-margin-top: 2rem; } }
   @media (max-width: 56rem) {
-    .three, .livegrid, .list li, .group { grid-template-columns: minmax(0, 1fr); }
+    .livegrid { grid-template-columns: minmax(0, 1fr); }
     .steps li { grid-template-columns: 1.4rem minmax(0, 1fr); }
     .steps p { grid-column: 2; }
+  }
+  @media (max-width: 40rem) {
+    .list thead { display: none; }
+    .list tr { display: block; padding-block: 1rem; border-top: 1px solid var(--rule); }
+    .list :is(tbody th, td) { display: block; width: auto; padding: 0; border: 0; }
+    .list td { margin-top: 0.35rem; }
+    .list td:last-child { color: var(--text-2); }
   }
 </style>

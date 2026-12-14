@@ -55,6 +55,11 @@ test("straight quotes become curly", () => {
   assert.equal(curl(`" more`, false), "” more");
 });
 
+test("emptying a paragraph removes it, and only it", async () => {
+  const out = await edit("I ran", () => [" "]);
+  assert.ok(out.includes('<section id="start">\n</section>'), out);
+});
+
 test("an empty text and a stale page are refused", async () => {
   await assert.rejects(edit("Tests", () => ["  "]), /empty/);
   const u = await pick("Tests");

@@ -3,7 +3,7 @@
 Static site built with Astro. It has no backend. The only external connection is the live chart on the home page.
 
 - `npm install`, then `npm run dev` for a local preview or `npm run build` for `dist/`.
-- `npm run edit` opens the same local preview with a text editor on it. Click any text, type, and press Enter to save it to its source file, or Escape to cancel. Shaded parts come from the research data and can't be typed over. Click a dotted term to change its hover text as well. Menu links still work as links, so hold Option and click to rename one. The editor is in `text-editor/`, runs only on your own computer, and is never in the built site. Commit and push to publish the changes.
+- `npm run edit` opens the same local preview with a text editor on it. Click any text, type, and press Enter to save it to its source file, or Escape to cancel. Empty a paragraph and save to delete it. Shaded parts come from the research data and can't be typed over. Click a dotted term to change its hover text as well. Menu links still work as links, so hold Option and click to rename one. The editor is in `text-editor/`, runs only on your own computer, and is never in the built site. Commit and push to publish the changes.
 - `src/data/studies.ts` lists every study with its group, menu name, question, finding and summary figures. The menu, the home page and the study layout all read it. To add a study, add an entry there and a page with the same slug in `src/pages/studies/`.
 - `src/components/Nav.astro` is the menu on the left. It nests the sections of the open study under its name.
 - `src/layouts/Study.astro` is the format every study shares.

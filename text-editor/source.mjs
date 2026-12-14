@@ -60,7 +60,7 @@ export async function units(file, text) {
       if (id) ctx = { ...ctx, section: id };
       if (!ctx.inside && n.closingElement && n.children.some((c) => c.type === "JSXText" && /\p{L}/u.test(decode(c.raw)))) {
         const nodes = contents(n);
-        add("html", n.openingElement.end, n.closingElement.start, nodes, { tag, loc: place(at(n.openingElement.end)), section: tag === "h2" ? ctx.section : undefined });
+        add("html", n.openingElement.end, n.closingElement.start, nodes, { tag, outer: /^(p|li)$/.test(tag) ? [at(n.start), at(n.end)] : undefined, loc: place(at(n.openingElement.end)), section: tag === "h2" ? ctx.section : undefined });
         ctx = { ...ctx, inside: true };
       }
     }
@@ -141,16 +141,24 @@ export function compose(unit, parts) {
   return before + body + after;
 }
 
+const blank = (parts) => parts.every((p) => (typeof p === "string" ? !p.trim() : p.parts && blank(p.parts)));
+
 /** Replace units in one file. Parses the result and checks that nothing outside the edited text moved. */
 export async function apply(file, text, edits) {
   const list = await units(file, text);
   const jobs = edits.map(({ id, raw, parts }) => {
     const unit = list.find((u) => u.id === id);
     if (!unit || unit.raw !== raw) throw Object.assign(new Error("The file has changed since this page loaded. Reload the page and try again."), { stale: true });
-    return { unit, next: compose(unit, parts) };
+    if (unit.outer && blank(parts)) { // an emptied paragraph goes, with the line it was on
+      let [start, end] = unit.outer;
+      const before = text.slice(0, start).match(/\n[ \t]*$/), after = /^[ \t]*(?=\n)/.exec(text.slice(end));
+      if (before && after) { start = before.index; end += after[0].length; }
+      return { unit, start, end, next: "" };
+    }
+    return { unit, start: unit.start, end: unit.end, next: compose(unit, parts) };
   }).sort((a, b) => b.unit.start - a.unit.start);
   let out = text;
-  for (const { unit, next } of jobs) out = out.slice(0, unit.start) + next + out.slice(unit.end);
+  for (const { start, end, next } of jobs) out = out.slice(0, start) + next + out.slice(end);
   const redone = await units(file, out).catch(() => { throw new Error("That text would break the page, so it was not saved."); });
   const touched = (u) => jobs.some((j) => j.unit.kind !== "html" ? j.unit === u : u.start >= j.unit.start && u.end <= j.unit.end);
   const rest = list.filter((u) => !touched(u)).map((u) => plain(u.nodes));

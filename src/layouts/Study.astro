@@ -12,7 +12,7 @@ const facts = [["Market", s.market], ["Data", s.data], [s.measure ?? "Backtest, 
 ---
 <Base title={`${s.title}, by Tan Chun Yee`} description={s.answer} sections={sections}>
   <article class="page">
-    <p class="crumb"><a href={`/#${group.id}`}>{group.title}</a> <span>{peers.indexOf(s) + 1} of {peers.length}</span></p>
+    <p class="crumb"><span>{group.title}</span> <span>{peers.indexOf(s) + 1} of {peers.length}</span></p>
     <h1>{s.title}</h1>
     <div class="summary">
       <div>
