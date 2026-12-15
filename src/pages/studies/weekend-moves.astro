@@ -11,7 +11,7 @@ import Candles from "../../components/Candles.astro";
 import examples from "../../data/examples.json";
 import r from "../../data/reopen.json";
 import live from "../../data/live.json";
-import { sg, usd, num, pct, date, long } from "../../data/format";
+import { sg, usd, num, pct, date } from "../../data/format";
 
 const bp = (v: number) => Math.round(v);
 const e = r.example, path = examples.nvidia;
@@ -40,7 +40,7 @@ const f0 = first["weekend-moves"];
 const avg = f0.bins.map((b) => ({ x: b.x, mean: b.mean, se: b.se, tip: `${b.n} stocks moved ${sg(b.x / 100, 1)}% on average over the weekend\nthen ${sg(b.mean / 100, 2)}% in the next hour` }));
 const up = f0.bins[5], down = f0.bins[1];
 ---
-<Study slug="weekend-moves" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["method", "Methodology"], ["results", "Results"], ["decay", "Alpha decay"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="weekend-moves" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["results", "Results"], ["decay", "Alpha decay"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Hyperliquid lists <Term k="perp">perpetual futures</Term> on US equities that trade around the clock, including at weekends when the cash market is shut.</p>
@@ -96,16 +96,6 @@ const up = f0.bins[5], down = f0.bins[1];
         <tr><th>Net return after {bp(e.cost_bp)}&nbsp;bp of costs</th><td class="num"><strong>{sg(e.net_bp)}&nbsp;bp</strong></td></tr>
       </tbody>
     </table>
-  </section>
-
-  <section id="method">
-    <h2>Methodology</h2>
-    <p>The sample is hourly prices for {r.stocks} stocks over {r.test.n_periods} weekends, from {long(r.first)} to {long(r.last)} 2026. Three choices guard against an inflated result:</p>
-    <ul>
-      <li>The signal uses the 19:00 price and entry is at 20:00. If both used the same price, a single bad print would create a false signal and then a false profit.</li>
-      <li>Each side pays the exchange fee and <Term k="halfspread">half the spread</Term>, measured from order books I recorded. The round trip averages {bp(r.cost_bp)}&nbsp;bp.</li>
-      <li>Returns within a weekend are correlated, so the <Term k="t">t-statistic</Term> is computed on {r.test.n_periods} weekends and not on {r.test.n_trades} trades.</li>
-    </ul>
   </section>
 
   <section id="results">
