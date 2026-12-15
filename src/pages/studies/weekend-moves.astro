@@ -75,11 +75,11 @@ const up = f0.bins[5], down = f0.bins[1];
     <h2>Example</h2>
     <p>Nvidia on the weekend of 21 August. Its return is close to the strategy average.</p>
     <figure>
-      <Candles candles={path.candles} name="Nvidia" line={{ values: path.index, name: "Nasdaq-100" }} nameAt={27} min={-1.5} max={2.5} ticks={[-1, 0, 1, 2]} trade={[48, 49]} tradeText={`Short at $${e.px[2].toFixed(2)}, cover at $${e.px[3].toFixed(2)}`}
+      <Candles candles={path.candles} name="Nvidia" line={{ values: path.index, name: "XYZ100" }} nameAt={27} min={-1.5} max={2.5} ticks={[-1, 0, 1, 2]} trade={[48, 49]} tradeText={`Short at $${e.px[2].toFixed(2)}, cover at $${e.px[3].toFixed(2)}`}
         tips={path.candles.map(([o, hi, lo, c], h) => `${clock(h)} to ${clock(h + 1).split(" ")[1]} ET\nNvidia ${sg(o, 1)}% to ${sg(c, 1)}%\nrange ${sg(lo, 1)}% to ${sg(hi, 1)}%\nNasdaq-100 ${sg(path.index[h + 1], 1)}%`)}
         labels={[{ at: 0, text: "Fri 20:00" }, { at: 24, text: "Sat 20:00" }, { at: 48, text: "Sun 20:00" }, { at: 60, text: "Mon 08:00" }]}
         label={`Hourly candles of the Nvidia perpetual and a line for the Nasdaq-100 over the weekend of 21 August. Nvidia is up ${pc(e.move_bp)} by 19:00 on Sunday while the index is down ${pc(e.index_bp)}, and Nvidia falls during the trade.`} />
-      <figcaption>Hourly candles of the Nvidia perpetual since Friday 20:00 ET, hollow when the price rose and solid when it fell, with the Nasdaq-100 as a line. The index has no price at weekends, so the line is the perpetual that tracks it on Hyperliquid, listed as XYZ100. The shaded hour is the trade.</figcaption>
+      <figcaption>Hourly candles of the Nvidia perpetual since Friday 20:00 ET, hollow when the price rose and solid when it fell, with the XYZ100 as a line.</figcaption>
     </figure>
     <table>
       <tbody>

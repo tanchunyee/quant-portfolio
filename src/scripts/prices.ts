@@ -1,6 +1,6 @@
 // History and live prices for a set of perpetuals, straight from Hyperliquid's public API.
 export const NAMES: Record<string, string> = {
-  NVDA: "Nvidia", TSLA: "Tesla", AAPL: "Apple", MSFT: "Microsoft", AMZN: "Amazon", GOOGL: "Alphabet", META: "Meta", AMD: "AMD", INTC: "Intel", MU: "Micron",
+  NVDA: "NVDA", TSLA: "Tesla", AAPL: "Apple", MSFT: "Microsoft", AMZN: "Amazon", GOOGL: "Alphabet", META: "Meta", AMD: "AMD", INTC: "Intel", MU: "Micron",
   AVGO: "Broadcom", ORCL: "Oracle", NFLX: "Netflix", PLTR: "Palantir", COIN: "Coinbase", MRVL: "Marvell", HOOD: "Robinhood", COST: "Costco", CRCL: "Circle", NET: "Cloudflare",
 };
 export type Point = [time: number, change: number]; // change since the close, in percent
