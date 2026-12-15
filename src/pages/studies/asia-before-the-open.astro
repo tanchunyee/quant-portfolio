@@ -2,6 +2,7 @@
 import Study from "../../layouts/Study.astro";
 import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
+import Tex from "../../components/Tex.astro";
 import Bars from "../../components/Bars.astro";
 import Scatter from "../../components/Scatter.astro";
 import Intervals from "../../components/Intervals.astro";
@@ -66,11 +67,13 @@ const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits
     <p>One rule covers all ten stocks. For Korea and Japan, in local time:</p>
     <ol>
       <li>At 07:00, take each stock’s return since 16:00 the previous day.</li>
-      <li>Strip out the market component, which is the stock’s <Term k="beta">beta</Term> times the overnight return of a perpetual on the local index.</li>
-      <li>At 08:00, short any stock whose residual is at least 100&nbsp;<Term k="bp">bp</Term> and buy any at −100&nbsp;bp or below. Pre-open orders and pre-market trading start in the home market around then.</li>
+      <li>Normalise it against the market to get the stock-specific component of the overnight move:
+        <Tex display tex={String.raw`\varepsilon_i = r_i - \beta_i \, r_{\text{index}}`} />
+        where <Tex tex={String.raw`r_i`} /> is the stock’s overnight return, <Tex tex={String.raw`\beta_i`} /> its <Term k="beta">beta</Term>, and <Tex tex={String.raw`r_{\text{index}}`} /> the overnight return of the Hyperliquid perpetual on the home index: KR200, which tracks the KOSPI 200, for Korea, and JP225, which tracks the Nikkei 225, for Japan.</li>
+      <li>At 08:00, short any stock with <Tex tex={String.raw`\varepsilon_i \ge 100`} />&nbsp;<Term k="bp">bp</Term> and buy any with <Tex tex={String.raw`\varepsilon_i \le -100`} />&nbsp;bp. Pre-open orders and pre-market trading start in the home market around then.</li>
       <li>Exit at 09:00, after one hour, at the cash open.</li>
     </ol>
-    <p>Chinese and Hong Kong stocks are traded from 09:00 to 10:00 Hong Kong time. Their cash market opens at 09:30, so these positions are held through the open. Their beta is to the Nasdaq-100 perpetual, because no local index perpetual was available.</p>
+    <p>Chinese and Hong Kong stocks are traded from 09:00 to 10:00 Hong Kong time. Their cash market opens at 09:30, so these positions are held through the open. Their beta is to XYZ100, the Nasdaq-100 perpetual, because no local index perpetual was available.</p>
   </section>
 
   <section id="example">
