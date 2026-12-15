@@ -14,7 +14,8 @@
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource/stix-two-text": "^5.3.1",
     "animejs": "^5.0.1",
-    "astro": "^7.5.1"
+    "astro": "^7.5.1",
+    "katex": "^0.19.1"
   },
   "private": true,
   "devDependencies": {

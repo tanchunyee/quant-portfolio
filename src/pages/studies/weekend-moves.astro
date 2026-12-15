@@ -3,6 +3,7 @@ import Study from "../../layouts/Study.astro";
 import Scatter from "../../components/Scatter.astro";
 import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
+import Tex from "../../components/Tex.astro";
 import Bars from "../../components/Bars.astro";
 import Checks from "../../components/Checks.astro";
 import WeekendPath from "../../components/WeekendPath.astro";
@@ -61,8 +62,10 @@ const up = f0.bins[5], down = f0.bins[1];
     <h2>Strategy</h2>
     <ol>
       <li>At 19:00 ET on Sunday, take each stock’s return since 20:00 ET on Friday.</li>
-      <li>Remove the part of that return the market explains. The Nasdaq-100 has no price at weekends, so the market return is the weekend return of XYZ100, a Hyperliquid perpetual that tracks it. Each stock’s <Term k="beta">beta</Term> to XYZ100 is estimated from 60 days of hourly returns up to Friday’s close. The stock’s return minus beta times the XYZ100 return is its <Term k="residual">residual</Term>, the stock-specific part of the weekend move.</li>
-      <li>Subtract that weekend’s average residual across all stocks, so each stock is measured against the others rather than against zero. At 20:00, short any stock at least 50&nbsp;<Term k="bp">bp</Term> above the average and buy any at least 50&nbsp;bp below it.</li>
+      <li>Normalise it against the market to get the stock-specific component of the weekend move:
+        <Tex display tex={String.raw`\varepsilon_i = r_i - \beta_i \, r_{\text{XYZ100}}`} />
+        where <Tex tex={String.raw`r_i`} /> is the stock’s weekend return, <Tex tex={String.raw`\beta_i`} /> its <Term k="beta">beta</Term>, and <Tex tex={String.raw`r_{\text{XYZ100}}`} /> the weekend return of XYZ100, the Hyperliquid perpetual that tracks the Nasdaq-100.</li>
+      <li>Rank against other stocks. At 20:00, short any stock at least 50&nbsp;<Term k="bp">bp</Term> above the average move and buy any at least 50&nbsp;bp below it.</li>
       <li>Exit at 21:00, after one hour.</li>
     </ol>
     <p>The live version was <Term k="neutral">dollar-neutral</Term>, to limit market exposure.</p>
