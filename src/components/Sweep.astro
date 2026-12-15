@@ -1,5 +1,5 @@
 ---
-// One burst of selling that crosses the spread: the broker's bid and ask, fair value, every trade, and my two orders.
+// One burst of selling that crosses the spread: the broker's bid and ask, the price range it swept, and my two orders.
 interface Props {
   d: { quotes: number[][]; fair: number[][]; bid: number[][]; offer: number[][]; hit: number[][]; trades: number[][]; sold: number[][]; shares: number; high: number; low: number; buy: number; sell: number };
   min: number; max: number; ticks: number[]; label: string;
@@ -19,9 +19,8 @@ const seconds = Array.from({ length: t1 - t0 + 1 }, (_, k) => t0 + k);
 const when = (t: number) => (t === 0 ? "The burst" : `${Math.abs(t)} ${Math.abs(t) === 1 ? "second" : "seconds"} ${t < 0 ? "before" : "after"}`);
 const tip = (t: number) => {
   const [, b, a] = at(d.quotes, t), mine = t < 0 ? `My bid ${usd(at(d.bid, t)[1])}` : t > 0 && t <= d.offer.at(-1)![0] ? `My offer ${usd(at(d.offer, t)[1])}` : "";
-  return t === 0 ? `${count(d.shares)} shares sold\nfrom ${usd(d.high)} down to ${usd(d.low)}` : [when(t), `Ask ${usd(a)}`, `Fair value ${usd(at(d.fair, t)[1])}`, `Bid ${usd(b)}`, mine].filter(Boolean).join("\n");
+  return t === 0 ? `${count(d.shares)} shares sold\nfrom ${usd(d.high)} down to ${usd(d.low)}` : [when(t), `Ask ${usd(a)}`, `Bid ${usd(b)}`, mine].filter(Boolean).join("\n");
 };
-const dot = (n: number) => Math.min(15, 4 + Math.sqrt(n) * 0.4);
 const last = d.sold.at(-1)!;
 ---
 <div class="sweep" role="img" aria-label={label} data-hit={x(0)}>
@@ -30,17 +29,12 @@ const last = d.sold.at(-1)!;
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <polygon points={`${steps(ask, t1)} ${back}`} />
       <polyline points={steps(ask, t1)} /><polyline points={steps(bid, t1)} />
-      <polyline class="fair" points={d.fair.map(([t, v]) => `${x(t)},${y(v)}`).join(" ")} />
       <polyline class="mine" points={steps(d.bid, 0)} /><polyline class="mine" points={steps(d.offer.slice(1), last[0])} />
     </svg>
-    {d.trades.map(([t, p, n]) => <i class="t" data-x={x(t)} style={`left:${x(t)}%;top:${y(p)}%;width:${dot(n)}px;height:${dot(n)}px`}></i>)}
-    <div class="hit" style={`left:${x(0)}%;top:${y(d.high)}%;height:${y(d.low) - y(d.high)}%`}>
-      {d.hit.map(([p, n]) => <i class="t" style={`left:50%;top:${((d.high - p) / (d.high - d.low)) * 100}%;width:${dot(n)}px;height:${dot(n)}px`}></i>)}
-    </div>
+    <div class="hit" style={`left:${x(0)}%;top:${y(d.high)}%;height:${y(d.low) - y(d.high)}%`}></div>
     <u class="stem burst" style={`left:${x(0)}%;top:0;height:${y(d.high)}%`}></u>
     <span class="note burst" style={`left:${x(0)}%`}>{count(d.shares)} shares sold at once</span>
     <span class="name up" style={`left:${x(28)}%;top:${y(at(ask, 28)[1])}%`}>Ask</span>
-    <span class="name down white" style={`left:${x(28)}%;top:${y(at(d.fair, 28)[1])}%`}>Fair value</span>
     <span class="name down" style={`left:${x(28)}%;top:${y(at(bid, 28)[1])}%`}>Bid</span>
     <span class="name down cyan" style={`left:${x(-14)}%;top:${y(at(d.bid, -14)[1])}%`}>My bid</span>
     <span class="name down cyan" style={`left:${x(12)}%;top:${y(at(d.offer, 12)[1])}%`}>My offer</span>
@@ -61,9 +55,7 @@ const last = d.sold.at(-1)!;
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   polygon { fill: color-mix(in srgb, var(--obs) 9%, transparent); }
   polyline { fill: none; stroke: var(--obs); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
-  polyline.fair { stroke: var(--text); stroke-width: 1.75px; stroke-linejoin: round; }
   polyline.mine { stroke: var(--sim); stroke-width: 2.25px; stroke-dasharray: 6 4; }
-  .t { position: absolute; transform: translate(-50%, -50%); background: var(--obs); border-radius: 50%; }
   .hit { position: absolute; width: 3px; margin-left: -1.5px; background: var(--obs); }
   .me { position: absolute; width: 13px; height: 13px; transform: translate(-50%, -50%); background: var(--ground); border: 2.5px solid var(--sim); pointer-events: none; }
   .note { position: absolute; pointer-events: none; }
@@ -74,7 +66,6 @@ const last = d.sold.at(-1)!;
   .name { position: absolute; color: var(--obs); font-weight: 600; white-space: nowrap; }
   .name.up { transform: translate(-50%, calc(-100% - 0.25rem)); }
   .name.down { transform: translate(-50%, 0.25rem); }
-  .name.white { color: var(--text); }
   .name.cyan { color: var(--sim); }
   b { position: absolute; top: 0; bottom: 0; }
   b:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
