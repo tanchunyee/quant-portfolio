@@ -26,32 +26,32 @@ const hist = Array.from({ length: (hi - lo) / w }, (_, k) => {
   return { v: n, label: a % 15 === 0 ? neg(a) : undefined, tip: `${neg(a)} to ${neg(a + w)} bp\n${n} ${n === 1 ? "fill" : "fills"}` };
 });
 const f0 = first["simulated-fills"];
-const line0 = f0.gap.map((v, k) => (f0.minutes[k] === 0 ? f0.trade : v));
-const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs(m) === 1 ? "minute" : "minutes"} ${m < 0 ? "before" : "after"}`);
+const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs(m) === 1 ? "minute" : "minutes"} ${m < 0 ? "before" : "after"}`);
 ---
-<Study slug="simulated-fills" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["simulation", "Simulation"], ["problem", "The fill assumption"], ["test", "Live test"], ["filled", "Fill rate"], ["edge", "Edge at the fill"], ["stop", "The kill switch on 9 December"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="simulated-fills" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["simulation", "Simulation"], ["problem", "The fill assumption"], ["filled", "Fill rate"], ["edge", "Edge at the fill"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>US equities trade pre-market, post-market and overnight with a fraction of the liquidity of the regular session. A single large order can push the price well away from fair value for a short time.</p>
+    <p>US equities trade pre-market, post-market and overnight with a fraction of the liquidity of the regular session. A single large order can push the price well away from where the stock trades elsewhere, for a short time.</p>
     <p>A resting limit order can capture that dislocation, but a backtest has to assume when it would have filled. This study tests that assumption with real orders.</p>
   </section>
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>I recorded a US broker’s extended-hours trades and quotes for a week and isolated prints at least 75&nbsp;<Term k="bp">bp</Term> from fair value. Typically the price was close to fair value before the print and back there within a minute.</p>
+    <p>I recorded a US broker’s extended-hours trades and quotes for a week, together with each stock’s <Term k="perp">perpetual</Term> on Hyperliquid, which trades around the clock with a tighter spread. I picked out trades at least 75&nbsp;<Term k="bp">bp</Term> from the perpetual’s price, at moments when the stock’s quote had been in line with it a minute earlier.</p>
     <figure>
-      <Path obs values={line0} min={-20} max={100} ticks={[0, 25, 50, 75, 100]} tips={line0.map((v, k) => `${when0(f0.minutes[k])}\n${Math.abs(Math.round(v))} bp from fair value`)}
+      <Path obs values={f0.stock} other={{ values: f0.perp, name: "Perpetual" }} name="Stock" nameAt={30} min={-20} max={100} ticks={[0, 25, 50, 75, 100]}
+        tips={f0.stock.map((v, k) => `${when0(f0.minutes[k])}\n${f0.minutes[k] === 0 ? "Trade" : "Stock"} ${neg(Math.round(v))} bp\nPerpetual ${neg(Math.round(f0.perp[k]))} bp`)}
         labels={[{ at: 0, text: "−10 min" }, { at: 10, text: "Trade" }, { at: 25, text: "+15 min" }, { at: 40, text: "+30 min" }]}
-        label={`Median distance of the price from fair value, from ten minutes before an outsized print to thirty minutes after. It is near zero before the trade, ${f0.trade} bp at the print and near zero a minute later.`} />
-      <figcaption>Median of {f0.events} such prints in {f0.stocks} stocks, October 2026. At time zero the line shows the trade price, and elsewhere the broker’s mid. Fair value is derived from the stock’s perpetual on Hyperliquid.</figcaption>
+        label={`Median price of the stock and of its perpetual from ten minutes before an outsized trade to thirty minutes after, in bp from the perpetual’s price just before the trade. The two are level before, the trade is ${Math.round(f0.print)} bp away, and a minute later the stock is back close to the perpetual, which has moved about ${Math.round(f0.perp_5)} bp the same way within five minutes.`} />
+      <figcaption>Median of {f0.events} trades in {f0.stocks} stocks, 14 to 21 October 2026, each signed so that the trade’s direction is up. At time zero the stock line shows the trade price, and elsewhere the broker’s mid. Only trades that the broker’s own order book reached within five seconds are included.</figcaption>
     </figure>
-    <p>The median print was {Math.round(f0.trade)}&nbsp;bp away from fair value, and that distance is the gross edge of whoever provided the liquidity. Individual cases are noisier. Five minutes after the print, {pct(f0.near["5"])} of them were within 25&nbsp;bp of fair value.</p>
+    <p>The median trade was {Math.round(f0.print)}&nbsp;bp from the perpetual. A minute later, {pct(f0.near["1"])} of the stocks were back within 25&nbsp;bp of their perpetual. Five minutes after the trade, the perpetual itself had moved about {Math.round(f0.perp_5)}&nbsp;bp in the same direction, so part of each move was real. The rest was a temporary dislocation that a resting order on the other side could have captured.</p>
   </section>
 
   <section id="strategy">
     <h2>Strategy</h2>
     <ol>
-      <li>Derive a fair value for each US stock from its <Term k="perp">perpetual</Term> on Hyperliquid, which trades around the clock with a tighter spread in these sessions.</li>
+      <li>Take the perpetual’s mid as the fair value of each stock, adjusted by the median gap between the stock and the perpetual over the previous 30 minutes.</li>
       <li>Rest a bid 75&nbsp;bp below fair value or an offer 75&nbsp;bp above it, and reprice as fair value moves.</li>
       <li>On a fill, <Term k="hedge">hedge</Term> immediately on Hyperliquid, which leaves little market risk.</li>
       <li>Unwind both legs as the stock returns to fair value.</li>
@@ -97,16 +97,9 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
     <p>Every P&amp;L figure above depends on this assumption, and recorded data cannot validate it.</p>
   </section>
 
-  <section id="test">
-    <h2>Live test</h2>
-    <p>I rested one-share limit orders in up to 12 stocks and logged every <Term k="through">trade-through</Term> of my price. The pass criterion was set in advance: at least 30 trade-throughs, with most of them filled. A kill switch would stop the test at a $60 loss.</p>
-    <p>A trade-through counted only if my broker’s own order book showed that the price had reached my order. This favours the simulator, because it excludes prints on venues my order could not have reached.</p>
-    <p>I started 75&nbsp;bp from fair value and tightened to 40&nbsp;bp after the first morning, because collecting 30 cases at 75&nbsp;bp would have taken weeks. Over two and a half days the program placed {num(probe.orders)} orders and repriced them {num(probe.replaces)} times.</p>
-  </section>
-
   <section id="filled">
     <h2>Fill rate</h2>
-    <p>The market traded through {probe.through} of my orders. The simulator would have filled all {probe.through}. In practice {probe.filled} filled within five seconds.</p>
+    <p>I rested real one-share limit orders in up to 12 stocks for two and a half days, mostly 40&nbsp;bp from fair value, and logged every <Term k="through">trade-through</Term> of my price that my broker’s own order book confirmed. The market traded through {probe.through} of them. The simulator would have filled all {probe.through}. In practice {probe.filled} filled within five seconds.</p>
     <figure>
       <Orders />
       <figcaption>Each bar is one order that was traded through. <span class="real">Filled in the market</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>
@@ -118,7 +111,7 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
         </table></div>
       </details>
     </figure>
-    <p>That is a fill rate of {pct(probe.filled / probe.through)}, with a 95% confidence interval of {Math.round(probe.ci[0] * 100)}% to {pct(probe.ci[1])}. It fails the criterion I had set. Extending the window from five seconds to an hour only raises the count to {probe.grace["3600"]}.</p>
+    <p>That is a fill rate of {pct(probe.filled / probe.through)}, with a 95% confidence interval of {Math.round(probe.ci[0] * 100)}% to {pct(probe.ci[1])}. It fails the criterion I had set in advance, at least 30 trade-throughs with most of them filled. Extending the window from five seconds to an hour only raises the count to {probe.grace["3600"]}.</p>
     <table>
       <thead><tr><th>Session</th><th class="num">Trade-throughs</th><th class="num">Filled</th><th class="num">Fill rate</th><th class="num">95% CI</th></tr></thead>
       <tbody>{groups.map((g) => <tr><td>{g.name}</td><td class="num">{g.through}</td><td class="num">{g.filled}</td><td class="num">{pct(g.filled / g.through)}</td><td class="num">{Math.round(g.ci[0] * 100)}–{pct(g.ci[1])}</td></tr>)}</tbody>
@@ -137,16 +130,6 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
     </figure>
     <p>This is <Term k="adverse">adverse selection</Term>. A resting order is most likely to fill just after its price has become stale.</p>
     <p>Hedge slippage cost another {Math.round(probe.hedge_slip_mean)}&nbsp;bp on average. Commission came to {Math.round(probe.commission_bp)}&nbsp;bp, because my broker’s $0.99 minimum per order weighs heavily on one share. Larger orders would dilute the commission but leave the fill rate as it is.</p>
-  </section>
-
-  <section id="stop">
-    <h2>The kill switch on 9 December</h2>
-    <p>The market sold off at 16:40 ET and seven of my bids filled within {probe.burst_span_s} seconds. Four of the hedges failed to execute, the loss breached the $60 limit, and the kill switch stopped the program.</p>
-    <table>
-      <thead><tr><th>Time</th><th>Stock</th><th class="num">Edge at the fill</th></tr></thead>
-      <tbody>{probe.burst.map((b) => <tr><td>{b.t}</td><td>{b.sym}</td><td class="num">{neg(b.edge_bp.toFixed(1))} bp</td></tr>)}</tbody>
-    </table>
-    <p>A dislocation in one stock tends to revert. In a market-wide move, every order on one side fills together and there may be no reversion.</p>
   </section>
 
   <section id="limits">
