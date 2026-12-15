@@ -47,18 +47,17 @@ const traded = studies.filter((s) => s.group === "traded");
   h1 { font-size: clamp(2.4rem, 5.3vw, 4.25rem); }
   .top { padding-top: clamp(1.5rem, 5vw, 4rem); }
   .lede { font-size: clamp(1.25rem, 1.7vw, 1.35rem); line-height: 1.4; margin-top: clamp(1rem, 2vw, 1.5rem); }
-  .venue { max-width: 58rem; margin-top: 1rem; color: var(--text-2); }
+  .venue { margin-top: 1rem; color: var(--text-2); }
   .measure + .measure { margin-top: 0.9rem; }
   section:not(.top) { padding-block: clamp(3rem, 5vw, 4.5rem); position: relative; }
-  section:not(.top)::before { content: ""; position: absolute; top: 0; left: clamp(1.25rem, 4vw, 4rem); right: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
+  section:not(.top)::before { content: ""; position: absolute; top: 0; left: var(--pad); right: var(--pad); border-top: 1px solid var(--line); }
   h2 + * { margin-top: 1.4rem; }
   h3 { font: 600 1.0625rem/1.3 var(--figure); letter-spacing: 0; }
   h3 + p { margin-top: 0.45rem; }
-  .measure { max-width: 43rem; }
-  .steps { list-style: none; padding: 0; max-width: 58rem; }
+  .steps { list-style: none; padding: 0; }
   .steps li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0.2rem 1rem; padding-block: 1rem; border-top: 1px solid var(--rule); align-items: baseline; }
   .steps p { margin: 0; }
-  .list { margin-top: 2rem; max-width: 58rem; }
+  .list { margin-top: 2rem; }
   .list tbody th { width: 46%; padding-block: 0.95rem; font: 500 1.25rem/1.25 var(--prose); letter-spacing: -0.01em; }
   .list td { padding-block: 0.95rem; vertical-align: baseline; }
   @media (max-width: 64rem) { section:not(.top) { scroll-margin-top: 2rem; } }
