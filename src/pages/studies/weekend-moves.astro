@@ -14,6 +14,7 @@ import { sg, usd, num, pct, date, long } from "../../data/format";
 
 const bp = (v: number) => Math.round(v);
 const e = r.example, path = examples.nvidia;
+const resid = e.move_bp - e.beta * e.index_bp; // signal_bp = average residual − this
 const clock = (h: number) => `${["Friday", "Saturday", "Sunday", "Monday"][Math.floor((20 + h) / 24)]} ${String((20 + h) % 24).padStart(2, "0")}:00 ET`;
 const text: Record<string, string> = {
   rule: "Base case", first: "First half of the sample", second: "Second half of the sample",
@@ -60,8 +61,8 @@ const up = f0.bins[5], down = f0.bins[1];
     <h2>Strategy</h2>
     <ol>
       <li>At 19:00 ET on Sunday, take each stock’s return since 20:00 ET on Friday.</li>
-      <li>Strip out the market component, which is the stock’s <Term k="beta">beta</Term> times the weekend return of a perpetual that tracks the Nasdaq-100.</li>
-      <li>Compare the <Term k="residual">residuals</Term> across stocks. At 20:00, short any stock at least 50&nbsp;<Term k="bp">bp</Term> above the cross-sectional average and buy any at least 50&nbsp;bp below it.</li>
+      <li>Remove the part of that return the market explains. The Nasdaq-100 has no price at weekends, so the market return is the weekend return of XYZ100, a Hyperliquid perpetual that tracks it. Each stock’s <Term k="beta">beta</Term> to XYZ100 is estimated from 60 days of hourly returns up to Friday’s close. The stock’s return minus beta times the XYZ100 return is its <Term k="residual">residual</Term>, the stock-specific part of the weekend move.</li>
+      <li>Subtract that weekend’s average residual across all stocks, so each stock is measured against the others rather than against zero. At 20:00, short any stock at least 50&nbsp;<Term k="bp">bp</Term> above the average and buy any at least 50&nbsp;bp below it.</li>
       <li>Exit at 21:00, after one hour.</li>
     </ol>
     <p>The live version was <Term k="neutral">dollar-neutral</Term>, to limit market exposure.</p>
@@ -80,9 +81,12 @@ const up = f0.bins[5], down = f0.bins[1];
     <table>
       <tbody>
         <tr><th>Friday 20:00 ET</th><td class="num">${e.px[0].toFixed(2)}</td></tr>
-        <tr><th>Sunday 19:00 ET</th><td class="num">${e.px[1].toFixed(2)}, up {pc(e.move_bp)}</td></tr>
-        <tr><th>Nasdaq-100 perpetual over the same window</th><td class="num">down {pc(e.index_bp)}</td></tr>
-        <tr><th>Residual above the cross-sectional average</th><td class="num">{Math.abs(e.signal_bp)}&nbsp;bp</td></tr>
+        <tr><th>Sunday 19:00 ET</th><td class="num">${e.px[1].toFixed(2)}, {sg(e.move_bp)}&nbsp;bp</td></tr>
+        <tr><th>XYZ100 over the same window</th><td class="num">{sg(e.index_bp)}&nbsp;bp</td></tr>
+        <tr><th>Nvidia’s beta to XYZ100</th><td class="num">{e.beta.toFixed(2)}</td></tr>
+        <tr><th>Residual, {e.move_bp} − {e.beta.toFixed(2)} × ({sg(e.index_bp)})</th><td class="num">{sg(bp(resid))}&nbsp;bp</td></tr>
+        <tr><th>Average residual across all stocks</th><td class="num">{sg(bp(resid + e.signal_bp))}&nbsp;bp</td></tr>
+        <tr><th>Nvidia above the average, so short</th><td class="num">{Math.abs(e.signal_bp)}&nbsp;bp</td></tr>
         <tr><th>Short at Sunday 20:00 ET</th><td class="num">${e.px[2].toFixed(2)}</td></tr>
         <tr><th>Cover at Sunday 21:00 ET</th><td class="num">${e.px[3].toFixed(2)}</td></tr>
         <tr><th>Fall relative to the cross-section</th><td class="num">{Math.abs(e.relative_bp)}&nbsp;bp</td></tr>
