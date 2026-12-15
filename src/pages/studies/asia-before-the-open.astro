@@ -44,7 +44,7 @@ const up = f0.bins.at(-1)!, down = f0.bins[0];
 const pc = (v: number) => (Math.abs(v) / 100).toFixed(1) + "%";
 const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
-<Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["method", "Methodology"], ["results", "Results"], ["closed", "Placebo test"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["results", "Results"], ["closed", "Placebo test"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The <a href="/studies/weekend-moves">weekend study</a> found that when an equity perpetual trades without a live <Term k="reference">reference price</Term>, part of its move later reverses. US stocks are in that position only at weekends. Korean, Japanese, Chinese and Hong Kong stocks are in it every night, for about 17 hours, because their cash sessions are shorter.</p>
@@ -98,17 +98,6 @@ const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits
         <tr><th>Net return after {bp(e.cost_bp)}&nbsp;bp of costs</th><td class="num"><strong>{sg(e.net_bp)}&nbsp;bp</strong></td></tr>
       </tbody>
     </table>
-  </section>
-
-  <section id="method">
-    <h2>Methodology</h2>
-    <p>The sample is hourly prices for {a.names.length} stocks over {a.days} days, from {long(a.first)} to {long(a.last)} 2026, adjusted for Kioxia’s three-for-one stock split. The same three choices guard against an inflated result:</p>
-    <ul>
-      <li>The signal uses the 07:00 price and entry is at 08:00, so a single bad print cannot create both a signal and a profit.</li>
-      <li>Each side pays the exchange fee and <Term k="halfspread">half the spread</Term> of that stock. The round trip averages {bp(a.cost_bp)}&nbsp;bp.</li>
-      <li>Returns within a night are correlated, so the <Term k="t">t-statistic</Term> is computed on {a.days} days and not on {a.trades} trades.</li>
-    </ul>
-    <p>All ten stocks share one set of parameters.</p>
   </section>
 
   <section id="results">
