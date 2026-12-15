@@ -100,7 +100,7 @@ export function mount(root: HTMLElement) {
     $("h2").textContent = recorded ? "US stocks over the weekend of 5 December 2026" : when.open ? "US stocks since Wall Street’s last close" : `US stocks since Wall Street closed on ${day}`;
     $(".state").textContent = recorded ? "This is a recording, because live prices could not be loaded on your network."
       : when.open ? `Live prices. Wall Street is open for another ${duration(when.next - Date.now())}, and the lines start at ${day}’s close.`
-      : `Live prices. Wall Street reopens in ${duration(when.next - Date.now())}.`;
+      : `Live prices on Hyperliquid. Wall Street reopens in ${duration(when.next - Date.now())}.`;
     const marks: [number, string, string][] = [[when.since, `${weekday(when.since, "short")} ${clock(when.since)} ET`, "first"], [until, recorded ? `${weekday(until, "short")} ${clock(until)} ET` : "Now", "last"]];
     const full = until - when.since;
     for (const t of midnights(when.since, until)) if (x(t) - x(when.since) > 110 && x(until) - x(t) > (recorded ? 135 : 70) && full > 0) marks.push([t, weekday(t, width < 500 ? "short" : "long"), ""]);

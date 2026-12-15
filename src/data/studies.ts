@@ -23,6 +23,7 @@ import { neg, num, usd, word, Word } from "./format";
 
 const sessions = (...b: string[]) => live.sessions.filter((s) => b.includes(s.book)).length;
 export const probeCost = Math.round((Math.abs(probe.pnl_before_commission) + probe.commission_usd + probe.hedge_fee_usd) / 10) * 10;
+const weekends = (w: typeof reopen.weekends) => Math.round(w.reduce((a, b) => a + b.fade_bp, 0) / w.length);
 export const asiaPnl = live.by_book.krjp + live.by_book.cn;
 
 export const groups = [
@@ -41,7 +42,7 @@ export const studies: Study[] = [
     slug: "weekend-moves", group: "traded", nav: "Weekend reversal, US equities",
     title: "Weekend reversal in US equity perpetuals",
     question: "US equity perpetuals on Hyperliquid trade through the weekend while the market is closed. Do their weekend moves reverse when the reference price returns?",
-    answer: `Partly, in the backtest. Fading weekend moves earned ${Math.round(reopen.test.net_bp)} bp a trade net of costs, but the signal has eroded throughout the year. I traded it on three weekends, lost $${Math.abs(live.by_book.reopen).toFixed(2)} and paused it.`,
+    answer: `Partly, in the backtest. Fading weekend moves earned ${Math.round(reopen.test.net_bp)} bp a trade net of costs, but the edge shrank from ${weekends(reopen.weekends.slice(0, 10))} bp over the first 10 weekends to ${weekends(reopen.weekends.slice(-10))} bp over the last 10.`,
     market: "US equity perpetuals on Hyperliquid",
     data: `Hourly prices for ${reopen.stocks} stocks over ${reopen.test.n_periods} weekends, April to October 2026`,
     backtest: `${Math.round(reopen.test.net_bp)} bp a trade, t = ${reopen.test.t.toFixed(1)}`,
@@ -51,10 +52,10 @@ export const studies: Study[] = [
   {
     slug: "asia-before-the-open", group: "traded", nav: "Pre-open reversal, Asian equities",
     title: "Pre-open reversal in Asian equity perpetuals",
-    question: "If weekend moves partly reverse, do overnight moves in Korean, Japanese, Chinese and Hong Kong equities do the same around the home open?",
-    answer: `Yes in the backtest, and by more than the weekend moves. Live, it lost $${Math.abs(asiaPnl).toFixed(0)} in ${sessions("krjp", "cn")} sessions, most of it at one Hong Kong open, and I paused it.`,
+    question: "Do overnight moves in Korean, Japanese, Chinese and Hong Kong equities revert around the home open?",
+    answer: `Yes. Fading them earned ${Math.round(asia.net_bp)} bp a trade net of costs in the backtest, and there was no reversal on days when the home market stayed closed. Live trading showed higher costs than modelled and large gap risk at the Hong Kong open.`,
     market: "Perpetuals on ten Asian stocks, on Hyperliquid",
-    data: `${asia.trades} trades on ${asia.days} days, May to November 2026`,
+    data: `Hourly prices for ${asia.names.length} stocks over ${asia.days} days, May to November 2026`,
     backtest: `${Math.round(asia.net_bp)} bp a trade, t = ${asia.t.toFixed(1)}`,
     live: `${usd(asiaPnl)} over ${sessions("krjp", "cn")} sessions`,
     decision: "Paused",
@@ -63,7 +64,7 @@ export const studies: Study[] = [
     slug: "simulated-fills", group: "traded", nav: "Passive fills, extended hours",
     title: "Passive fills in extended-hours trading",
     question: "A simulation showed a large profit from passive limit orders in US equities outside regular hours. Would those orders really be filled?",
-    answer: `Fewer than half of them. I rested real one-share orders for two and a half days. Of ${probe.through} that the simulator would have filled, the market filled ${probe.filled}, so I paused the strategy.`,
+    answer: `Fewer than half of them. I rested real one-share orders for two and a half days. Of ${probe.through} that the simulator would have filled, the market filled ${probe.filled}.`,
     market: "US equities, pre-market, post-market and overnight",
     data: "Five days of recorded trades and quotes, then two and a half days of real orders",
     backtest: `${Math.round(sim["75"].net_bp)} bp a fill over ${sim["75"].fills} fills`,
@@ -74,7 +75,7 @@ export const studies: Study[] = [
     slug: "market-making", group: "traded", nav: "Market making, US equities",
     title: "Market making in US equities",
     question: "Can I earn the spread in US equities through a retail broker, quoting one share at a time?",
-    answer: `No, not at the settings I used. I roughly broke even gross and lost a little net. In the longest run I won ${mm.stages.rth50.wins} trades and lost ${mm.stages.rth50.losses}, but the average loss was more than twice the average win because of adverse selection.`,
+    answer: `No, not at the settings I used. In the longest run ${mm.stages.rth50.wins} of ${mm.stages.rth50.trades} trades won, but adverse selection made the average loss more than twice the average win, and the gross result was close to zero.`,
     market: "US equities, through a broker in Singapore",
     data: `${mm.total_trades} one-share round trips on 11 December 2026`,
     measure: "Longest run, gross", backtest: `+$${mm.stages.rth50.gross.toFixed(2)} over ${mm.stages.rth50.trades} trades`,

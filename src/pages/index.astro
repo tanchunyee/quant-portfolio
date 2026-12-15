@@ -9,7 +9,7 @@ const traded = studies.filter((s) => s.group === "traded");
 ---
 <Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the hypothesis, the backtest, the robustness checks and the live result.`}>
   <section class="page top">
-    <h1>My Trading Research</h1>
+    <h1>Trading Research</h1>
     <p class="lede">I’m Tan Chun Yee. I research short-horizon trading strategies in my own time, backtest them net of costs, and trade the promising ones live with small amounts of my own capital.</p>
     <p class="venue">Most of this work is related to Hyperliquid, an on-chain exchange that lists <Term k="perp">perpetual futures</Term> on US stocks. They trade around the clock, so their prices keep moving after Wall Street closes.</p>
   </section>
@@ -28,8 +28,8 @@ const traded = studies.filter((s) => s.group === "traded");
   <section class="page" id="method">
     <h2>Research process</h2>
     <ol class="steps">
-      <li><h3>Hypothesis</h3><p>Each study begins with a reason the price might be wrong, such as the home market being closed or a stock going ex-dividend.</p></li>
-      <li><h3>Backtest</h3><p>The rule uses only data available at the time. Returns are net of fees and half the spread on each side.</p></li>
+      <li><h3>Hypothesis</h3><p>Each study begins with a reason for price dislocation, such as the home market being closed or a stock going ex-dividend.</p></li>
+      <li><h3>Backtest</h3><p>Potential strategies are tested, accounting for fees and the spread.</p></li>
       <li><h3>Robustness</h3><p>I rerun it with different parameters, higher costs and separate time periods. My usual hurdle is a t-statistic of 3.</p></li>
       <li><h3>Live test</h3><p>If the result holds, I trade it live at small size to measure fills and slippage. The largest account so far was about $3,000.</p></li>
       <li><h3>Review</h3><p>I compare live results with the backtest and decide whether to continue, change the rule or stop.</p></li>
@@ -38,8 +38,7 @@ const traded = studies.filter((s) => s.group === "traded");
 
   <section class="page" id="ai">
     <h2>How I use AI</h2>
-    <p class="measure">AI streamlines my workflow, and I am still learning how to use it well. I choose the problem, set the rules for each test, and decide what to trade and when to stop. AI then writes most of the code and runs the backtests, so I can test an idea much sooner than I could alone.</p>
-    <p class="measure">I’ve also tested whether a language model could <a href="/studies/ideas-from-ai">come up with strategies itself</a>. None of its twelve ideas passed.</p>
+    <p class="measure">AI streamlines my workflow, and I am still learning how to use it well. I choose the problem, set the rules for each test, and decide what to trade and when to stop. AI then writes the code and runs the backtests, so I can test an idea much sooner than I could alone.</p>
     <ModelMarks />
   </section>
 </Base>

@@ -22,7 +22,7 @@ const checks = Object.entries(text).map(([k, t]) => ({ ...d.checks.find((c) => c
 const f0 = first["singapore-dividends"];
 const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40 === 0 && b.lo >= -40 ? `${String(b.lo).replace("-", "−")}%` : undefined, tip: `${b.lo === null ? `Under ${b.hi}` : b.hi === null ? `Over ${b.lo}` : `${b.lo} to ${b.hi}`}% of the dividend\n${b.n} events`.replace(/-/g, "−") }));
 ---
-<Study slug="singapore-dividends" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Worked example"], ["method", "Methodology"], ["results", "Results"], ["size", "Capacity"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="singapore-dividends" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["method", "Methodology"], ["results", "Results"], ["size", "Capacity"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>On the ex-dividend date a share should open lower by roughly the amount of the dividend. If it falls by less, buying at the cum-dividend close and selling at the ex-date open earns the difference.</p>
@@ -50,7 +50,7 @@ const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40
   </section>
 
   <section id="example">
-    <h2>Worked example</h2>
+    <h2>Example</h2>
     <p>OCBC went ex-dividend on {long(e.ex)} 2026. I chose it because its return is close to the strategy average.</p>
     <figure>
       <Path obs values={prints.map((p) => p.v)} prefix="S$" digits={2} unit="" min={21.4} max={23} ticks={[21.5, 22, 22.5, 23]} trade={[ex * 2 - 1, ex * 2]} tradeText={`Buy at S$${e.close.toFixed(2)}, sell at S$${e.open.toFixed(2)}`}

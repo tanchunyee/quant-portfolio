@@ -6,7 +6,7 @@ import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import Checks from "../../components/Checks.astro";
 import WeekendPath from "../../components/WeekendPath.astro";
-import Path from "../../components/Path.astro";
+import Candles from "../../components/Candles.astro";
 import examples from "../../data/examples.json";
 import r from "../../data/reopen.json";
 import live from "../../data/live.json";
@@ -16,13 +16,15 @@ const bp = (v: number) => Math.round(v);
 const e = r.example, path = examples.nvidia;
 const clock = (h: number) => `${["Friday", "Saturday", "Sunday", "Monday"][Math.floor((20 + h) / 24)]} ${String((20 + h) % 24).padStart(2, "0")}:00 ET`;
 const text: Record<string, string> = {
-  rule: "Base case", plain: "No beta adjustment", first: "First half of the sample", second: "Second half of the sample",
-  thr25: "25 bp entry threshold (base 50)", thr100: "100 bp entry threshold", beta20: "20-day beta (base 60)", beta120: "120-day beta",
+  rule: "Base case", first: "First half of the sample", second: "Second half of the sample",
+  thr25: "25 bp entry threshold (base 50)", thr100: "100 bp entry threshold", plain: "No beta adjustment", beta20: "20-day beta (base 60)", beta120: "120-day beta",
   sp500: "S&P 500 perpetual as the market factor", cost3: "3× costs",
 };
 const checks = Object.entries(text).map(([k, t]) => ({ ...r.checks.find((c) => c.name === k)!, text: t }));
 const get = (k: string) => r.checks.find((c) => c.name === k)!;
-const wk = r.weekends, half = Math.floor(wk.length / 2);
+const wk = r.weekends, side = 10;
+const mean = (w: typeof wk) => w.reduce((a, b) => a + b.fade_bp, 0) / w.length;
+const early = bp(mean(wk.slice(0, side))), late = bp(mean(wk.slice(-side)));
 const seen = new Set<string>();
 const weekendBars = wk.map((w) => {
   const m = date(w.friday).split(" ")[1], first = !seen.has(m); seen.add(m);
@@ -36,7 +38,7 @@ const f0 = first["weekend-moves"];
 const avg = f0.bins.map((b) => ({ x: b.x, mean: b.mean, se: b.se, tip: `${b.n} stocks moved ${sg(b.x / 100, 1)}% on average over the weekend\nthen ${sg(b.mean / 100, 2)}% in the next hour` }));
 const up = f0.bins[5], down = f0.bins[1];
 ---
-<Study slug="weekend-moves" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Worked example"], ["method", "Methodology"], ["results", "Results"], ["decay", "Alpha decay"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="weekend-moves" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["method", "Methodology"], ["results", "Results"], ["decay", "Alpha decay"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Hyperliquid lists <Term k="perp">perpetual futures</Term> on US equities that trade around the clock, including at weekends when the cash market is shut.</p>
@@ -58,7 +60,7 @@ const up = f0.bins[5], down = f0.bins[1];
     <h2>Strategy</h2>
     <ol>
       <li>At 19:00 ET on Sunday, take each stock’s return since 20:00 ET on Friday.</li>
-      <li>Strip out the market component, which is the stock’s <Term k="beta">beta</Term> times the weekend return of a perpetual on an index of 100 large US companies.</li>
+      <li>Strip out the market component, which is the stock’s <Term k="beta">beta</Term> times the weekend return of a perpetual that tracks the Nasdaq-100.</li>
       <li>Compare the <Term k="residual">residuals</Term> across stocks. At 20:00, short any stock at least 50&nbsp;<Term k="bp">bp</Term> above the cross-sectional average and buy any at least 50&nbsp;bp below it.</li>
       <li>Exit at 21:00, after one hour.</li>
     </ol>
@@ -66,20 +68,20 @@ const up = f0.bins[5], down = f0.bins[1];
   </section>
 
   <section id="example">
-    <h2>Worked example</h2>
-    <p>Nvidia, weekend of 21 August. I chose it because its return is close to the strategy average.</p>
+    <h2>Example</h2>
+    <p>Nvidia on the weekend of 21 August. Its return is close to the strategy average.</p>
     <figure>
-      <Path obs values={path.stock} name="Nvidia" nameAt={27} other={{ values: path.index, name: "US index" }} unit="%" min={-1.5} max={2.5} ticks={[-1, 0, 1, 2]} trade={[48, 49]} tradeText={`Short at $${e.px[2].toFixed(2)}, cover at $${e.px[3].toFixed(2)}`}
-        tips={path.stock.map((v, h) => `${clock(h)}\nNvidia ${sg(v, 1)}%\nindex ${sg(path.index[h], 1)}%`)}
+      <Candles candles={path.candles} name="Nvidia" line={{ values: path.index, name: "Nasdaq-100" }} nameAt={27} min={-1.5} max={2.5} ticks={[-1, 0, 1, 2]} trade={[48, 49]} tradeText={`Short at $${e.px[2].toFixed(2)}, cover at $${e.px[3].toFixed(2)}`}
+        tips={path.candles.map(([o, hi, lo, c], h) => `${clock(h)} to ${clock(h + 1).split(" ")[1]} ET\nNvidia ${sg(o, 1)}% to ${sg(c, 1)}%\nrange ${sg(lo, 1)}% to ${sg(hi, 1)}%\nNasdaq-100 ${sg(path.index[h + 1], 1)}%`)}
         labels={[{ at: 0, text: "Fri 20:00" }, { at: 24, text: "Sat 20:00" }, { at: 48, text: "Sun 20:00" }, { at: 60, text: "Mon 08:00" }]}
-        label={`Nvidia and index perpetuals over the weekend of 21 August. Nvidia is up ${pc(e.move_bp)} by 19:00 on Sunday while the index is down ${pc(e.index_bp)}, and Nvidia falls during the trade.`} />
-      <figcaption>Hourly return of the Nvidia perpetual and of the index perpetual since Friday 20:00 ET. The shaded hour is the trade.</figcaption>
+        label={`Hourly candles of the Nvidia perpetual and a line for the Nasdaq-100 over the weekend of 21 August. Nvidia is up ${pc(e.move_bp)} by 19:00 on Sunday while the index is down ${pc(e.index_bp)}, and Nvidia falls during the trade.`} />
+      <figcaption>Hourly candles of the Nvidia perpetual since Friday 20:00 ET, hollow when the price rose and solid when it fell, with the Nasdaq-100 as a line. The index has no price at weekends, so the line is the perpetual that tracks it on Hyperliquid, listed as XYZ100. The shaded hour is the trade.</figcaption>
     </figure>
     <table>
       <tbody>
         <tr><th>Friday 20:00 ET</th><td class="num">${e.px[0].toFixed(2)}</td></tr>
         <tr><th>Sunday 19:00 ET</th><td class="num">${e.px[1].toFixed(2)}, up {pc(e.move_bp)}</td></tr>
-        <tr><th>Index perpetual over the same window</th><td class="num">down {pc(e.index_bp)}</td></tr>
+        <tr><th>Nasdaq-100 perpetual over the same window</th><td class="num">down {pc(e.index_bp)}</td></tr>
         <tr><th>Residual above the cross-sectional average</th><td class="num">{Math.abs(e.signal_bp)}&nbsp;bp</td></tr>
         <tr><th>Short at Sunday 20:00 ET</th><td class="num">${e.px[2].toFixed(2)}</td></tr>
         <tr><th>Cover at Sunday 21:00 ET</th><td class="num">${e.px[3].toFixed(2)}</td></tr>
@@ -114,11 +116,11 @@ const up = f0.bins[5], down = f0.bins[1];
 
   <section id="decay">
     <h2>Alpha decay</h2>
-    <p>In November I extended the sample one weekend at a time. The gross reversal had been shrinking, from an average of {bp(r.first_half)}&nbsp;bp over the first {half} weekends to {bp(r.last8)}&nbsp;bp over the last eight, which is below the round-trip cost.</p>
+    <p>In November I extended the sample one weekend at a time. The gross reversal had been shrinking, from an average of {early}&nbsp;bp over the first {side} weekends to {late}&nbsp;bp over the last {side}. The round trip costs about {bp(r.cost_bp)}&nbsp;bp, so little was left.</p>
     <figure>
       <Bars bars={weekendBars} min={-70} max={155} ticks={[-50, 0, 50, 100, 150]} unit=" bp" height="17rem"
-        refs={[{ from: 0, to: half, v: r.first_half, text: `First ${half} weekends average ${bp(r.first_half)} bp` }, { from: wk.length - 8, to: wk.length, v: r.last8, text: `Last 8 average ${bp(r.last8)} bp` }]}
-        label={`Average reversal for each of ${wk.length} weekends. The first half averages ${r.first_half} bp and the last eight ${r.last8} bp.`} />
+        refs={[{ from: 0, to: side, v: early, text: `First ${side} average ${early} bp` }, { from: wk.length - side, to: wk.length, v: late, text: `Last ${side} average ${late} bp` }]}
+        label={`Average reversal for each of ${wk.length} weekends. The first ${side} average ${early} bp and the last ${side} ${late} bp.`} />
       <figcaption>Average gross reversal from 20:00 to 21:00 ET on Sunday, for {wk.length} weekends in 2026.</figcaption>
     </figure>
     <p>Breaking the weekend into shorter windows showed that more of the reversal was happening before 20:00, ahead of my entry. An earlier Sunday entry did better in the backtest, but I paused the strategy before trading that version live.</p>
@@ -127,11 +129,12 @@ const up = f0.bins[5], down = f0.bins[1];
   <section id="live">
     <h2>Live trading</h2>
     <p>I built an execution bot and started with a dry run on live prices. On 25 October it lost $350 on paper, mostly on a Brazilian equity ETF perpetual that was pinned at the exchange’s weekend price limit and could not revert. I added a filter that skips any contract at its limit.</p>
-    <p>I then traded three weekends in November with about $775 of capital.</p>
-    <table>
-      <thead><tr><th>Weekend ending</th><th class="num">Net P&amp;L</th></tr></thead>
-      <tbody>{mine.map((s) => <tr><td>{long(s.session)}</td><td class="num">{usd(s.pnl)}</td></tr>)}<tr><td><strong>Total</strong></td><td class="num"><strong>{usd(live.by_book.reopen)}</strong></td></tr></tbody>
-    </table>
+    <p>I then traded three weekends in November with about $775 of capital. It lost ${Math.abs(live.by_book.reopen).toFixed(2)}.</p>
+    <figure>
+      <Bars real bars={mine.map((s) => ({ v: s.pnl, label: date(s.session), tip: `${date(s.session)}\n${usd(s.pnl)}` }))} min={-8} max={2} ticks={[-8, -6, -4, -2, 0, 2]} prefix="$" height="16rem" gap={30}
+        label={`Net P&L on each of ${mine.length} live weekends: ${mine.map((s) => `${date(s.session)} ${usd(s.pnl)}`).join(", ")}.`} />
+      <figcaption>Net P&amp;L by weekend.</figcaption>
+    </figure>
     <p>On the first weekend the largest order, in Nvidia, was not filled. Others took the available liquidity less than two seconds after 20:00, and the price had moved beyond my limit by the time the order arrived.</p>
   </section>
 

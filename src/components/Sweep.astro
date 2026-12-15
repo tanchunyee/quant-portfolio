@@ -1,0 +1,84 @@
+---
+// One burst of selling that crosses the spread: the broker's bid and ask, fair value, every trade, and my two orders.
+interface Props {
+  d: { quotes: number[][]; fair: number[][]; bid: number[][]; offer: number[][]; hit: number[][]; trades: number[][]; sold: number[][]; shares: number; high: number; low: number; buy: number; sell: number };
+  min: number; max: number; ticks: number[]; label: string;
+}
+const { d, min, max, ticks, label } = Astro.props;
+const t0 = d.fair[0][0], t1 = d.fair.at(-1)![0];
+const x = (t: number) => ((t - t0) / (t1 - t0)) * 100;
+const y = (v: number) => ((max - v) / (max - min)) * 100;
+const usd = (v: number) => `$${v.toFixed(2)}`;
+const count = (n: number) => n.toLocaleString("en-US");
+/** A quote holds until the next one, so it is drawn as steps. */
+const steps = (p: number[][], end: number) => p.map(([t, v], k) => `${x(t)},${y(v)} ${x(p[k + 1]?.[0] ?? end)},${y(v)}`).join(" ");
+const bid = d.quotes.map(([t, b]) => [t, b]), ask = d.quotes.map(([t, , a]) => [t, a]);
+const back = steps(bid, t1).split(" ").reverse().join(" ");
+const at = (p: number[][], t: number) => p.filter((q) => q[0] <= t).at(-1) ?? p[0];
+const seconds = Array.from({ length: t1 - t0 + 1 }, (_, k) => t0 + k);
+const when = (t: number) => (t === 0 ? "The burst" : `${Math.abs(t)} ${Math.abs(t) === 1 ? "second" : "seconds"} ${t < 0 ? "before" : "after"}`);
+const tip = (t: number) => {
+  const [, b, a] = at(d.quotes, t), mine = t < 0 ? `My bid ${usd(at(d.bid, t)[1])}` : t > 0 && t <= d.offer.at(-1)![0] ? `My offer ${usd(at(d.offer, t)[1])}` : "";
+  return t === 0 ? `${count(d.shares)} shares sold\nfrom ${usd(d.high)} down to ${usd(d.low)}` : [when(t), `Ask ${usd(a)}`, `Fair value ${usd(at(d.fair, t)[1])}`, `Bid ${usd(b)}`, mine].filter(Boolean).join("\n");
+};
+const dot = (n: number) => Math.min(15, 4 + Math.sqrt(n) * 0.4);
+const last = d.sold.at(-1)!;
+---
+<div class="sweep" role="img" aria-label={label} data-hit={x(0)}>
+  <div class="plot">
+    {ticks.map((t) => <div class="tick" style={`top:${y(t)}%`}><span>${t}</span></div>)}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points={`${steps(ask, t1)} ${back}`} />
+      <polyline points={steps(ask, t1)} /><polyline points={steps(bid, t1)} />
+      <polyline class="fair" points={d.fair.map(([t, v]) => `${x(t)},${y(v)}`).join(" ")} />
+      <polyline class="mine" points={steps(d.bid, 0)} /><polyline class="mine" points={steps(d.offer.slice(1), last[0])} />
+    </svg>
+    {d.trades.map(([t, p, n]) => <i class="t" data-x={x(t)} style={`left:${x(t)}%;top:${y(p)}%;width:${dot(n)}px;height:${dot(n)}px`}></i>)}
+    <div class="hit" style={`left:${x(0)}%;top:${y(d.high)}%;height:${y(d.low) - y(d.high)}%`}>
+      {d.hit.map(([p, n]) => <i class="t" style={`left:50%;top:${((d.high - p) / (d.high - d.low)) * 100}%;width:${dot(n)}px;height:${dot(n)}px`}></i>)}
+    </div>
+    <u class="stem burst" style={`left:${x(0)}%;top:0;height:${y(d.high)}%`}></u>
+    <span class="note burst" style={`left:${x(0)}%`}>{count(d.shares)} shares sold at once</span>
+    <span class="name up" style={`left:${x(28)}%;top:${y(at(ask, 28)[1])}%`}>Ask</span>
+    <span class="name down white" style={`left:${x(28)}%;top:${y(at(d.fair, 28)[1])}%`}>Fair value</span>
+    <span class="name down" style={`left:${x(28)}%;top:${y(at(bid, 28)[1])}%`}>Bid</span>
+    <span class="name down cyan" style={`left:${x(-14)}%;top:${y(at(d.bid, -14)[1])}%`}>My bid</span>
+    <span class="name down cyan" style={`left:${x(12)}%;top:${y(at(d.offer, 12)[1])}%`}>My offer</span>
+    {seconds.map((t) => <b data-tip={tip(t)} style={`left:${x(t - 0.5)}%;width:${100 / (t1 - t0)}%`}></b>)}
+    <i class="me buy" style={`left:${x(0)}%;top:${y(d.buy)}%`}></i>
+    <span class="note buytext" style={`left:${x(0)}%;top:${y(d.buy - 0.2)}%`}>Buy at {usd(d.buy)}</span>
+    {d.sold.map(([t, p]) => <i class="me" data-x={x(t)} style={`left:${x(t)}%;top:${y(p)}%`}></i>)}
+    <u class="stem" style={`left:${x(last[0])}%;top:${y(last[1])}%;height:${y(min + 1.85) - y(last[1])}%`}></u>
+    <span class="note selltext" style={`left:${x(last[0])}%;top:${y(min + 1.85)}%`}>Sell at {usd(d.sell)} on average</span>
+  </div>
+  <div class="labels">{[-20, 0, 20, 40].map((t) => <span style={`left:${x(t)}%`}>{t === 0 ? "04:08:43 ET" : `${t < 0 ? "−" : "+"}${Math.abs(t)} s`}</span>)}</div>
+</div>
+<style>
+  .sweep { padding: 2rem 1rem 0 3.7rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
+  .plot { position: relative; height: 24rem; }
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  polygon { fill: color-mix(in srgb, var(--obs) 9%, transparent); }
+  polyline { fill: none; stroke: var(--obs); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+  polyline.fair { stroke: var(--text); stroke-width: 1.75px; stroke-linejoin: round; }
+  polyline.mine { stroke: var(--sim); stroke-width: 2.25px; stroke-dasharray: 6 4; }
+  .t { position: absolute; transform: translate(-50%, -50%); background: var(--obs); border-radius: 50%; }
+  .hit { position: absolute; width: 3px; margin-left: -1.5px; background: var(--obs); }
+  .me { position: absolute; width: 13px; height: 13px; transform: translate(-50%, -50%); background: var(--ground); border: 2.5px solid var(--sim); pointer-events: none; }
+  .note { position: absolute; pointer-events: none; }
+  .note.burst { bottom: 100%; transform: translateX(-50%); }
+  .buytext { transform: translateX(1.4rem); }
+  .selltext { transform: translateX(-50%); }
+  .stem { position: absolute; border-left: 1.5px solid var(--head); margin-left: -0.75px; pointer-events: none; }
+  .name { position: absolute; color: var(--obs); font-weight: 600; white-space: nowrap; }
+  .name.up { transform: translate(-50%, calc(-100% - 0.25rem)); }
+  .name.down { transform: translate(-50%, 0.25rem); }
+  .name.white { color: var(--text); }
+  .name.cyan { color: var(--sim); }
+  b { position: absolute; top: 0; bottom: 0; }
+  b:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+  .labels { position: relative; height: 1.6rem; margin-top: 0.75rem; }
+  .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  @media (max-width: 40rem) { .plot { height: 19rem; } .sweep { font-size: 0.8125rem; padding-left: 2.6rem; } }
+</style>
