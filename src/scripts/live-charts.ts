@@ -108,7 +108,7 @@ const kinds: Record<string, (root: HTMLElement) => Player> = {
   // time runs to the burst, stops while the selling goes down through the bids to my order, then runs on to the exit
   sweep: (root) => {
     // One steady sweep from left to right; each mark appears as the sweep reaches it, with no pause at the burst.
-    const hit = Number(root.dataset.hit), total = 3400, reach = (x: number) => (x / 100) * total;
+    const hit = Number(root.dataset.hit), total = 2000, reach = (x: number) => (x / 100) * total;
     const clip = (right: number) => `inset(-1rem ${right}% -1rem 0)`, svg = root.querySelector("svg")!;
     const time = svg.animate([{ clipPath: clip(100) }, { clipPath: clip(0) }], { duration: total, easing: "linear", fill: "backwards" });
     time.pause();
