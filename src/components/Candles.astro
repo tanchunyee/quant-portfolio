@@ -1,0 +1,52 @@
+---
+// Candles as percentage moves from the first price, with a line to compare them with. Hollow = up, solid = down.
+// Candle k covers the time between points k and k + 1 of the line.
+interface Mark { at: number; text: string }
+interface Props { candles: number[][]; tips: string[]; min: number; max: number; ticks: number[]; labels: Mark[]; line: { values: number[]; name: string }; name: string; nameAt: number; trade: [number, number]; tradeText: string; label: string }
+const { candles, tips, min, max, ticks, labels, line, name, nameAt, trade, tradeText, label } = Astro.props;
+const n = candles.length;
+const x = (k: number) => (k / n) * 100;
+const y = (v: number) => ((max - v) / (max - min)) * 100;
+const near = (v: number[]) => v.slice(nameAt - 3, nameAt + 3);
+const tight = (k: number) => [labels[k - 1], labels[k + 1]].some((m) => m && Math.abs(m.at - labels[k].at) / n < 0.22); // wraps on a phone
+---
+<div class="candles" role="img" aria-label={label}>
+  <div class="plot">
+    {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{String(t).replace("-", "−")}{t === ticks.at(-1) ? "%" : ""}</span></div>)}
+    <div class="trade" style={`left:${x(trade[0])}%;width:${x(trade[1]) - x(trade[0])}%`}><span class="note">{tradeText}</span></div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={line.values.map((v, k) => `${x(k)},${y(v)}`).join(" ")} /></svg>
+    {candles.map(([o, h, l, c], k) => (
+      <div class:list={["k", { down: c < o }]} data-tip={tips[k]} style={`left:${x(k)}%;width:${100 / n}%`}>
+        <u style={`top:${y(h)}%;height:${y(l) - y(h)}%`}></u><i style={`top:${y(Math.max(o, c))}%;height:max(2px, ${Math.abs(y(o) - y(c))}%)`}></i>
+      </div>
+    ))}
+    <span class="name" style={`left:${x(nameAt)}%;top:${y(Math.max(...near(candles.map((c) => c[1]))))}%`}>{name}</span>
+    <span class="name under" style={`left:${x(nameAt)}%;top:${y(Math.min(...near(line.values)))}%`}>{line.name}</span>
+  </div>
+  <div class="labels">{labels.map((l, k) => <span class:list={{ tight: tight(k) }} style={`left:${x(l.at)}%`}>{l.text}</span>)}</div>
+</div>
+<style>
+  .candles { padding: 2rem 1rem 0 3.7rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
+  .plot { position: relative; height: 20rem; }
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tick.zero { border-color: var(--text); }
+  .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
+  .trade { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--head) 26%, transparent); border-inline: 1.5px solid var(--head); }
+  .trade span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  polyline { fill: none; stroke: var(--text); stroke-width: 1.75px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .k { position: absolute; top: 0; bottom: 0; transition: opacity 160ms; }
+  .k:hover { background: var(--raise); }
+  .plot:has(.k:hover) .k:not(:hover) { opacity: 0.45; }
+  .k u { position: absolute; left: calc(50% - 0.75px); width: 1.5px; background: var(--obs); }
+  .k i { position: absolute; left: 16%; right: 16%; background: var(--ground); border: 1.5px solid var(--obs); }
+  .k.down i { background: var(--obs); }
+  .name { position: absolute; transform: translate(-50%, calc(-100% - 0.4rem)); color: var(--obs); font-weight: 600; white-space: nowrap; }
+  .name.under { color: var(--text); transform: translate(-50%, 0.4rem); }
+  .labels { position: relative; height: 2.6rem; margin-top: 0.75rem; }
+  .labels span { position: absolute; transform: translateX(-50%); width: max-content; max-width: 5.5rem; text-align: center; }
+  @media (max-width: 40rem) {
+    .plot { height: 15rem; } .candles { font-size: 0.8125rem; padding-left: 3rem; } .labels span { max-width: 3.4rem; } .labels .tight { width: min-content; }
+    .trade span { transform: translateX(-60%); } .k i { left: 10%; right: 10%; border-width: 1px; } .k u { left: calc(50% - 0.5px); width: 1px; }
+  }
+</style>

@@ -10,7 +10,7 @@ const marks = [["Claude", claude], ["ChatGPT", chatgpt], ["Antigravity", antigra
 <figure class="marks">
   <ul>{marks.map(([name, src]) => <li><img src={src} alt="" width="96" height="96" /><span>{name}</span></li>)}</ul>
   <canvas aria-hidden="true"></canvas>
-  <figcaption>The AI models and tools that have worked on this research.</figcaption>
+  <figcaption>The AI models that have worked on this research.</figcaption>
 </figure>
 <script>
   import { mount } from "../scripts/model-marks";

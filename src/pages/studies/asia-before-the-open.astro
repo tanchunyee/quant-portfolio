@@ -3,10 +3,11 @@ import Study from "../../layouts/Study.astro";
 import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
+import Scatter from "../../components/Scatter.astro";
 import Intervals from "../../components/Intervals.astro";
 import Checks from "../../components/Checks.astro";
 import AsiaPath from "../../components/AsiaPath.astro";
-import Path from "../../components/Path.astro";
+import Candles from "../../components/Candles.astro";
 import examples from "../../data/examples.json";
 import a from "../../data/asia.json";
 import live from "../../data/live.json";
@@ -15,6 +16,7 @@ import { sg, usd, neg, long, date, books } from "../../data/format";
 
 const bp = (v: number) => Math.round(v);
 const e = a.example, path = examples.hynix;
+const seoul = (h: number) => `${String((16 + h) % 24).padStart(2, "0")}:00`;
 const get = (k: string) => a.checks.find((c) => c.name === k)!;
 const company: Record<string, string> = {
   HYUNDAI: "Hyundai Motor", SKHX: "SK Hynix", SMSN: "Samsung Electronics", SOFTBANK: "SoftBank", KIOXIA: "Kioxia",
@@ -22,8 +24,9 @@ const company: Record<string, string> = {
 };
 const worst = get("worst_leave_one_out") as { without?: string };
 const text: Record<string, string> = {
-  rule: "Base case", first: "First half of the sample", second: "Second half of the sample", krjp: "Korea and Japan only", cn: "China and Hong Kong only",
-  thr150: "150 bp entry threshold (base 100)", thr200: "200 bp entry threshold", cost3: "3× costs", worst_leave_one_out: `Excluding ${company[worst.without!]}, the most adverse exclusion`,
+  rule: "Base case", first: "First half of the sample", second: "Second half of the sample",
+  thr150: "150 bp entry threshold (base 100)", thr200: "200 bp entry threshold", krjp: "Korea and Japan only", cn: "China and Hong Kong only",
+  worst_leave_one_out: `Excluding ${company[worst.without!]}, the most adverse exclusion`, cost3: "3× costs",
 };
 const checks = Object.entries(text).map(([k, t]) => ({ ...get(k), text: t }));
 const c = a.classes;
@@ -35,10 +38,12 @@ const of = (b: string) => mine.filter((s) => s.book === b);
 const bad = mine.reduce((p, s) => (s.pnl < p.pnl ? s : p));
 const avgCost = (get("rule").net_bp - get("cost3").net_bp) / 2;
 const f0 = first["asia-before-the-open"];
-const last = f0.groups.at(-1)!, lowest = f0.groups[0];
-const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
+const avg = f0.bins.map((b) => ({ x: b.x, mean: b.mean, se: b.se, tip: `${b.n} stocks moved ${sg(b.x / 100, 1)}% on average overnight\nthen ${sg(b.mean / 100, 2)}% in the next hour` }));
+const up = f0.bins.at(-1)!, down = f0.bins[0];
+const pc = (v: number) => (Math.abs(v) / 100).toFixed(1) + "%";
+const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
-<Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Worked example"], ["method", "Methodology"], ["results", "Results"], ["closed", "Placebo test"], ["live", "Live trading"], ["luck", "Variance or no edge"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["method", "Methodology"], ["results", "Results"], ["closed", "Placebo test"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The <a href="/studies/weekend-moves">weekend study</a> found that when an equity perpetual trades without a live <Term k="reference">reference price</Term>, part of its move later reverses. US stocks are in that position only at weekends. Korean, Japanese, Chinese and Hong Kong stocks are in it every night, for about 17 hours, because their cash sessions are shorter.</p>
@@ -47,44 +52,46 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
 
   <section id="start">
     <h2>Motivation</h2>
-    <p>I sorted overnight moves into buckets by size and measured the return over the hour around the home open. As in the US weekend data, large moves partly reversed.</p>
+    <p>The first check was the same as for the weekend. I compared each stock’s overnight move with its return in the hour around the home open.</p>
     <figure>
-      <Bars obs points edge bars={f0.groups.map((g, k) => ({ v: g.mean, se: 1.96 * g.se, label: edge0[k], tip: `${g.label} overnight\n${sg(g.mean)} bp in the next hour\n${g.n} cases` }))} min={-250} max={200} ticks={[-200, -100, 0, 100, 200]} unit=" bp" height="17rem"
-        label={`Average move in the hour around the home open, by size of the overnight move. ${f0.groups.map((g) => `${g.label}: ${g.mean} bp`).join(", ")}.`} />
-      <figcaption>Average return in the hour around the home open, by overnight <Term k="residual">residual</Term> move along the bottom, for {f0.n} observations in ten stocks, gross of costs. Vertical lines are 95% confidence intervals.</figcaption>
+      <Scatter dots={f0.dots} avg={avg} x={{ min: -500, max: 500, ticks: [-400, -200, 0, 200, 400], title: "Overnight return, net of the index" }} y={{ min: -500, max: 500, ticks: [-400, -200, 0, 200, 400], title: "Return around the home open" }}
+        label={`Overnight move against the return in the hour around the home open, for ${f0.n} cases. Stocks that rose fell back, and stocks that fell recovered.`} />
+      <figcaption>Each <span class="obs">dot</span> is one stock on one night, {f0.n} observations over {f0.days} days, gross of costs. The overnight return is the <Term k="residual">residual</Term> after removing the index component. The <span class="usual">line</span> joins the means of seven buckets. A few outliers fall outside the axes.</figcaption>
     </figure>
-    <p>Contracts that had risen more than 2% overnight fell by {bp(Math.abs(last.mean))}&nbsp;<Term k="bp">bp</Term> on average, and those that had fallen more than 2% recovered {bp(lowest.mean)}&nbsp;bp. Smaller moves were followed by smaller reversals, which is consistent with overshooting.</p>
+    <p>Stocks that had risen by more than 2% overnight gave back {(Math.abs(up.mean) / 100).toFixed(2)}% in the next hour, and stocks that had fallen by more than 2% recovered {(down.mean / 100).toFixed(2)}%.</p>
   </section>
 
   <section id="strategy">
     <h2>Strategy</h2>
     <p>One rule covers all ten stocks. For Korea and Japan, in local time:</p>
     <ol>
-      <li>At 07:00, take the perpetual’s return since 16:00 the previous day.</li>
-      <li>Strip out the index component, using a 40-day <Term k="beta">beta</Term> to a perpetual on the local index.</li>
-      <li>If the residual is at least 100&nbsp;bp in either direction, trade against it at 08:00, around when pre-open orders and pre-market trading start in the home market.</li>
-      <li>Exit at 09:00, at the cash open.</li>
+      <li>At 07:00, take each stock’s return since 16:00 the previous day.</li>
+      <li>Strip out the market component, which is the stock’s <Term k="beta">beta</Term> times the overnight return of a perpetual on the local index.</li>
+      <li>At 08:00, short any stock whose residual is at least 100&nbsp;<Term k="bp">bp</Term> and buy any at −100&nbsp;bp or below. Pre-open orders and pre-market trading start in the home market around then.</li>
+      <li>Exit at 09:00, after one hour, at the cash open.</li>
     </ol>
-    <p>Chinese and Hong Kong stocks are traded from 09:00 to 10:00 Hong Kong time. Their cash market opens at 09:30, so these positions are held through the open. Their beta is to a US index, because no local index perpetual was available.</p>
+    <p>Chinese and Hong Kong stocks are traded from 09:00 to 10:00 Hong Kong time. Their cash market opens at 09:30, so these positions are held through the open. Their beta is to the Nasdaq-100 perpetual, because no local index perpetual was available.</p>
   </section>
 
   <section id="example">
-    <h2>Worked example</h2>
-    <p>SK Hynix on {long(e.day)}. I chose it because its return is close to the strategy average.</p>
+    <h2>Example</h2>
+    <p>SK Hynix on {long(e.day)}. Its return is close to the strategy average.</p>
     <figure>
-      <Path obs values={path.stock} name="SK Hynix" nameAt={12} other={{ values: path.index, name: "Korean index" }} unit="%" min={-2.5} max={4} ticks={[-2, 0, 2, 4]} trade={[16, 17]} tradeText="Short: 08:00 to 09:00"
-        tips={path.stock.map((v, h) => `${String((16 + h) % 24).padStart(2, "0")}:00 in Seoul\nSK Hynix ${sg(v, 1)}%\nindex ${sg(path.index[h], 1)}%`)}
+      <Candles candles={path.candles} name="SK Hynix" line={{ values: path.index, name: "KOSPI 200" }} nameAt={12} min={-2.6} max={4.8} ticks={[-2, 0, 2, 4]} trade={[16, 17]} tradeText={`Short at $${dollars(path.px[2])}, cover at $${dollars(path.px[3])}`}
+        tips={path.candles.map(([o, hi, lo, c], h) => `${seoul(h)} to ${seoul(h + 1)} in Seoul\nSK Hynix ${sg(o, 1)}% to ${sg(c, 1)}%\nrange ${sg(lo, 1)}% to ${sg(hi, 1)}%\nKOSPI 200 ${sg(path.index[h + 1], 1)}%`)}
         labels={[{ at: 0, text: "16:00" }, { at: 8, text: "Midnight" }, { at: 16, text: "08:00" }, { at: 22, text: "14:00" }]}
-        label={`SK Hynix and Korean index perpetuals overnight. SK Hynix is up ${(e.move_bp / 100).toFixed(1)}% by 07:00 while the index is down ${Math.abs(e.index_bp / 100).toFixed(1)}%, and SK Hynix falls during the trade.`} />
-      <figcaption>Hourly return of the SK Hynix perpetual and of the Korean index perpetual since 16:00 the previous day, in Seoul time. The shaded hour is the trade.</figcaption>
+        label={`Hourly candles of the SK Hynix perpetual and a line for the KOSPI 200 overnight. SK Hynix is up ${(e.move_bp / 100).toFixed(1)}% by 07:00 while the index is down ${Math.abs(e.index_bp / 100).toFixed(1)}%, and SK Hynix falls during the trade.`} />
+      <figcaption>Hourly candles of the SK Hynix perpetual since 16:00 the previous day, in Seoul time, hollow when the price rose and solid when it fell, with the KOSPI 200 perpetual as a line. The shaded hour is the trade.</figcaption>
     </figure>
     <table>
       <tbody>
-        <tr><th>Overnight return of the perpetual</th><td class="num">{sg(e.move_bp / 100, 1)}%</td></tr>
-        <tr><th>Korean index perpetual over the same window</th><td class="num">{sg(e.index_bp / 100, 1)}%</td></tr>
-        <tr><th>Residual, at a beta of {e.beta.toFixed(1)}</th><td class="num">{sg(e.signal_bp / 100, 1)}%</td></tr>
-        <tr><th>Position at 08:00</th><td class="num">Short</td></tr>
-        <tr><th>Return from 08:00 to 09:00</th><td class="num">{sg(e.hour_bp / 100, 1)}%</td></tr>
+        <tr><th>Previous day, 16:00 in Seoul</th><td class="num">${dollars(path.px[0])}</td></tr>
+        <tr><th>07:00</th><td class="num">${dollars(path.px[1])}, up {pc(e.move_bp)}</td></tr>
+        <tr><th>KOSPI 200 perpetual over the same window</th><td class="num">down {pc(e.index_bp)}</td></tr>
+        <tr><th>Residual, at a beta of {e.beta.toFixed(1)}</th><td class="num">{e.signal_bp}&nbsp;bp</td></tr>
+        <tr><th>Short at 08:00</th><td class="num">${dollars(path.px[2])}</td></tr>
+        <tr><th>Cover at 09:00</th><td class="num">${dollars(path.px[3])}</td></tr>
+        <tr><th>Fall during the hour</th><td class="num">{Math.abs(e.hour_bp)}&nbsp;bp</td></tr>
         <tr><th>Net return after {bp(e.cost_bp)}&nbsp;bp of costs</th><td class="num"><strong>{sg(e.net_bp)}&nbsp;bp</strong></td></tr>
       </tbody>
     </table>
@@ -92,19 +99,25 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
 
   <section id="method">
     <h2>Methodology</h2>
-    <p>The sample is hourly prices from {long(a.first)} to {long(a.last)} 2026. The design follows the weekend study. The signal is fixed an hour before entry, each stock pays its own fee and <Term k="halfspread">spread</Term>, and the <Term k="t">t-statistic</Term> is computed on days instead of trades.</p>
+    <p>The sample is hourly prices for {a.names.length} stocks over {a.days} days, from {long(a.first)} to {long(a.last)} 2026, adjusted for Kioxia’s three-for-one stock split. The same three choices guard against an inflated result:</p>
+    <ul>
+      <li>The signal uses the 07:00 price and entry is at 08:00, so a single bad print cannot create both a signal and a profit.</li>
+      <li>Each side pays the exchange fee and <Term k="halfspread">half the spread</Term> of that stock. The round trip averages {bp(a.cost_bp)}&nbsp;bp.</li>
+      <li>Returns within a night are correlated, so the <Term k="t">t-statistic</Term> is computed on {a.days} days and not on {a.trades} trades.</li>
+    </ul>
     <p>All ten stocks share one set of parameters.</p>
   </section>
 
   <section id="results">
     <h2>Results</h2>
-    <p>The rule earned {bp(a.net_bp)}&nbsp;bp a trade net of costs over {a.trades} trades, with a t-statistic of {a.t.toFixed(1)}. Returns are right-skewed. The median trade made {bp(a.median_bp)}&nbsp;bp.</p>
+    <p>The rule earned {bp(a.net_bp)}&nbsp;bp a trade net of costs, with a t-statistic of {a.t.toFixed(1)} and a hit rate of {Math.round(a.hit * 100)}%. The median trade made {bp(a.median_bp)}&nbsp;bp. On average, the Korean and Japanese stocks gave back {bp(a.path[16] - a.path[17])}&nbsp;bp of their overnight move during the holding hour.</p>
     <figure>
       <AsiaPath />
-      <figcaption>Average cumulative residual return of {a.path_n} trades in Korean and Japanese stocks, in Seoul and Tokyo time, excluding nights after a weekend. Every overnight move is signed to be positive, so only the reversal after 08:00 is a result.</figcaption>
+      <figcaption>Average cumulative return of {a.path_n} backtested trades in Korean and Japanese stocks, net of the index and signed so that every overnight move is positive. The run-up is there by construction, because the rule selects stocks that have moved. Only the reversal after 08:00 is a result. Nights after a weekend are left out.</figcaption>
     </figure>
+    <p>I then varied one parameter at a time to check that the result did not depend on a particular setting.</p>
     <Checks rows={checks} unit="Trades" />
-    <p>The result does not depend on one stock, one half of the sample or low costs. All ten stocks were profitable on average, but several are illiquid, and the strongest results came from some of the thinnest.</p>
+    <p>The result holds in both halves of the sample, for every threshold and without any one stock. At three times the estimated cost it still earns {bp(get("cost3").net_bp)}&nbsp;bp. All ten stocks were profitable on average, but several are illiquid, and the strongest results came from some of the thinnest.</p>
     <details>
       <summary>Results by stock</summary>
       <div class="scroll"><table>
@@ -139,10 +152,7 @@ const edge0 = [undefined, "−2%", "−1%", "0%", "+1%", "+2%"];
     </table>
     <p>Most of the loss came from one session. On {long(bad.session)} the book was long four Chinese and Hong Kong stocks when two AI companies, Zhipu and MiniMax, sold off sharply at the 09:30 open. The session lost ${Math.abs(bad.pnl).toFixed(0)}. I cut position sizes in that group the same day and paused it on 20 November.</p>
     <p>Execution was also more expensive than modelled. The round trip cost about 19&nbsp;bp up to 26 November, against an average of {bp(avgCost)}&nbsp;bp in the backtest, mainly because my orders were large relative to displayed depth in the thinner names.</p>
-  </section>
-
-  <section id="luck">
-    <h2>Variance or no edge</h2>
+    <h3>Variance or no edge</h3>
     <p>Korea and Japan ended with five losing sessions in a row. Before pausing I checked three things:</p>
     <ul>
       <li>Implementation. Replaying the backtest rule on the same days gave a similar loss, so the bot was not the cause.</li>

@@ -3,12 +3,14 @@ import Study from "../../layouts/Study.astro";
 import Path from "../../components/Path.astro";
 import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
+import Sweep from "../../components/Sweep.astro";
+import examples from "../../data/examples.json";
 import Orders from "../../components/Orders.astro";
 import Bars from "../../components/Bars.astro";
 import probe from "../../data/probe.json";
 import sim from "../../data/sim.json";
 
-const s = sim["75"];
+const s = sim["75"], e = examples.crowdstrike;
 const day = (d: string) => new Date(`${d.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const weekday = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
 const num = (v: number) => v.toLocaleString("en-US");
@@ -27,7 +29,7 @@ const f0 = first["simulated-fills"];
 const line0 = f0.gap.map((v, k) => (f0.minutes[k] === 0 ? f0.trade : v));
 const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs(m) === 1 ? "minute" : "minutes"} ${m < 0 ? "before" : "after"}`);
 ---
-<Study slug="simulated-fills" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["simulation", "Simulation"], ["problem", "The fill assumption"], ["test", "Live test"], ["filled", "Fill rate"], ["edge", "Edge at the fill"], ["stop", "The kill switch on 9 December"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="simulated-fills" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["simulation", "Simulation"], ["problem", "The fill assumption"], ["test", "Live test"], ["filled", "Fill rate"], ["edge", "Edge at the fill"], ["stop", "The kill switch on 9 December"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>US equities trade pre-market, post-market and overnight with a fraction of the liquidity of the regular session. A single large order can push the price well away from fair value for a short time.</p>
@@ -54,6 +56,27 @@ const when0 = (m: number) => (m === 0 ? "The print" : `${Math.abs(m)} ${Math.abs
       <li>On a fill, <Term k="hedge">hedge</Term> immediately on Hyperliquid, which leaves little market risk.</li>
       <li>Unwind both legs as the stock returns to fair value.</li>
     </ol>
+  </section>
+
+  <section id="example">
+    <h2>Example</h2>
+    <p>CrowdStrike in pre-market trading on 3 December, from the week of recorded data used in the simulation below. At 04:08:43 ET, {num(e.shares)} shares were sold at once. The selling crossed the spread and went down through the bids from ${e.high.toFixed(2)} to ${e.low.toFixed(2)}, past a bid resting 75&nbsp;bp below fair value.</p>
+    <figure>
+      <Sweep d={e} min={251.5} max={255.35} ticks={[252, 253, 254, 255]}
+        label={`Bid, ask, fair value and trades in CrowdStrike over 65 seconds. ${num(e.shares)} shares are sold at once down to $${e.low.toFixed(2)}. My simulated bid buys at $${e.buy.toFixed(2)} and the shares are sold within ${Math.round(e.hold_s)} seconds at $${e.sell.toFixed(2)} on average.`} />
+      <figcaption><span class="obs">Recorded quotes and trades</span>&ensp;<span class="sim">Simulated orders</span>&ensp;The shaded area is the bid-ask spread and larger dots are larger trades. Fair value is derived from the stock’s perpetual on Hyperliquid.</figcaption>
+    </figure>
+    <table>
+      <tbody>
+        <tr><th>Fair value before the sale</th><td class="num">${e.fair0.toFixed(2)}</td></tr>
+        <tr><th>Buy {e.size} shares at the resting bid, 75&nbsp;bp below</th><td class="num">${e.buy.toFixed(2)}</td></tr>
+        <tr><th>Sell them within {Math.round(e.hold_s)} seconds, on average at</th><td class="num">${e.sell.toFixed(2)}</td></tr>
+        <tr><th>Return on the stock</th><td class="num">+{e.stock_bp}&nbsp;bp</td></tr>
+        <tr><th>Return on the short perpetual</th><td class="num">+{e.hedge_bp}&nbsp;bp</td></tr>
+        <tr><th>Net return after {Math.round(e.cost_bp)}&nbsp;bp of costs</th><td class="num"><strong>+{e.net_bp}&nbsp;bp</strong></td></tr>
+      </tbody>
+    </table>
+    <p>The average simulated fill earned less, {Math.round(s.net_bp)}&nbsp;bp.</p>
   </section>
 
   <section id="simulation">

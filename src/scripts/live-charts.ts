@@ -97,6 +97,30 @@ const kinds: Record<string, (root: HTMLElement) => Player> = {
     const cols = all(root, ".c");
     return together(cols.flatMap((c, k) => { const i = c.querySelector("i")!, u = c.querySelector("u")!, at = order(k, cols.length); return [from(i, { top: u.style.top, height: "0px", opacity: 0 }, at), from(u, { opacity: 0 }, at)]; }));
   },
+  candles: (root) => {
+    const cols = all(root, ".k");
+    return together([
+      from(root.querySelector("svg")!, { clipPath: "inset(-1rem 100% -1rem 0)" }, 0, SPREAD + EACH),
+      ...cols.flatMap((c, k) => { const i = c.querySelector("i")!, u = c.querySelector("u")!, at = order(k, cols.length); return [from(i, { transform: "scaleY(0)", opacity: 0 }, at), from(u, { transform: "scaleY(0)", opacity: 0 }, at)]; }),
+      ...all(root, ".trade, .name").map((e) => from(e, { opacity: 0 }, SPREAD + 200)),
+    ]);
+  },
+  // time runs to the burst, stops while the selling goes down through the bids to my order, then runs on to the exit
+  sweep: (root) => {
+    const hit = Number(root.dataset.hit), before = 1000, burst = 900, after = 1500, total = before + burst + after;
+    const clip = (right: number) => `inset(-1rem ${right}% -1rem 0)`, svg = root.querySelector("svg")!;
+    const time = svg.animate([{ clipPath: clip(100) }, { clipPath: clip(100 - hit), offset: before / total }, { clipPath: clip(100 - hit), offset: (before + burst) / total }, { clipPath: clip(0) }], { duration: total, fill: "backwards" });
+    time.pause();
+    const reach = (e: HTMLElement) => { const x = Number(e.dataset.x); return x < hit ? (x / hit) * before : before + burst + ((x - hit) / (100 - hit)) * after; };
+    return together([
+      time,
+      ...all(root, "[data-x]").map((e) => from(e, { opacity: 0 }, reach(e), 150)),
+      ...all(root, ".burst").map((e) => from(e, { opacity: 0 }, before, 250)),
+      from(root.querySelector(".hit")!, { clipPath: "inset(-1rem -1rem calc(100% + 1rem) -1rem)" }, before, burst * 0.75),
+      ...all(root, ".buy, .buytext").map((e) => from(e, { opacity: 0 }, before + burst * 0.5, 250)),
+      ...all(root, ".stem:not(.burst), .selltext, .name").map((e) => from(e, { opacity: 0 }, total - 400, 400)),
+    ]);
+  },
   orders: (root) => {
     const vials = all(root, ".vial");
     return together(vials.flatMap((v, k) => {
