@@ -107,17 +107,17 @@ const kinds: Record<string, (root: HTMLElement) => Player> = {
   },
   // time runs to the burst, stops while the selling goes down through the bids to my order, then runs on to the exit
   sweep: (root) => {
-    const hit = Number(root.dataset.hit), before = 1000, burst = 900, after = 1500, total = before + burst + after;
+    // One steady sweep from left to right; each mark appears as the sweep reaches it, with no pause at the burst.
+    const hit = Number(root.dataset.hit), total = 3400, reach = (x: number) => (x / 100) * total;
     const clip = (right: number) => `inset(-1rem ${right}% -1rem 0)`, svg = root.querySelector("svg")!;
-    const time = svg.animate([{ clipPath: clip(100) }, { clipPath: clip(100 - hit), offset: before / total }, { clipPath: clip(100 - hit), offset: (before + burst) / total }, { clipPath: clip(0) }], { duration: total, fill: "backwards" });
+    const time = svg.animate([{ clipPath: clip(100) }, { clipPath: clip(0) }], { duration: total, easing: "linear", fill: "backwards" });
     time.pause();
-    const reach = (e: HTMLElement) => { const x = Number(e.dataset.x); return x < hit ? (x / hit) * before : before + burst + ((x - hit) / (100 - hit)) * after; };
     return together([
       time,
-      ...all(root, "[data-x]").map((e) => from(e, { opacity: 0 }, reach(e), 150)),
-      ...all(root, ".burst").map((e) => from(e, { opacity: 0 }, before, 250)),
-      from(root.querySelector(".hit")!, { clipPath: "inset(-1rem -1rem calc(100% + 1rem) -1rem)" }, before, burst * 0.75),
-      ...all(root, ".buy, .buytext").map((e) => from(e, { opacity: 0 }, before + burst * 0.5, 250)),
+      ...all(root, "[data-x]").map((e) => from(e, { opacity: 0 }, reach(Number(e.dataset.x)), 150)),
+      ...all(root, ".burst").map((e) => from(e, { opacity: 0 }, reach(hit), 250)),
+      from(root.querySelector(".hit")!, { clipPath: "inset(-1rem -1rem calc(100% + 1rem) -1rem)" }, reach(hit), 250),
+      ...all(root, ".buy, .buytext").map((e) => from(e, { opacity: 0 }, reach(hit), 250)),
       ...all(root, ".stem:not(.burst), .selltext, .name").map((e) => from(e, { opacity: 0 }, total - 400, 400)),
     ]);
   },
