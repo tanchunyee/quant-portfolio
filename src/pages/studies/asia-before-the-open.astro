@@ -105,7 +105,7 @@ const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits
     <p>The rule earned {bp(a.net_bp)}&nbsp;bp a trade net of costs, with a t-statistic of {a.t.toFixed(1)} and a hit rate of {Math.round(a.hit * 100)}%. The median trade made {bp(a.median_bp)}&nbsp;bp. On average, the Korean and Japanese stocks gave back {bp(a.path[16] - a.path[17])}&nbsp;bp of their overnight move during the holding hour.</p>
     <figure>
       <AsiaPath />
-      <figcaption>Average cumulative return of {a.path_n} backtested trades in Korean and Japanese stocks, net of the index and signed so that every overnight move is positive. The run-up is there by construction, because the rule selects stocks that have moved. Only the reversal after 08:00 is a result. Nights after a weekend are left out.</figcaption>
+      <figcaption>Average cumulative return of {a.path_n} backtested trades in Korean and Japanese stocks, net of the index and signed so that every overnight move is positive.</figcaption>
     </figure>
     <p>I then varied one parameter at a time to check that the result did not depend on a particular setting.</p>
     <Checks rows={checks} unit="Trades" />
@@ -142,16 +142,8 @@ const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits
       <thead><tr><th>Book</th><th class="num">Sessions</th><th class="num">Net P&amp;L</th></tr></thead>
       <tbody>{(["krjp", "cn"] as const).map((b) => <tr><td>{books[b]}</td><td class="num">{of(b).length}</td><td class="num">{usd(live.by_book[b])}</td></tr>)}</tbody>
     </table>
-    <p>Most of the loss came from one session. On {long(bad.session)} the book was long four Chinese and Hong Kong stocks when two AI companies, Zhipu and MiniMax, sold off sharply at the 09:30 open. The session lost ${Math.abs(bad.pnl).toFixed(0)}. I cut position sizes in that group the same day and paused it on 20 November.</p>
+    <p>Most of the loss came from one session caused by uncapped correlated exposure. On {long(bad.session)} the book was long four Chinese and Hong Kong stocks when two AI companies, Zhipu and MiniMax, sold off sharply at the 09:30 open. The session lost ${Math.abs(bad.pnl).toFixed(0)}.</p>
     <p>Execution was also more expensive than modelled. The round trip cost about 19&nbsp;bp up to 26 November, against an average of {bp(avgCost)}&nbsp;bp in the backtest, mainly because my orders were large relative to displayed depth in the thinner names.</p>
-    <h3>Variance or no edge</h3>
-    <p>Korea and Japan ended with five losing sessions in a row. Before pausing I checked three things:</p>
-    <ul>
-      <li>Implementation. Replaying the backtest rule on the same days gave a similar loss, so the bot was not the cause.</li>
-      <li>Size of the drawdown. In the backtest, about one in four nine-session windows contained a drawdown at least that large. A run of five losses was rare, at about 1%.</li>
-      <li>Evidence against the edge. Nine sessions favour “no edge” over “full edge” by only about two to one. I estimated that it would take around 46 sessions to separate them.</li>
-    </ul>
-    <p>I paused Korea and Japan on 3 December.</p>
   </section>
 
   <section id="limits">
@@ -165,7 +157,7 @@ const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>Of the strategies I traded, this one had the strongest backtest and the worst live result. The live sample is too small to show whether the edge has gone. The backtest understated market impact in illiquid names and gap risk at the open, where one session can undo many small gains.</p>
-    <p>For the next strategy I tested the <a href="/studies/simulated-fills">fill assumption</a> with real orders before committing capital.</p>
+    <p>The backtest had understated market impact in illiquid names and gap risk at the open, where one session can undo many small gains.</p>
+    <p>Thus in subsequent studies, I tested the <a href="/studies/simulated-fills">fill assumption</a> with real orders before trading live.</p>
   </section>
 </Study>

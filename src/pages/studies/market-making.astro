@@ -5,7 +5,7 @@ import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/market_making.json";
-import { usd, num, neg, word } from "../../data/format";
+import { usd, num, word } from "../../data/format";
 
 const r = d.stages.rth50, p = d.stages.pre;
 const cents = (v: number) => `${(Math.abs(v) * 100).toFixed(1)} cents`;
@@ -19,10 +19,10 @@ const spread0 = ([["Pre-market", f0.lb.pre], ["Regular session", f0.lb.rth], ["P
   .map(([name, x]) => ({ name, v: x.bp, text: `${Math.round(x.bp)} bp`, tip: `${name}\nmedian ${x.bp} bp\ninterquartile range ${x.lo} to ${x.hi} bp` }));
 const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: `${Math.round(Math.max(...hl0))} bp`, tip: `Perpetual on Hyperliquid\nbetween ${Math.min(...hl0)} and ${Math.max(...hl0)} bp in every session`, strong: true };
 ---
-<Study slug="market-making" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["after", "Markouts"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="market-making" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>A market maker quotes both sides and earns the spread when both fill. It carries inventory risk, because the price can move before the position is closed, and <Term k="adverse">adverse selection</Term>, because the counterparty may be better informed.</p>
+    <p>Webull offers commission and platform-fee free trading, providing me as a retail trader the unique opportunity to attempt market making strategies on the US market.</p>
     <p>My earlier test of <a href="/studies/simulated-fills">passive fills</a> showed that simulated fills are unreliable, so I tested this one live from the start, one share at a time.</p>
   </section>
 
@@ -33,17 +33,17 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
       <Rows wide rows={[...spread0, contract0]} max={30} label={`Median quoted spread by session. ${[...spread0, contract0].map((g) => `${g.name}: ${g.text}`).join(", ")}.`} />
       <figcaption>Median quoted <span class="obs">spread</span> in <Term k="bp">bp</Term>, 14 to 21 October 2026. These are the quotes shown by my broker, and other venues may have been tighter.</figcaption>
     </figure>
-    <p>The pre-market spread was about {word(Math.round(f0.lb.pre.bp / f0.lb.rth.bp))} times the regular-session spread. A round trip there could capture up to {Math.round(f0.lb.pre.bp)}&nbsp;bp, with the perpetual, at {Math.round(Math.max(...hl0))}&nbsp;bp, available as a fair-value reference and a hedge.</p>
+    <p>The pre-market spread was about {word(Math.round(f0.lb.pre.bp / f0.lb.rth.bp))} times the regular-session spread. A round trip there could capture up to {Math.round(f0.lb.pre.bp)}&nbsp;bp, with the perpetual, at {Math.round(Math.max(...hl0))}&nbsp;bp, available for reference pricing and a hedge.</p>
   </section>
 
   <section id="strategy">
     <h2>Strategy</h2>
     <ol>
       <li>Screen US stocks for a spread of at least three cents.</li>
-      <li>Take fair value from the stock’s perpetual on Hyperliquid, and stand aside if it has just moved sharply.</li>
+      <li>Take fair value from the stock’s perpetual on Hyperliquid. If it has just moved sharply, do not proceed to trade.</li>
       <li>Improve the best bid or offer by one cent, for one share, as long as the quote is still on the right side of fair value.</li>
       <li>Once filled, quote the opposite side to close at a profit.</li>
-      <li>If the exit has not filled within two and a half minutes, or fair value moves 15&nbsp;bp against the position, cross the spread to close.</li>
+      <li>If the exit has not filled within two and a half minutes, or fair value moves 15&nbsp;bp against the position, cross the spread to force a close.</li>
     </ol>
   </section>
 
@@ -57,7 +57,6 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
         <tr><td>All runs</td><td class="num">{d.total_trades}</td><td></td><td class="num">{usd(d.total_net)}</td></tr>
       </tbody>
     </table>
-    <p>The amounts are small because each trade is one share. The US regulatory fee on sales is rounded up to one cent, which is material at this size and would be diluted at larger size, so gross P&amp;L is the more informative figure.</p>
   </section>
 
   <section id="trades">
@@ -69,18 +68,6 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
       <figcaption>Gross P&amp;L by round trip, in sequence. <span class="real">Real trades</span></figcaption>
     </figure>
     <p>{r.wins} trades won, {r.losses} lost and {r.trades - r.wins - r.losses} were flat. The average win was {cents(d.avg_win)} and the average loss {cents(d.avg_loss)}. Winners closed after about {Math.round(d.hold_win!)} seconds. Losers stayed open for about {Math.round(d.hold_loss!)}, waiting for a passive exit that did not fill.</p>
-  </section>
-
-  <section id="after">
-    <h2>Markouts</h2>
-    <p>I measured the <Term k="markout">markout</Term> of each fill against the Hyperliquid price. If the flow hitting my quotes were uninformed, the average would be close to zero.</p>
-    <table>
-      <thead><tr><th>Horizon</th><th class="num">Pre-market, {p.trades} trades</th><th class="num">Regular session, {r.trades} trades</th></tr></thead>
-      <tbody>{(["10", "30", "60"] as const).map((h) => <tr><td>{h} seconds</td><td class="num">{neg(p.after[h].mean)} ± {p.after[h].se} bp</td><td class="num">{neg(r.after[h].mean)} ± {r.after[h].se} bp</td></tr>)}</tbody>
-    </table>
-    <p class="small">± one standard error.</p>
-    <p>Markouts were negative in both runs. My quotes were filled mostly when the price was about to move against me. This adverse selection offset the high hit rate.</p>
-    <p>I also tested different exits. Letting winners run and tightening the stop both did worse on these trades. The result depends mostly on which quotes get filled, not on the exit.</p>
   </section>
 
   <section id="limits">

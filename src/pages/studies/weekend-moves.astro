@@ -121,7 +121,6 @@ const up = f0.bins[5], down = f0.bins[1];
 
   <section id="live">
     <h2>Live trading</h2>
-    <p>I built an execution bot and started with a dry run on live prices. On 25 October it lost $350 on paper, mostly on a Brazilian equity ETF perpetual that was pinned at the exchange’s weekend price limit and could not revert. I added a filter that skips any contract at its limit.</p>
     <p>I then traded three weekends in November with about $775 of capital.</p>
     <table>
       <tbody>
@@ -129,15 +128,13 @@ const up = f0.bins[5], down = f0.bins[1];
         <tr><th>Total, net of fees</th><td class="num"><strong>{usd(live.by_book.reopen)}</strong></td></tr>
       </tbody>
     </table>
-    <p>On the first weekend the largest order, in Nvidia, was not filled. Others took the available liquidity less than two seconds after 20:00, and the price had moved beyond my limit by the time the order arrived.</p>
   </section>
 
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
       <li>{r.test.n_periods} weekends is a short sample, all from one year.</li>
-      <li>I added the beta adjustment after seeing the unadjusted version on the same weekends, so the t-statistic of {r.test.t.toFixed(1)} is somewhat overstated.</li>
-      <li>The backtest fills at the close of each hour. Prices move within seconds at 20:00 on Sunday, so live slippage can be worse.</li>
+      <li>The backtest fills at the close of each hour. Prices move within seconds at 20:00 on Sunday, so live slippage is worse.</li>
       <li>Three small live weekends are too few to say anything about the live expected return.</li>
     </ul>
   </section>

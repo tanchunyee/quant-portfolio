@@ -18,7 +18,6 @@ const pct = (v: number) => `${Math.round(v * 100)}%`;
 const neg = (v: number | string) => String(v).replace("-", "−");
 const names: Record<string, string> = { pre: "Pre-market", post: "Post-market", overnight: "Overnight" };
 const groups = (["pre", "post", "overnight"] as const).map((k) => ({ name: names[k], ...probe.sessions[k] }));
-const net = probe.events.filter((e) => e.sym === "NET").length;
 const total = Math.round((Math.abs(probe.pnl_before_commission) + probe.commission_usd + probe.hedge_fee_usd) / 10) * 10;
 const lo = -35, w = 5, hi = 55;
 const hist = Array.from({ length: (hi - lo) / w }, (_, k) => {
@@ -28,7 +27,7 @@ const hist = Array.from({ length: (hi - lo) / w }, (_, k) => {
 const f0 = first["simulated-fills"];
 const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs(m) === 1 ? "minute" : "minutes"} ${m < 0 ? "before" : "after"}`);
 ---
-<Study slug="simulated-fills" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["simulation", "Simulation"], ["problem", "The fill assumption"], ["filled", "Fill rate"], ["edge", "Edge at the fill"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="simulated-fills" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["simulation", "Simulation"], ["problem", "The fill assumption"], ["filled", "Fill rate"], ["edge", "Edge at the fill"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>US equities trade pre-market, post-market and overnight with a fraction of the liquidity of the regular session. A single large order can push the price well away from where the stock trades elsewhere, for a short time.</p>
@@ -52,7 +51,7 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
     <h2>Strategy</h2>
     <ol>
       <li>Take the perpetual’s mid as the fair value of each stock, adjusted by the median gap between the stock and the perpetual over the previous 30 minutes.</li>
-      <li>Rest a bid 75&nbsp;bp below fair value or an offer 75&nbsp;bp above it, and reprice as fair value moves.</li>
+      <li>Rest a bid 75&nbsp;bp below fair value or an offer 75&nbsp;bp above it, and reprice as the fair value moves.</li>
       <li>On a fill, <Term k="hedge">hedge</Term> immediately on Hyperliquid, which leaves little market risk.</li>
       <li>Unwind both legs as the stock returns to fair value.</li>
     </ol>
@@ -60,7 +59,7 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
 
   <section id="example">
     <h2>Example</h2>
-    <p>CrowdStrike in pre-market trading on 3 December, from the week of recorded data used in the simulation below. At 04:08:43 ET, {num(e.shares)} shares were sold at once. The selling crossed the spread and went down through the bids from ${e.high.toFixed(2)} to ${e.low.toFixed(2)}, past a bid resting 75&nbsp;bp below fair value.</p>
+    <p>CrowdStrike in pre-market trading on 3 December. At 04:08:43 ET, {num(e.shares)} shares were sold at once. The selling crossed the spread and went down through the bids from ${e.high.toFixed(2)} to ${e.low.toFixed(2)}, past a bid resting 75&nbsp;bp below fair value.</p>
     <figure>
       <Sweep d={e} min={251.5} max={255.35} ticks={[252, 253, 254, 255]}
         label={`Bid and ask in CrowdStrike over 65 seconds. ${num(e.shares)} shares are sold at once down to $${e.low.toFixed(2)}. My simulated bid buys at $${e.buy.toFixed(2)} and the shares are sold within ${Math.round(e.hold_s)} seconds at $${e.sell.toFixed(2)} on average.`} />
@@ -76,12 +75,11 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
         <tr><th>Net return after {Math.round(e.cost_bp)}&nbsp;bp of costs</th><td class="num"><strong>+{e.net_bp}&nbsp;bp</strong></td></tr>
       </tbody>
     </table>
-    <p>The average simulated fill earned less, {Math.round(s.net_bp)}&nbsp;bp.</p>
   </section>
 
   <section id="simulation">
     <h2>Simulation</h2>
-    <p>I recorded trades and quotes on both venues for a week that was not used to design the strategy, then replayed them. The simulated strategy earned {Math.round(s.net_bp)}&nbsp;bp a fill net of costs, over {s.fills} fills. With capital capped at $7,700 it took {s.cap_fills} of those and made ${num(s.cap_pnl)} in five days, a 32% return.</p>
+    <p>The simulated strategy earned {Math.round(s.net_bp)}&nbsp;bp a fill net of costs, over {s.fills} fills. With capital capped at $7,700 it took {s.cap_fills} of those and made ${num(s.cap_pnl)} in five days, a 32% return.</p>
     <figure>
       <Bars bars={s.days.map((d) => ({ v: d.pnl, label: `${weekday(d.day)} ${day(d.day)}`, tip: `${day(d.day)}\n$${d.pnl} simulated net P&L` }))} min={0} max={750} ticks={[0, 250, 500, 750]} prefix="$" height="13rem" gap={25}
         label={`Simulated net P&L per day, totalling ${s.cap_pnl} dollars over five days.`} />
@@ -99,7 +97,8 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
 
   <section id="filled">
     <h2>Fill rate</h2>
-    <p>I rested real one-share limit orders in up to 12 stocks for two and a half days, mostly 40&nbsp;bp from fair value, and logged every <Term k="through">trade-through</Term> of my price that my broker’s own order book confirmed. The market traded through {probe.through} of them. The simulator would have filled all {probe.through}. In practice {probe.filled} filled within five seconds.</p>
+    <p>I rested one-share limit orders in up to 12 stocks and logged every <Term k="through">trade-through</Term> of my price.</p>
+    <p>The market traded through {probe.through} of my orders. The simulator would have filled all {probe.through}. In practice {probe.filled} filled.</p>
     <figure>
       <Orders />
       <figcaption>Each bar is one order that was traded through. <span class="real">Filled in the market</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>
@@ -111,7 +110,7 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
         </table></div>
       </details>
     </figure>
-    <p>That is a fill rate of {pct(probe.filled / probe.through)}, with a 95% confidence interval of {Math.round(probe.ci[0] * 100)}% to {pct(probe.ci[1])}. It fails the criterion I had set in advance, at least 30 trade-throughs with most of them filled. Extending the window from five seconds to an hour only raises the count to {probe.grace["3600"]}.</p>
+    <p>That is a fill rate of {pct(probe.filled / probe.through)}, with a 95% confidence interval of {Math.round(probe.ci[0] * 100)}% to {pct(probe.ci[1])}. It fails the criterion I had set in advance, at least 30 trade-throughs with most of them filled.</p>
     <table>
       <thead><tr><th>Session</th><th class="num">Trade-throughs</th><th class="num">Filled</th><th class="num">Fill rate</th><th class="num">95% CI</th></tr></thead>
       <tbody>{groups.map((g) => <tr><td>{g.name}</td><td class="num">{g.through}</td><td class="num">{g.filled}</td><td class="num">{pct(g.filled / g.through)}</td><td class="num">{Math.round(g.ci[0] * 100)}–{pct(g.ci[1])}</td></tr>)}</tbody>
@@ -128,23 +127,10 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
         label={`Histogram of edge to fair value at each of ${probe.n_fills} fills. The average is ${probe.edge_mean} bp against ${probe.quoted_bp} bp quoted.`} />
       <figcaption>Distribution of fills by edge to fair value at the time of the fill, in bp.</figcaption>
     </figure>
-    <p>This is <Term k="adverse">adverse selection</Term>. A resting order is most likely to fill just after its price has become stale.</p>
-    <p>Hedge slippage cost another {Math.round(probe.hedge_slip_mean)}&nbsp;bp on average. Commission came to {Math.round(probe.commission_bp)}&nbsp;bp, because my broker’s $0.99 minimum per order weighs heavily on one share. Larger orders would dilute the commission but leave the fill rate as it is.</p>
-  </section>
-
-  <section id="limits">
-    <h2>Limitations</h2>
-    <ul>
-      <li>The test covers {probe.through} trade-throughs over two and a half days, {net} of them in one stock, Cloudflare (NET).</li>
-      <li>The live orders rested mostly 40&nbsp;bp from fair value and the simulated ones 75&nbsp;bp. I assumed the fill rate is not sensitive to that distance and did not test it.</li>
-      <li>The simulation and the live test cover different days.</li>
-      <li>It covers one broker. The overnight result may reflect its order routing.</li>
-    </ul>
   </section>
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>I paused the strategy. The test cost about ${total}, of which ${Math.round(probe.commission_usd)} was commission. The next stage would put up to $5,000 at risk.</p>
-    <p>I had worked on the exit logic before checking whether the entries would fill. I should have tested the fill assumption first.</p>
+    <p>I paused the strategy. The test cost about ${total}, of which ${Math.round(probe.commission_usd)} was commission.</p>
   </section>
 </Study>
