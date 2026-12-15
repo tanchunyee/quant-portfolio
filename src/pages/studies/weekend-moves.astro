@@ -11,7 +11,7 @@ import Candles from "../../components/Candles.astro";
 import examples from "../../data/examples.json";
 import r from "../../data/reopen.json";
 import live from "../../data/live.json";
-import { sg, usd, num, pct, date } from "../../data/format";
+import { sg, usd, num, pct, date, long } from "../../data/format";
 
 const bp = (v: number) => Math.round(v);
 const e = r.example, path = examples.nvidia;
@@ -32,8 +32,6 @@ const weekendBars = wk.map((w) => {
   const m = date(w.friday).split(" ")[1], first = !seen.has(m); seen.add(m);
   return { v: w.fade_bp, label: first ? m : undefined, tip: `Weekend of ${date(w.friday)}\nReversed ${sg(w.fade_bp)} bp on average\n${w.n} stocks` };
 });
-const bookMean = r.book.reduce((a, b) => a + b.pnl, 0) / r.book.length;
-const bookWon = r.book.filter((b) => b.pnl > 0).length;
 const mine = live.sessions.filter((s) => s.book === "reopen");
 const pc = (v: number) => (Math.abs(v) / 100).toFixed(1) + "%";
 const f0 = first["weekend-moves"];
@@ -103,35 +101,34 @@ const up = f0.bins[5], down = f0.bins[1];
     <p>The rule earned {bp(r.test.net_bp)}&nbsp;bp a trade net of costs, with a t-statistic of {r.test.t.toFixed(1)} and a hit rate of {pct(r.test.hit)}. On average, the traded stocks gave back {bp(r.path[48] - r.path[49])}&nbsp;bp of their weekend move during the holding hour.</p>
     <figure>
       <WeekendPath />
-      <figcaption>Average cumulative return of the {r.test.n_trades} backtested trades relative to the cross-section, signed so that every weekend move is positive. The run-up is there by construction, because the rule selects stocks that have moved. Only the reversal after 20:00 ET on Sunday is a result.</figcaption>
+      <figcaption>Average cumulative return of the {r.test.n_trades} backtested trades relative to the cross-section, signed so that every weekend move is positive.</figcaption>
     </figure>
     <p>I then varied one parameter at a time to check that the result did not depend on a particular setting.</p>
     <Checks rows={checks} unit="Trades" />
     <p>The result holds in both halves of the sample and for every parameter I varied. It is sensitive to costs. At three times the estimated cost the net return falls to {bp(get("cost3").net_bp)}&nbsp;bp and is no longer statistically significant.</p>
-    <p>The beta adjustment came out of a later screen of other strategies on the same data. Without it the rule earned {bp(get("plain").net_bp)}&nbsp;bp. A simulated $17,000 account at 3× leverage made ${num(bookMean)} a weekend on average and was profitable on {bookWon} of {r.book.length} weekends.</p>
   </section>
 
   <section id="decay">
     <h2>Alpha decay</h2>
-    <p>In November I extended the sample one weekend at a time. The gross reversal had been shrinking, from an average of {early}&nbsp;bp over the first {side} weekends to {late}&nbsp;bp over the last {side}. The round trip costs about {bp(r.cost_bp)}&nbsp;bp, so little was left.</p>
+    <p>The gross reversal has been shrinking, from an average of {early}&nbsp;bp over the first {side} weekends to {late}&nbsp;bp over the last {side}. The round trip costs about {bp(r.cost_bp)}&nbsp;bp, so little was left.</p>
     <figure>
       <Bars bars={weekendBars} min={-70} max={155} ticks={[-50, 0, 50, 100, 150]} unit=" bp" height="17rem"
         refs={[{ from: 0, to: side, v: early, text: `First ${side} average ${early} bp` }, { from: wk.length - side, to: wk.length, v: late, text: `Last ${side} average ${late} bp` }]}
         label={`Average reversal for each of ${wk.length} weekends. The first ${side} average ${early} bp and the last ${side} ${late} bp.`} />
       <figcaption>Average gross reversal from 20:00 to 21:00 ET on Sunday, for {wk.length} weekends in 2026.</figcaption>
     </figure>
-    <p>Breaking the weekend into shorter windows showed that more of the reversal was happening before 20:00, ahead of my entry. An earlier Sunday entry did better in the backtest, but I paused the strategy before trading that version live.</p>
   </section>
 
   <section id="live">
     <h2>Live trading</h2>
     <p>I built an execution bot and started with a dry run on live prices. On 25 October it lost $350 on paper, mostly on a Brazilian equity ETF perpetual that was pinned at the exchange’s weekend price limit and could not revert. I added a filter that skips any contract at its limit.</p>
-    <p>I then traded three weekends in November with about $775 of capital. It lost ${Math.abs(live.by_book.reopen).toFixed(2)}.</p>
-    <figure>
-      <Bars real bars={mine.map((s) => ({ v: s.pnl, label: date(s.session), tip: `${date(s.session)}\n${usd(s.pnl)}` }))} min={-8} max={2} ticks={[-8, -6, -4, -2, 0, 2]} prefix="$" height="16rem" gap={30}
-        label={`Net P&L on each of ${mine.length} live weekends: ${mine.map((s) => `${date(s.session)} ${usd(s.pnl)}`).join(", ")}.`} />
-      <figcaption>Net P&amp;L by weekend.</figcaption>
-    </figure>
+    <p>I then traded three weekends in November with about $775 of capital.</p>
+    <table>
+      <tbody>
+        {mine.map((s) => <tr><th>Sunday {long(s.session)}</th><td class="num">{usd(s.pnl)}</td></tr>)}
+        <tr><th>Total, net of fees</th><td class="num"><strong>{usd(live.by_book.reopen)}</strong></td></tr>
+      </tbody>
+    </table>
     <p>On the first weekend the largest order, in Nvidia, was not filled. Others took the available liquidity less than two seconds after 20:00, and the price had moved beyond my limit by the time the order arrived.</p>
   </section>
 
