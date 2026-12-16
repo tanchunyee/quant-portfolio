@@ -48,7 +48,7 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 
   <section id="time">
     <h2>Performance over time</h2>
-    <p>The performance below are for the {d.cheap} stocks. The full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp. The return declined over the sample.</p>
+    <p>The results below are for the {d.cheap} stocks. The full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp. The return declined over the sample.</p>
     <figure>
       <Bars points bars={qs.map((x) => ({ v: x.net, se: 1.96 * x.se, label: q(x.q), tip: `${q(x.q)}\n${sg(x.net, 1)} bp net\n${x.n} trades` }))} min={-5} max={25} ticks={[-5, 0, 5, 10, 15, 20, 25]} unit=" bp" height="16rem"
         label={`Average net return by quarter: ${qs.map((x) => `${q(x.q)} ${x.net} bp`).join(", ")}.`} />
