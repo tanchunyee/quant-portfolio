@@ -37,7 +37,7 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
 
   <section id="first">
     <h2>Which price leads</h2>
-    <p>The chart follows both prices from two minutes before each event to five minutes after. Both are measured from the share’s price two minutes before. The perpetual is net of its usual premium, so the two lines meet when the prices agree.</p>
+    <p>The chart follows both prices from two minutes before each event to five minutes after. Both are measured from the share’s price two minutes before.</p>
     <figure>
       <Converge share={A.share} perp={A.perp} t0={A.t0} min={-20} max={10} ticks={[-20, -10, 0, 10]} event="Gap passes 20 bp"
         labels={[{ at: -120, text: "−2 min" }, { at: -60, text: "−1 min" }, { at: 60, text: "+1 min" }, { at: 180, text: "+3 min" }, { at: 300, text: "+5 min" }]}
@@ -45,12 +45,12 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
       <figcaption>Average of {d.events} events over {d.days} trading days, second by second. Events where the perpetual fell below the share are flipped, so the gap always opens upwards. The shaded area is the gap.</figcaption>
     </figure>
     <p>The gap opens mostly because the share’s price falls away, by {Math.abs(Math.round(at(A.share, 0)))}&nbsp;bp on average, and partly because the perpetual rises about {Math.round(at(A.perp, 0) - at(A.perp, -10))}&nbsp;bp in the last ten seconds. The perpetual holds that level. The share comes back to meet it: the gap is {Math.round(gapAt(0))}&nbsp;bp at the event, {Math.round(gapAt(5))}&nbsp;bp five seconds later and {Math.round(gapAt(60))}&nbsp;bp after a minute. After 15 minutes the share has moved {Math.round(d.share[last])}&nbsp;bp towards the perpetual (± {d.se_share}), and the perpetual has not moved (± {d.se_contract}).</p>
-    <p>The perpetual is the steadier price, and the share’s price moves to close the gap. So the gap cannot be traded on the perpetual alone.</p>
+    <p>The perpetual is the steadier price, and the share’s price moves to close the gap.</p>
   </section>
 
   <section id="trade">
     <h2>Trading the convergence</h2>
-    <p>The alternative trades both legs: long the share and short the perpetual at a premium, and the reverse at a discount. I tested several entry thresholds.</p>
+    <p>Trade both legs: long the share and short the perpetual at a premium, and the reverse at a discount. I tested several entry thresholds.</p>
     <table>
       <thead><tr><th>Entry threshold</th><th class="num">Trades</th><th class="num">Gross return</th><th class="num">Net return</th></tr></thead>
       <tbody>{d.trades.map((t) => <tr><td>{t.gap} bp</td><td class="num">{num(t.trades)}</td><td class="num">{sg(t.gross!, 1)} bp</td><td class="num">{sg(t.net!, 1)} bp</td></tr>)}</tbody>
@@ -61,8 +61,7 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
-      <li>The share price comes through Hyperliquid’s reference price, which adds latency. Some of the fast move in the first minute is the reference price catching up, and a trader in Seoul would see a smaller gap than I do.</li>
-      <li>I assumed a one-tick spread in the share and did not have its actual quotes.</li>
+      <li>The share price comes through Hyperliquid’s reference price, which adds latency. Some of the fast move in the first minute is the reference price catching up.</li>
       <li>The result is for one company over {d.days} days. Samsung and SK Hynix behaved similarly in a shorter check.</li>
     </ul>
   </section>

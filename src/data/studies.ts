@@ -117,7 +117,7 @@ export const studies: Study[] = [
     slug: "oversized-orders", group: "tested", nav: "Liquidity for outsized orders",
     title: "Providing liquidity to outsized orders",
     question: "A large order can push an illiquid perpetual far from fair value for a few minutes. Is it profitable to rest passive orders at that distance across every contract?",
-    answer: `Not as a general rule. I selected the best distance for each of ${over.contracts} contracts on the first half of the data. ${over.chosen} were profitable in sample, and only ${over.still} of those stayed profitable out of sample.`,
+    answer: `Not as a general rule.`,
     market: "Every sufficiently liquid perpetual on Hyperliquid",
     data: `${over.contracts} contracts, ${over.days} days of five-minute prices, November 2026`,
     backtest: `Median ${neg(over.test_med)} bp a fill out of sample`,
