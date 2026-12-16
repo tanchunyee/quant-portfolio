@@ -11,7 +11,7 @@ const qs = d.quarters.filter((x) => x.n >= 20), few = d.quarters.filter((x) => x
 const f0 = first["stock-and-contract"];
 const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice(0, 19) + "Z") + k * 3.6e6).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 ---
-<Study slug="stock-and-contract" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["time", "Performance over time"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="stock-and-contract" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["stocks", "Choosing the stocks"], ["time", "Performance over time"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>An equity <Term k="perp">perpetual</Term> should trade close to its underlying. On Hyperliquid it usually sits a few <Term k="bp">basis points</Term> above it. Now and then, mostly outside regular hours, that <Term k="basis">basis</Term> moves well beyond its normal range for the stock.</p>
@@ -40,9 +40,15 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
     <p>The sample covers {d.symbols} stocks from November 2025 to October 2026. Returns include hourly <Term k="funding">funding</Term>.</p>
   </section>
 
+  <section id="stocks">
+    <h2>Choosing the stocks</h2>
+    <p>The cost of trading both legs varies widely across the {d.symbols} stocks: {d.cost_med}&nbsp;bp for a typical stock and up to {Math.round(d.cost_max)}&nbsp;bp for the most expensive. With each stock charged its own cost, the full universe lost {Math.abs(d.own_cost.net)}&nbsp;bp a trade on average.</p>
+    <p>I kept the {d.cheap} stocks that cost 8&nbsp;bp or less, a small group of liquid large caps. The rest of this page covers only those.</p>
+  </section>
+
   <section id="time">
     <h2>Performance over time</h2>
-    <p>For the {d.cheap} stocks that cost 8&nbsp;bp or less to trade, the full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp with t = {d.cheap_all.t}, which clears my usual hurdle. The return declined over the sample.</p>
+    <p>For these {d.cheap} stocks the full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp with t = {d.cheap_all.t}, which clears my usual hurdle. The return declined over the sample.</p>
     <figure>
       <Bars points bars={qs.map((x) => ({ v: x.net, se: 1.96 * x.se, label: q(x.q), tip: `${q(x.q)}\n${sg(x.net, 1)} bp net\n${x.n} trades` }))} min={-5} max={25} ticks={[-5, 0, 5, 10, 15, 20, 25]} unit=" bp" height="16rem"
         label={`Average net return by quarter: ${qs.map((x) => `${q(x.q)} ${x.net} bp`).join(", ")}.`} />
