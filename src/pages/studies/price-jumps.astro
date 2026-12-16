@@ -53,8 +53,7 @@ const f0 = first["price-jumps"];
 
   <section id="faster">
     <h2>Would lower latency help</h2>
-    <p>No. The price takes about a third of a second to travel from the broker to my server, so a server closer to both venues might send its order a tenth of a second before mine. In the chart that point earned {sg(at(-0.1).net, 1)}&nbsp;bp, but only because the chart assumes the order fills the moment it is sent.</p>
-    <p>On Hyperliquid it does not. The orders I timed took 0.47 to 0.61 seconds to fill. An order sent a tenth of a second early would still fill about 0.4 to 0.5 seconds after arrival. In the chart that lies between the {at(0.2).delay_s}&nbsp;s and {at(0.5).delay_s}&nbsp;s points, where the average was already {sg(at(0.2).net, 1)} to {sg(at(0.5).net, 1)}&nbsp;bp. A faster server would not leave an edge.</p>
+    <p>No. Orders I sent to Hyperliquid took 0.47 to 0.61 seconds to fill. Even an order sent a tenth of a second before mine would fill 0.4 to 0.5 seconds after arrival, where the average was already negative ({sg(at(0.5).net, 1)}&nbsp;bp at half a second).</p>
   </section>
 
   <section id="second">
