@@ -53,8 +53,8 @@ const f0 = first["price-jumps"];
 
   <section id="faster">
     <h2>Would lower latency help</h2>
-    <p>The first two points in the chart show what a faster trader could have earned. The price takes about a third of a second to travel from the broker to my server, so a server closer to both venues might trade a tenth of a second before mine.</p>
-    <p>At that latency the average was {sg(at(-0.1).net, 1)}&nbsp;bp with t = {at(-0.1).t.toFixed(1)}. I then collected a second week of data to check the results.</p>
+    <p>No. The price takes about a third of a second to travel from the broker to my server, so a server closer to both venues might send its order a tenth of a second before mine. In the chart that point earned {sg(at(-0.1).net, 1)}&nbsp;bp, but only because the chart assumes the order fills the moment it is sent.</p>
+    <p>On Hyperliquid it does not. The orders I timed took 0.47 to 0.61 seconds to fill. An order sent a tenth of a second early would still fill about 0.4 to 0.5 seconds after arrival. In the chart that lies between the {at(0.2).delay_s}&nbsp;s and {at(0.5).delay_s}&nbsp;s points, where the average was already {sg(at(0.2).net, 1)} to {sg(at(0.5).net, 1)}&nbsp;bp. A faster server would not leave an edge.</p>
   </section>
 
   <section id="second">
@@ -68,6 +68,7 @@ const f0 = first["price-jumps"];
       <li>The sample is two weeks and jumps cluster, so there are fewer independent events than the count suggests.</li>
       <li>The test trades at the best displayed price. Larger size would incur market impact.</li>
       <li>Many jumps at the broker are caused by one order in a thin book, and carry no information for the perpetual.</li>
+      <li>The fill time on Hyperliquid comes from only three orders, sent from Singapore.</li>
     </ul>
   </section>
 
