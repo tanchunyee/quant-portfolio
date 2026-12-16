@@ -14,13 +14,15 @@
   --link: #ff79c6;     /* Pink */
   --prose: "STIX Two Text", Georgia, serif;
   --figure: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
-  --measure: 46rem;    /* One column: text, charts and tables share both edges */
+  --measure: 52rem;    /* One column: text, charts and tables share both edges */
   --pad: clamp(1.25rem, 4vw, 4rem);
   --gutter: clamp(1.25rem, 3vw, 2.5rem);
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Wide screens scale the whole page, so the column keeps its line length but fills more of a laptop.
+   16 px up to 1280 px wide, then grows with the window to 18.5 px at 1680 px. */
+html { -webkit-text-size-adjust: 100%; font-size: clamp(1rem, 0.5rem + 0.625vw, 1.15625rem); }
 body {
   margin: 0; background: var(--ground); color: var(--text);
   font: 400 1.1875rem/1.55 var(--prose); text-rendering: optimizeLegibility;
