@@ -3,11 +3,13 @@ import Study from "../../layouts/Study.astro";
 import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Path from "../../components/Path.astro";
+import Converge from "../../components/Converge.astro";
 import d from "../../data/hyundai.json";
 import { sg, num, neg, pct } from "../../data/format";
 const last = d.share.length - 1;
 const best = d.trades.reduce((a, b) => (b.net! > a.net! ? b : a));
 const f0 = first["hyundai"];
+const A = d.around, at = (v: number[], t: number) => v[t - A.t0], gapAt = (t: number) => at(A.perp, t) - at(A.share, t);
 const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}:${String((k % 12) * 5).padStart(2, "0")}`;
 ---
 <Study slug="hyundai" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["first", "Which price leads"], ["trade", "Trading the convergence"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
@@ -35,15 +37,15 @@ const clock = (k: number) => `${String(9 + Math.floor(k / 12)).padStart(2, "0")}
 
   <section id="first">
     <h2>Which price leads</h2>
+    <p>The chart follows both prices from two minutes before each event to five minutes after. Both are measured from the share’s price two minutes before. The perpetual is net of its usual premium, so the two lines meet when the prices agree.</p>
     <figure>
-      <Path values={d.share} name="Share in Seoul" other={{ values: d.contract, name: "Perpetual on Hyperliquid" }} min={-5} max={30} ticks={[0, 10, 20, 30]}
-        tips={d.share.map((v, k) => `${k === 0 ? "At the dislocation" : `${k} min later`}\nshare ${sg(v, 1)} bp\nperpetual ${sg(d.contract[k], 1)} bp`)}
-        labels={[{ at: 0, text: "Gap appears" }, { at: 5, text: "5 min" }, { at: 10, text: "10 min" }, { at: last, text: "15 min" }]}
-        label={`After a dislocation of ${d.start_gap} bp appears, the share moves ${d.share[last]} bp towards the perpetual within 15 minutes and the perpetual moves ${d.contract[last]} bp.`} />
-      <figcaption>Average cumulative return after a dislocation, signed by its direction. If the share closes the gap, its line rises. If the perpetual does, its line falls.</figcaption>
+      <Converge share={A.share} perp={A.perp} t0={A.t0} min={-20} max={10} ticks={[-20, -10, 0, 10]} event="Gap passes 20 bp"
+        labels={[{ at: -120, text: "−2 min" }, { at: -60, text: "−1 min" }, { at: 60, text: "+1 min" }, { at: 180, text: "+3 min" }, { at: 300, text: "+5 min" }]}
+        label={`Average of ${d.events} events. The share falls ${Math.abs(Math.round(at(A.share, 0)))} bp below its price two minutes earlier and recovers within a minute, while the perpetual stays within a few bp.`} />
+      <figcaption>Average of {d.events} events over {d.days} trading days, second by second. Events where the perpetual fell below the share are flipped, so the gap always opens upwards. The shaded area is the gap.</figcaption>
     </figure>
-    <p>The average dislocation is {Math.round(d.start_gap)}&nbsp;bp. Within a minute the share has moved {Math.round(d.share[1])}&nbsp;bp towards the perpetual, and after 15 minutes {Math.round(d.share[last])}&nbsp;bp (± {d.se_share}). The perpetual ends where it began (± {d.se_contract}). Figures in brackets are standard errors.</p>
-    <p>Price discovery happens in the perpetual. This rules out trading the perpetual alone, because the perpetual is not the stale price.</p>
+    <p>The gap opens mostly because the share’s price falls away, by {Math.abs(Math.round(at(A.share, 0)))}&nbsp;bp on average, and partly because the perpetual rises about {Math.round(at(A.perp, 0) - at(A.perp, -10))}&nbsp;bp in the last ten seconds. The perpetual holds that level. The share comes back to meet it: the gap is {Math.round(gapAt(0))}&nbsp;bp at the event, {Math.round(gapAt(5))}&nbsp;bp five seconds later and {Math.round(gapAt(60))}&nbsp;bp after a minute. After 15 minutes the share has moved {Math.round(d.share[last])}&nbsp;bp towards the perpetual (± {d.se_share}), and the perpetual has not moved (± {d.se_contract}).</p>
+    <p>The perpetual is the steadier price, and the share’s price moves to close the gap. So the gap cannot be traded on the perpetual alone.</p>
   </section>
 
   <section id="trade">

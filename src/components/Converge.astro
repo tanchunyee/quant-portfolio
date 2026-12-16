@@ -1,0 +1,55 @@
+---
+// Two prices second by second around an event, with the gap between them shaded and the event marked.
+interface Mark { at: number; text: string }
+interface Props {
+  share: number[]; perp: number[]; t0: number; min: number; max: number; ticks: number[]; labels: Mark[];
+  event: string; label: string; every?: number; height?: string;
+}
+const { share, perp, t0, min, max, ticks, labels, event, label, every = 5, height = "18rem" } = Astro.props;
+const n = share.length - 1;
+const x = (t: number) => ((t - t0) / n) * 100;
+const y = (v: number) => ((max - v) / (max - min)) * 100;
+const pts = (v: number[]) => v.map((p, k) => `${x(t0 + k)},${y(p)}`);
+const band = [...pts(perp), ...pts(share).reverse()].join(" ");
+const when = (t: number) => (t === 0 ? "At the event" : `${Math.abs(t)} s ${t < 0 ? "before" : "after"}`);
+const f = (v: number) => `${v < 0 ? "−" : v > 0 ? "+" : ""}${Math.abs(v).toFixed(1)} bp`;
+const hover = Array.from({ length: Math.floor(n / every) + 1 }, (_, j) => t0 + j * every);
+const end = (v: number[]) => v.slice(-Math.max(3, Math.round(n / 20)));
+---
+<div class="converge" style={`--h:${height}`} role="img" aria-label={label}>
+  <div class="plot">
+    {ticks.map((t) => <div class:list={["tick", { zero: t === 0 }]} style={`top:${y(t)}%`}><span>{t < 0 ? "−" : ""}{Math.abs(t)}{t === ticks.at(-1) ? " bp" : ""}</span></div>)}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points={band} /><polyline class="perp" points={pts(perp).join(" ")} /><polyline class="share" points={pts(share).join(" ")} />
+    </svg>
+    <div class="event" style={`left:${x(0)}%`}><span>{event}</span></div>
+    {hover.map((t) => { const k = t - t0; return <b data-tip={`${when(t)}\nperpetual ${f(perp[k])}\nshare ${f(share[k])}\ngap ${Math.abs(perp[k] - share[k]).toFixed(1)} bp`} style={`left:${x(t - every / 2)}%;width:${(every / n) * 100}%`}></b>; })}
+    <span class="name perp" style={`top:${y(Math.max(...end(perp)))}%`}>Perpetual</span>
+    <span class="name share" style={`top:${y(Math.min(...end(share)))}%`}>Share</span>
+  </div>
+  <div class="labels">{labels.map((l) => <span style={`left:${x(l.at)}%`}>{l.text}</span>)}</div>
+</div>
+<style>
+  .converge { padding: 2.2rem 0 0 3.7rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
+  .plot { position: relative; height: var(--h); }
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tick.zero { border-color: var(--line); }
+  .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  polygon { fill: color-mix(in srgb, var(--head) 30%, transparent); stroke: none; }
+  polyline { fill: none; stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  polyline.perp { stroke: var(--text); }
+  polyline.share { stroke: var(--obs); }
+  .event { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--head); pointer-events: none; }
+  .event span { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); margin-bottom: 0.4rem; white-space: nowrap; }
+  b { position: absolute; top: 0; bottom: 0; }
+  b:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+  .name { position: absolute; right: 0; font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .name.perp { color: var(--text); transform: translateY(calc(-100% - 0.4rem)); }
+  .name.share { color: var(--obs); transform: translateY(0.4rem); }
+  .labels { position: relative; height: 1.3rem; margin-top: 0.75rem; }
+  .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .labels span:first-child { transform: none; }
+  .labels span:last-child { transform: translateX(-100%); }
+  @media (max-width: 40rem) { .converge { font-size: 0.8125rem; padding-left: 3rem; } }
+</style>
