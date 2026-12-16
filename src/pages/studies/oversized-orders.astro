@@ -1,6 +1,6 @@
 ---
 import Study from "../../layouts/Study.astro";
-import Range from "../../components/Range.astro";
+import Spike from "../../components/Spike.astro";
 import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
@@ -10,7 +10,10 @@ import { sg, neg, Word } from "../../data/format";
 const pos = d.ranked.filter((r) => r.test > 0).length;
 const off = d.ranked.filter((r) => Math.abs(r.test) > 150).length;
 const f0 = first["oversized-orders"];
-const bars = f0.bars.slice(6), spike = f0.bars.find((b) => b.t === "04:00")!;
+const bars = f0.bars.slice(6), at = bars.findIndex((b) => b.t === "04:00"), spike = bars[at];
+const bid = f0.base * 0.99, later = bars.find((b) => b.t === "04:30")!, before = bars.slice(at - 3, at).map((b) => b.usd);
+const usd = (v: number) => `$${v.toFixed(2)}`, k$ = (v: number) => `$${Math.round(v / 1000)}k`;
+const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
 ---
 <Study slug="oversized-orders" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["method", "Methodology"], ["results", "Results"], ["passed", "What survived"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
@@ -23,11 +26,13 @@ const bars = f0.bars.slice(6), spike = f0.bars.find((b) => b.t === "04:00")!;
     <h2>Motivation</h2>
     <p>My study of a <a href="/studies/indian-index">Nifty 50 perpetual</a> had found that orders above $3,000 overpay and that part of the impact reverts within half an hour. Other contracts show the same pattern. This is a perpetual on a Brazilian equity ETF, on the morning of 27 November.</p>
     <figure>
-      <Range bars={bars.map((b) => ({ ...b, label: ["03:30", "04:00", "04:30", "05:00"].includes(b.t) ? b.t : undefined, tip: `${b.t} ET\nlowest ${sg(b.lo, 1)}%, highest ${sg(b.hi, 1)}%\nclose ${sg(b.close, 1)}%` }))} min={-3} max={1} ticks={[-3, -2, -1, 0, 1]}
-        label={`Five-minute price ranges. At 04:00 the price falls ${Math.abs(spike.lo).toFixed(1)}% and is back within ${Math.abs(spike.close).toFixed(1)}% by the end of the same five minutes.`} />
-      <figcaption>Five-minute high, low and close, relative to the price just before 04:00 ET. The tick to the right of each bar is the close. This is a clear example, and most spikes are noisier.</figcaption>
+      <Spike bars={bars.map((b) => ({ ...b, tip: `${b.t} ET\nopen ${usd(b.o)}, high ${usd(b.h)}\nlow ${usd(b.l)}, close ${usd(b.c)}\n${k$(b.usd)} traded` }))}
+        min={32.6} max={34} ticks={[32.8, 33.2, 33.6, 34]} labels={["03:30", "04:00", "04:30", "05:00"]}
+        level={{ v: bid, from: at - 1, text: `Bid 1% below, ${usd(bid)}` }} low={{ at, text: usd(spike.l) }}
+        label={`Five-minute candles from 03:30 to 05:00 ET. At 04:00 the price falls from ${usd(f0.base)} to ${usd(spike.l)}, through a bid resting at ${usd(bid)}, and closes the bar at ${usd(spike.c)}.`} />
+      <figcaption>Five-minute candles of the perpetual, 03:30 to 05:00 ET. Hollow candles closed higher than they opened, solid ones lower. The dashed line is a bid resting 1% below the 03:55 close. This is a clear example, and most spikes are noisier.</figcaption>
     </figure>
-    <p>The price dropped {Math.abs(spike.lo).toFixed(1)}% and was back within {Math.abs(spike.close).toFixed(1)}% by the end of the same bar. A bid resting 1% or 2% below the market would have filled well under fair value. I tested whether quoting that way on every contract is profitable.</p>
+    <p>In the 04:00 bar {k$(spike.usd)} traded, against {k$(Math.min(...before))} to {k$(Math.max(...before))} in each of the three bars before it. The price fell {fall.toFixed(1)}% to {usd(spike.l)} and closed the bar at {usd(spike.c)}. A bid resting 1% below the market would have bought at {usd(bid)}, and at 04:30 the price was {usd(later.c)}, {gain.toFixed(1)}% higher. I tested whether quoting that way on every contract is profitable.</p>
   </section>
 
   <section id="strategy">

@@ -1,0 +1,47 @@
+---
+// Price candles in dollars, with a resting order drawn as a dashed line from the candle it was placed in.
+// Hollow = up, solid = down.
+interface Candle { t: string; o: number; h: number; l: number; c: number; tip: string }
+interface Props {
+  bars: Candle[]; min: number; max: number; ticks: number[]; labels: string[];
+  level: { v: number; from: number; text: string }; low: { at: number; text: string }; label: string;
+}
+const { bars, min, max, ticks, labels, level, low, label } = Astro.props;
+const n = bars.length;
+const x = (k: number) => (k / n) * 100;
+const y = (v: number) => ((max - v) / (max - min)) * 100;
+---
+<div class="spike" role="img" aria-label={label}>
+  <div class="plot">
+    {ticks.map((t) => <div class="tick" style={`top:${y(t)}%`}><span>${t.toFixed(2)}</span></div>)}
+    <div class="level" style={`left:${x(level.from)}%;top:${y(level.v)}%`}><span>{level.text}</span></div>
+    {bars.map((b, k) => (
+      <div class:list={["k", { down: b.c < b.o }]} data-tip={b.tip} style={`left:${x(k)}%;width:${100 / n}%`}>
+        <u style={`top:${y(b.h)}%;height:${y(b.l) - y(b.h)}%`}></u><i style={`top:${y(Math.max(b.o, b.c))}%;height:max(2px, ${Math.abs(y(b.o) - y(b.c))}%)`}></i>
+      </div>
+    ))}
+    <span class="low" style={`left:${x(low.at + 0.5)}%;top:${y(bars[low.at].l)}%`}>{low.text}</span>
+  </div>
+  <div class="labels">{bars.map((b, k) => labels.includes(b.t) && <span style={`left:${x(k + 0.5)}%`}>{b.t}</span>)}</div>
+</div>
+<style>
+  .spike { padding: 0.5rem 0 0 4.4rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
+  .plot { position: relative; height: 19rem; }
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
+  .level { position: absolute; right: 0; border-top: 2px dashed var(--text); }
+  .level span { position: absolute; right: 0; bottom: 0.35rem; color: var(--text); white-space: nowrap; }
+  .k { position: absolute; top: 0; bottom: 0; transition: opacity 160ms; }
+  .k:hover { background: var(--raise); }
+  .plot:has(.k:hover) .k:not(:hover) { opacity: 0.45; }
+  .k u { position: absolute; left: calc(50% - 0.75px); width: 1.5px; background: var(--obs); }
+  .k i { position: absolute; left: 18%; right: 18%; background: var(--ground); border: 1.5px solid var(--obs); }
+  .k.down i { background: var(--obs); }
+  .low { position: absolute; transform: translate(0.6rem, -50%); color: var(--obs); font-weight: 600; white-space: nowrap; pointer-events: none; }
+  .labels { position: relative; height: 1.3rem; margin-top: 0.75rem; }
+  .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  @media (max-width: 40rem) {
+    .spike { font-size: 0.8125rem; padding-left: 3.6rem; } .plot { height: 15rem; }
+    .k i { left: 12%; right: 12%; border-width: 1px; } .k u { left: calc(50% - 0.5px); width: 1px; }
+  }
+</style>
