@@ -14,7 +14,7 @@ const share = (a: number, b: number) => f0.bins.filter((x) => (x.lo ?? -1) >= a 
 const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["10% to 20% higher", 10, 20], ["20% to 50% higher", 20, 50], ["50% to 100% higher", 50, 100], ["More than doubled", 100, 1e9]] as const)
   .map(([name, a, b]) => ({ name, v: share(a, b), text: pct(share(a, b)), tip: `${name}\n${pct(share(a, b))} of ${f0.n} spikes`, strong: a >= 20 }));
 ---
-<Study slug="philippine-spikes" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["path", "Price path around a spike"], ["results", "Results"], ["signals", "Technical signals"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="philippine-spikes" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["path", "Price path around a spike"], ["results", "Results"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>The Philippine Stock Exchange (PSE) has fewer than 300 listed companies, and many are illiquid. Now and then one gains 20% or more on abnormal volume, sometimes without any announcement. The question is whether the momentum persists once the spike is visible.</p>
@@ -66,11 +66,6 @@ const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["1
       <thead><tr><th>Entry at the open</th><th class="num">1-day hold</th><th class="num">5-day hold</th><th class="num">20-day hold</th></tr></thead>
       <tbody>{[1, 2, 3].map((w) => <tr><td>{w} {w === 1 ? "day" : "days"} after the spike</td>{[1, 5, 20].map((h) => <td class="num">{neg(d.grid.find((g) => g.wait === w && g.hold === h)!.net!)}%</td>)}</tr>)}</tbody>
     </table>
-  </section>
-
-  <section id="signals">
-    <h2>Technical signals</h2>
-    <p>I also tested {d.ta_signals} standard technical signals, such as moving-average crossovers and oversold oscillators, on the liquid stocks. I held each over three horizons, making {d.ta_rows} tests. {d.ta_net_positive === 1 ? "One" : d.ta_net_positive} made money net of costs, and none beat holding the average stock.</p>
   </section>
 
   <section id="limits">
