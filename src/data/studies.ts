@@ -1,6 +1,5 @@
 // Every study, in reading order within its group. The menu, the home page, the study pages and the links between them all read this.
 import ai from "./ai_ideas.json";
-import cert from "./certificates.json";
 import china from "./china_model.json";
 import gap from "./stock_gap.json";
 import hyundai from "./hyundai.json";
@@ -155,17 +154,6 @@ export const studies: Study[] = [
     market: "Hyundai Motor shares in Seoul, and the perpetual on Hyperliquid",
     data: `Second-by-second prices on ${hyundai.days} Korean trading days, October and November 2026`,
     backtest: `${neg(Math.max(...hyundai.trades.map((t) => t.net)))} bp a trade at the best threshold`,
-    live: "Not traded",
-    decision: "Dropped",
-  },
-  {
-    slug: "leveraged-certificates", group: "questions", nav: "Stale quotes in SGX certificates",
-    title: "Are SGX leverage certificates stale while New York is closed?",
-    question: "The Singapore Exchange lists daily leverage certificates on foreign stocks. Do issuers keep their quotes current when the underlying cash market is shut?",
-    answer: "Yes. Certificates on US stocks tracked the Hyperliquid perpetual one for one while New York was closed, with no measurable lag. Those on Hong Kong stocks barely traded while Hong Kong was shut.",
-    market: "Daily leverage certificates on the Singapore Exchange",
-    data: `${cert.certificates} certificates on ${cert.underlyings} stocks and commodities, five days in November 2026`,
-    measure: "Lagged response", backtest: `${Math.abs(cert.groups.US.late[0]).toFixed(2)} ± ${cert.groups.US.late[1].toFixed(2)} in US stocks, where 0 means no lag`,
     live: "Not traded",
     decision: "Dropped",
   },
