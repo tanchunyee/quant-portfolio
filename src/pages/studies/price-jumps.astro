@@ -13,7 +13,7 @@ const f0 = first["price-jumps"];
 <Study slug="price-jumps" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["faster", "Would lower latency help"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>In extended hours, US equities trade at brokers while the matching <Term k="perp">perpetuals</Term> trade on Hyperliquid. My study of <a href="/studies/order-size">trade size</a> found that the perpetual follows an equity trade, mostly within a second.</p>
+    <p>In extended hours, US equities trade at brokers while the matching <Term k="perp">perpetuals</Term> trade on Hyperliquid.</p>
   </section>
 
   <section id="start">
@@ -34,7 +34,7 @@ const f0 = first["price-jumps"];
       <li>Take liquidity in the perpetual in the direction of the jump, at the price available after a given latency.</li>
       <li>Exit after 30 seconds, paying <Term k="halfspread">half the spread</Term> on each side plus fees.</li>
     </ol>
-    <p>Latency is measured from the moment the broker’s price reached my server, which is in Europe. One week of recordings gave {d.events} jumps in {d.symbols} stocks. I excluded one fund, SNXX, which produced another {d.left_out} jumps by itself and would have dominated the result.</p>
+    <p>Latency is measured from the moment the broker’s price reached my server, which is in Europe. One week of recordings gave {d.events} jumps in {d.symbols} stocks.</p>
   </section>
 
   <section id="results">

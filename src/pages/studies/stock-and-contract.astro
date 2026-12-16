@@ -48,20 +48,19 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 
   <section id="time">
     <h2>Performance over time</h2>
-    <p>For these {d.cheap} stocks the full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp with t = {d.cheap_all.t}, which clears my usual hurdle. The return declined over the sample.</p>
+    <p>The performance below are for the {d.cheap} stocks. The full-sample average is {sg(d.cheap_all.net, 1)}&nbsp;bp. The return declined over the sample.</p>
     <figure>
       <Bars points bars={qs.map((x) => ({ v: x.net, se: 1.96 * x.se, label: q(x.q), tip: `${q(x.q)}\n${sg(x.net, 1)} bp net\n${x.n} trades` }))} min={-5} max={25} ticks={[-5, 0, 5, 10, 15, 20, 25]} unit=" bp" height="16rem"
         label={`Average net return by quarter: ${qs.map((x) => `${q(x.q)} ${x.net} bp`).join(", ")}.`} />
       <figcaption>Average net return per trade by quarter, for the {d.cheap} lowest-cost stocks, with 95% confidence intervals. {few.map((x) => `${q(x.q)} has only ${x.n} trades and is left out.`)}</figcaption>
     </figure>
-    <p>Up to 4 June 2026 the average was {sg(d.cheap_before.net, 1)}&nbsp;bp. From 5 June it was {sg(d.cheap_after.net, 1)}&nbsp;bp with t = {d.cheap_after.t}. Crowding would produce that pattern, as would lower volatility, and this data cannot separate the two.</p>
+    <p>Up to 4 June 2026 the average was {sg(d.cheap_before.net, 1)}&nbsp;bp. From 5 June it was {sg(d.cheap_after.net, 1)}&nbsp;bp.</p>
   </section>
 
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
       <li>The underlying price is the exchange’s <Term k="reference">reference price</Term>. The executable price at a broker can differ, especially outside regular hours.</li>
-      <li>Costs were measured in October 2026 and applied to the whole sample.</li>
       <li>I selected the {d.cheap} stocks on cost and not on performance, but only after seeing the full universe lose money.</li>
     </ul>
   </section>

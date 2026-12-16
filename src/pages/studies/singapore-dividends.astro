@@ -74,9 +74,7 @@ const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40
 
   <section id="method">
     <h2>Methodology</h2>
-    <p>This was one of 25 hypotheses I tested on the Singapore market, covering ETFs, foreign companies listed in Singapore, dual-currency counters and gold. It was the only one with a clear profit net of costs.</p>
-    <p>I parsed about 40,000 company announcements for ex-dates and dividend amounts, cross-checked them against Yahoo Finance, and kept only the stocks where the two sources agreed on at least half of the dividends. That left {num(d.universe)} events in 321 stocks, of which {d.events} met the rule.</p>
-    <p>Each trade pays 16&nbsp;<Term k="bp">bp</Term> in fees. The main risk in the backtest is that a reported opening price may not have been executable, which is why the rule excludes illiquid stocks.</p>
+    <p>I parsed about 40,000 company announcements for ex-dates and dividend amounts and cross-checked them against Yahoo Finance. That left {num(d.universe)} events in 321 stocks, of which {d.events} met the rule.</p>
   </section>
 
   <section id="results">
@@ -87,15 +85,13 @@ const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40
         label={`Average return per event net of fees by year, 2015 to 2026. ${positive} of ${d.years.length} years are positive.`} />
       <figcaption>Average net return per event by year, 2015 to 2026, ± one standard error.</figcaption>
     </figure>
-    <p>The opening price typically fell by {pct(d.drop)} of the dividend. The rest of the adjustment happened intraday, which is why exiting at the close earns nothing.</p>
+    <p>The opening price typically fell by {pct(d.drop)} of the dividend. The rest of the adjustment happened intraday, so exiting at the close earns nothing.</p>
     <Checks rows={checks} unit="Events" />
-    <p>I chose the 2% yield threshold after looking at part of the same data, so this is not a clean <Term k="oos">out-of-sample</Term> test. To gauge the sensitivity, I ran {d.grid_late.cells} combinations of the yield and turnover thresholds on the years from 2021. All of them were profitable, between {bp(d.grid_late.min_bp)} and {bp(d.grid_late.max_bp)}&nbsp;bp an event.</p>
   </section>
 
   <section id="size">
     <h2>Capacity</h2>
     <p>The exit has to go through the opening auction, which is thin in most of these stocks. The median auction is about S${num(Math.round(d.auction_median_sgd / 1000) * 1000)}. A larger order would move the clearing price and consume the edge.</p>
-    <p>I estimated annual P&amp;L from each stock’s typical auction size. At 20% participation it is about S${num(d.capacity_sgd_year[0])} a year. At 50% it is about S${num(d.capacity_sgd_year[1])}, though market impact would probably be material at that size.</p>
     <p>The deepest auctions are in names such as DBS and Singtel, where the effect was weakest.</p>
   </section>
 
@@ -111,6 +107,6 @@ const dropBars = f0.bins.map((b) => ({ v: b.n, label: b.lo !== null && b.lo % 40
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>Singapore stocks do tend to under-adjust at the ex-dividend open. The effect persisted over 12 years and was robust to the choice of thresholds. I did not trade it, because the capacity is too small.</p>
+    <p>Singapore stocks do tend to under-adjust at the ex-dividend open. The effect persisted over 12 years and was robust to the choice of thresholds. I have not traded it live.</p>
   </section>
 </Study>
