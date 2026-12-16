@@ -6,11 +6,11 @@ import Bars from "../../components/Bars.astro";
 import d from "../../data/jumps.json";
 import { sg, neg, pct } from "../../data/format";
 const at = (s: number) => d.delays.find((x) => x.delay_s === s)!;
-const now = at(0), w = d.week2;
+const now = at(0);
 const name = (s: number) => s < 0 ? `${Math.abs(s)} s before` : s === 0 ? "On arrival" : `${s} s after`;
 const f0 = first["price-jumps"];
 ---
-<Study slug="price-jumps" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["faster", "Would lower latency help"], ["second", "Out-of-sample week"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="price-jumps" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["faster", "Would lower latency help"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>In extended hours, US equities trade at brokers while the matching <Term k="perp">perpetuals</Term> trade on Hyperliquid. My study of <a href="/studies/order-size">trade size</a> found that the perpetual follows an equity trade, mostly within a second.</p>
@@ -56,15 +56,10 @@ const f0 = first["price-jumps"];
     <p>No. Orders I sent to Hyperliquid took 0.47 to 0.61 seconds to fill. Even an order sent a tenth of a second before mine would fill 0.4 to 0.5 seconds after arrival, where the average was already negative ({sg(at(0.5).net, 1)}&nbsp;bp at half a second).</p>
   </section>
 
-  <section id="second">
-    <h2>Out-of-sample week</h2>
-    <p>The following week, trading on arrival earned {sg(w.net, 1)}&nbsp;bp, which looked better. Nearly all of it came from one event, the market sell-off at 16:40 ET on 9 December that also triggered the kill switch in my <a href="/studies/simulated-fills">passive fill test</a>. Excluding it, the other {w.n_ex_shock} jumps lost {Math.abs(w.net_ex_shock)}&nbsp;bp each on average.</p>
-  </section>
-
   <section id="limits">
     <h2>Limitations</h2>
     <ul>
-      <li>The sample is two weeks and jumps cluster, so there are fewer independent events than the count suggests.</li>
+      <li>The sample is one week and jumps cluster, so there are fewer independent events than the count suggests.</li>
       <li>The test trades at the best displayed price. Larger size would incur market impact.</li>
       <li>Many jumps at the broker are caused by one order in a thin book, and carry no information for the perpetual.</li>
       <li>The fill time on Hyperliquid comes from only three orders, sent from Singapore.</li>
@@ -73,6 +68,6 @@ const f0 = first["price-jumps"];
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The perpetual follows the equity, and faster participants already trade that relationship. What is left after costs comes from rare market-wide shocks, so I dropped the idea.</p>
+    <p>The perpetual follows the equity, and faster participants already trade that relationship. What is left after costs comes from a few large wins, so I dropped the idea.</p>
   </section>
 </Study>
