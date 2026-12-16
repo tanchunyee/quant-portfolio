@@ -18,7 +18,7 @@ const traded = studies.filter((s) => s.group === "traded");
 
   <section class="page" id="studies">
     <h2>Studies</h2>
-    <p class="measure">This site covers {studies.length} studies. 4 were traded live, 6 were backtested, and the other 8 cover market microstructure and research methodology.</p>
+    <p class="measure">This site covers {studies.length} studies. {studies.filter((s) => s.group === "traded").length} were traded live, {studies.filter((s) => s.group === "tested").length} were backtested, and the other {studies.filter((s) => s.group !== "traded" && s.group !== "tested").length} cover market microstructure and research methodology.</p>
     <table class="list">
       <thead><tr><th>Traded live</th><th>Result</th><th>Status</th></tr></thead>
       <tbody>{traded.map((s) => <tr><th><a href={`/studies/${s.slug}`}>{s.title}</a></th><td>{s.live}</td><td>{s.decision}</td></tr>)}</tbody>

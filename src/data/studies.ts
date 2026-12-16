@@ -4,7 +4,6 @@ import cert from "./certificates.json";
 import china from "./china_model.json";
 import gap from "./stock_gap.json";
 import hyundai from "./hyundai.json";
-import inside from "./inside_weekend.json";
 import jumps from "./jumps.json";
 import listings from "./listings.json";
 import mm from "./market_making.json";
@@ -114,17 +113,6 @@ export const studies: Study[] = [
     backtest: `${jumps.delays[2].net} bp a trade, t = ${jumps.delays[2].t.toFixed(1)}`,
     live: "Not traded",
     decision: "Dropped",
-  },
-  {
-    slug: "inside-the-weekend", group: "tested", nav: "Intra-weekend mean reversion",
-    title: "Mean reversion inside the weekend",
-    question: "Weekend moves partly reverse at the reopening. Do prices also mean-revert during the weekend, early enough to trade before then?",
-    answer: `They do, but by less than the cost of trading. Only ${inside.all.positive} of 25 parameter combinations was profitable net of costs, which chance alone could produce. Most of the reversal comes when the reference price returns.`,
-    market: "US equity perpetuals on Hyperliquid",
-    data: `Hourly prices over ${inside.weekends} weekends, March to November 2026`,
-    backtest: `${inside.all.positive} of 25 versions profitable, best t = ${inside.all.best_t}`,
-    live: "Not traded",
-    decision: "No change to the weekend strategy",
   },
   {
     slug: "oversized-orders", group: "tested", nav: "Liquidity for outsized orders",
