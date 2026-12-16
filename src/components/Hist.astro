@@ -1,0 +1,45 @@
+---
+// Histogram on a continuous axis: one column per bin, a solid line at zero and a dashed line at the median.
+interface Bin { lo: number; hi: number; n: number; tip: string }
+interface Props {
+  bins: Bin[]; xticks: number[]; yticks: number[]; unit: string; label: string;
+  median: { v: number; text: string }; sides: [string, string]; height?: string;
+}
+const { bins, xticks, yticks, unit, label, median, sides, height = "16rem" } = Astro.props;
+const lo = bins[0].lo, hi = bins.at(-1)!.hi, top = yticks.at(-1)!;
+const x = (v: number) => ((v - lo) / (hi - lo)) * 100;
+const y = (v: number) => ((top - v) / top) * 100;
+const f = (t: number) => `${t < 0 ? "−" : t > 0 ? "+" : ""}${Math.abs(t)}`;
+---
+<div class="hist" style={`--h:${height}`} role="img" aria-label={label}>
+  <div class="plot">
+    {yticks.map((t) => <div class="tick" style={`top:${y(t)}%`}><span>{t}</span></div>)}
+    {bins.map((b) => (
+      <div class="col" data-tip={b.tip} style={`left:${x(b.lo)}%;width:${x(b.hi) - x(b.lo)}%`}>
+        {b.n > 0 && <i style={`top:${y(b.n)}%`}></i>}
+      </div>
+    ))}
+    <div class="zero" style={`left:${x(0)}%`}><span class="side left">{sides[0]}</span><span class="side">{sides[1]}</span></div>
+    <div class="median" style={`left:${x(median.v)}%`}><span>{median.text}</span></div>
+  </div>
+  <div class="labels">{xticks.map((t) => <span style={`left:${x(t)}%`}>{f(t)}{t === xticks.at(-1) ? unit : ""}</span>)}</div>
+</div>
+<style>
+  .hist { padding: 2.4rem 0 0 3rem; font: 500 0.9375rem/1.3 var(--figure); font-variant-numeric: tabular-nums; color: var(--axis); }
+  .plot { position: relative; height: var(--h); border-bottom: 1px solid var(--text); }
+  .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+  .tick span { position: absolute; right: calc(100% + 0.5rem); transform: translateY(-50%); white-space: nowrap; }
+  .col { position: absolute; top: 0; bottom: 0; }
+  .col:hover { background: var(--raise); }
+  .col i { position: absolute; left: 1.5px; right: 1.5px; bottom: 0; background: var(--ground); border: 1.5px solid var(--sim); border-bottom: 0; transition: opacity 160ms; }
+  .col:hover i { background: var(--line); }
+  .plot:has(.col:hover) .col:not(:hover) i { opacity: 0.35; }
+  .zero { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--text); pointer-events: none; }
+  .side { position: absolute; bottom: 100%; left: 0.5rem; margin-bottom: 0.5rem; color: var(--text); white-space: nowrap; }
+  .side.left { left: auto; right: 0.5rem; }
+  .median { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--head); pointer-events: none; }
+  .median span { position: absolute; top: 0; right: 0.5rem; white-space: nowrap; color: var(--axis); }
+  .labels { position: relative; height: 1.3rem; margin-top: 0.75rem; }
+  .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  @media (max-width: 40rem) { .hist { font-size: 0.8125rem; padding-left: 2.4rem; } }
+</style>

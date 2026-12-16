@@ -3,12 +3,15 @@ import Study from "../../layouts/Study.astro";
 import Spike from "../../components/Spike.astro";
 import first from "../../data/first.json";
 import Term from "../../components/Term.astro";
-import Bars from "../../components/Bars.astro";
+import Hist from "../../components/Hist.astro";
 import d from "../../data/oversized.json";
 import { sg, neg, Word } from "../../data/format";
 
-const pos = d.ranked.filter((r) => r.test > 0).length;
-const off = d.ranked.filter((r) => Math.abs(r.test) > 150).length;
+const edges = Array.from({ length: 16 }, (_, k) => -250 + 25 * k), deep = d.ranked.filter((r) => r.test < -250).length;
+const bins = edges.slice(0, -1).map((lo, k) => {
+  const n = d.ranked.filter((r) => Math.max(r.test, -250) >= lo && (r.test < edges[k + 1] || k === edges.length - 2)).length;
+  return { lo, hi: edges[k + 1], n, tip: `${lo} to ${edges[k + 1]} bp a fill\n${n} contract${n === 1 ? "" : "s"}` };
+});
 const f0 = first["oversized-orders"];
 const bars = f0.bars.slice(6), at = bars.findIndex((b) => b.t === "04:00"), spike = bars[at];
 const bid = f0.base * 0.99, later = bars.find((b) => b.t === "04:30")!, before = bars.slice(at - 3, at).map((b) => b.usd);
@@ -30,7 +33,7 @@ const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
         min={32.6} max={34} ticks={[32.8, 33.2, 33.6, 34]} labels={["03:30", "04:00", "04:30", "05:00"]}
         level={{ v: bid, from: at - 1, text: `Bid 1% below, ${usd(bid)}` }} low={{ at, text: usd(spike.l) }}
         label={`Five-minute candles from 03:30 to 05:00 ET. At 04:00 the price falls from ${usd(f0.base)} to ${usd(spike.l)}, through a bid resting at ${usd(bid)}, and closes the bar at ${usd(spike.c)}.`} />
-      <figcaption>Five-minute candles of the perpetual, 03:30 to 05:00 ET. Hollow candles closed higher than they opened, solid ones lower. The dashed line is a bid resting 1% below the 03:55 close. This is a clear example, and most spikes are noisier.</figcaption>
+      <figcaption>Five-minute candles of the perpetual, 03:30 to 05:00 ET. Hollow candles closed higher than they opened, solid ones lower. The dashed line is a bid resting 1% below the 03:55 close.</figcaption>
     </figure>
     <p>In the 04:00 bar {k$(spike.usd)} traded, against {k$(Math.min(...before))} to {k$(Math.max(...before))} in each of the three bars before it. The price fell {fall.toFixed(1)}% to {usd(spike.l)} and closed the bar at {usd(spike.c)}. A bid resting 1% below the market would have bought at {usd(bid)}, and at 04:30 the price was {usd(later.c)}, {gain.toFixed(1)}% higher. I tested whether quoting that way on every contract is profitable.</p>
   </section>
@@ -42,7 +45,6 @@ const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
       <li>Reprice both every five minutes.</li>
       <li>On a fill, exit after 30 minutes.</li>
     </ol>
-    <p>If the distance is too small, ordinary volatility fills the order, and if it is too large the order never fills. I tested eight distances between 25 and 500&nbsp;<Term k="bp">bp</Term>.</p>
   </section>
 
   <section id="method">
@@ -55,9 +57,10 @@ const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
     <h2>Results</h2>
     <p>In sample, {d.chosen} contracts had a profitable distance, with a median of {sg(d.train_med, 1)}&nbsp;bp a fill. Out of sample the median for the same {d.chosen} was {sg(d.test_med, 1)}&nbsp;bp, and {d.still} were still profitable.</p>
     <figure>
-      <Bars bars={d.ranked.map((r) => ({ v: r.test, tip: `${r.name}\nIn sample ${sg(r.train)} bp\nOut of sample ${sg(r.test)} bp` }))} min={-150} max={150} ticks={[-150, -100, -50, 0, 50, 100, 150]} unit=" bp" height="18rem" gap={6}
-        label={`Out-of-sample return per fill for the contracts that were profitable in sample. ${pos} are above zero.`} />
-      <figcaption>Average out-of-sample return per fill, for contracts that were profitable in sample. Every bar would be above zero if the in-sample result had carried over. {Word(off)} bars are truncated.</figcaption>
+      <Hist bins={bins} xticks={[-250, -200, -150, -100, -50, 0, 50, 100]} yticks={[0, 20, 40, 60]} unit=" bp"
+        median={{ v: d.test_med, text: `Median ${neg(d.test_med.toFixed(1))} bp` }} sides={[`${d.chosen - d.still} lost money`, `${d.still} made money`]}
+        label={`Histogram of out-of-sample return per fill for the ${d.chosen} contracts that were profitable in sample. ${d.chosen - d.still} lost money and ${d.still} made money; the median was ${d.test_med} bp.`} />
+      <figcaption>Out-of-sample return per fill for the {d.chosen} contracts that were profitable in sample, in 25&nbsp;bp bins. If the in-sample result had carried over, every contract would sit right of zero. {Word(deep)} contracts below −250&nbsp;bp are counted in the leftmost bin.</figcaption>
     </figure>
     <p>Without the in-sample filter, {d.any_test} of all {d.contracts} contracts were profitable out of sample at their selected distance. In-sample performance had very little predictive value.</p>
     <p>The losses suggest that a price which travels that far is usually responding to information and keeps going.</p>
