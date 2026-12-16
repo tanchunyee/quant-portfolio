@@ -18,7 +18,7 @@ const bid = f0.base * 0.99, later = bars.find((b) => b.t === "04:30")!, before =
 const usd = (v: number) => `$${v.toFixed(2)}`, k$ = (v: number) => `$${Math.round(v / 1000)}k`;
 const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
 ---
-<Study slug="oversized-orders" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["method", "Methodology"], ["results", "Results"], ["passed", "What survived"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="oversized-orders" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["method", "Methodology"], ["results", "Results"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Many <Term k="perp">perpetuals</Term> on Hyperliquid have only a few thousand dollars of depth near the mid. An order larger than that walks the book, and the price often reverts afterwards.</p>
@@ -64,16 +64,6 @@ const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
     </figure>
     <p>Without the in-sample filter, {d.any_test} of all {d.contracts} contracts were profitable out of sample at their selected distance. In-sample performance had very little predictive value.</p>
     <p>The losses suggest that a price which travels that far is usually responding to information and keeps going.</p>
-  </section>
-
-  <section id="passed">
-    <h2>What survived</h2>
-    <p>{Word(d.strong)} contracts were profitable in both halves with a <Term k="t">t-statistic</Term> of 2 or more out of sample.</p>
-    <table>
-      <thead><tr><th>Contract</th><th class="num">Distance</th><th class="num">Fills</th><th class="num">Net return</th><th class="num">t</th></tr></thead>
-      <tbody>{d.passed.map((r) => <tr><td>{r.name}</td><td class="num">{r.d} bp</td><td class="num">{r.fills}</td><td class="num">{sg(r.bp, 1)} bp</td><td class="num">{neg(r.t.toFixed(1))}</td></tr>)}</tbody>
-    </table>
-    <p>With {d.chosen} contracts tested, a handful would reach t = 2 by chance. ICE, with {d.passed[0].fills} fills and t = {d.passed[0].t}, is the strongest result. It is also thinly traded, and other participants already quote at similar distances.</p>
   </section>
 
   <section id="limits">
