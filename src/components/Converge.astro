@@ -24,7 +24,7 @@ const end = (v: number[]) => v.slice(-Math.max(3, Math.round(n / 20)));
     </svg>
     <div class="event" style={`left:${x(0)}%`}><span>{event}</span></div>
     {hover.map((t) => { const k = t - t0; return <b data-tip={`${when(t)}\nperpetual ${f(perp[k])}\nshare ${f(share[k])}\ngap ${Math.abs(perp[k] - share[k]).toFixed(1)} bp`} style={`left:${x(t - every / 2)}%;width:${(every / n) * 100}%`}></b>; })}
-    <span class="name perp" style={`top:${y(Math.max(...end(perp)))}%`}>Perpetual</span>
+    <span class="name perp" style={`top:${y(Math.max(...end(perp)))}%`}>Perpetual, less its usual premium</span>
     <span class="name share" style={`top:${y(Math.min(...end(share)))}%`}>Share</span>
   </div>
   <div class="labels">{labels.map((l) => <span style={`left:${x(l.at)}%`}>{l.text}</span>)}</div>
