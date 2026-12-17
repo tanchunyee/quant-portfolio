@@ -4,6 +4,7 @@ import Term from "../components/Term.astro";
 import ModelMarks from "../components/ModelMarks.astro";
 import SinceClose from "../components/SinceClose.astro";
 import { studies } from "../data/studies";
+import { word, Word } from "../data/format";
 
 const traded = studies.filter((s) => s.group === "traded");
 ---
@@ -11,16 +12,16 @@ const traded = studies.filter((s) => s.group === "traded");
   <section class="page top">
     <h1>Tan Chun Yee</h1>
     <p class="lede">I research short-horizon trading strategies in my own time, backtest them net of costs, and trade the promising ones live with small amounts of my own capital.</p>
-    <p class="venue">Most of this work is related to Hyperliquid, an on-chain exchange that lists <Term k="perp">perpetual futures</Term> on US stocks. They trade around the clock, so their prices keep moving after Wall Street closes.</p>
+    <p class="venue">Most of this work is related to Hyperliquid, an on-chain exchange that lists <Term k="perp">perpetual futures</Term> on US stocks. They trade around the clock; their prices keep moving after Wall Street closes.</p>
   </section>
 
   <SinceClose />
 
   <section class="page" id="studies">
     <h2>Studies</h2>
-    <p class="measure">This site covers {studies.length} studies. {studies.filter((s) => s.group === "traded").length} were traded live, {studies.filter((s) => s.group === "tested").length} were backtested, and the other {studies.filter((s) => s.group === "questions").length} cover market microstructure.</p>
+    <p class="measure">This site covers {studies.length} studies. {Word(traded.length)} of them went as far as live trading with my own money, and the table below shows how each one did. The other {word(studies.length - traded.length)} are in the menu: {word(studies.filter((s) => s.group === "tested").length)} strategies I backtested but didn’t trade, and {word(studies.filter((s) => s.group === "questions").length)} studies of market microstructure.</p>
     <table class="list">
-      <thead><tr><th>Traded live</th><th>Result</th><th>Status</th></tr></thead>
+      <thead><tr><th>Strategy</th><th>Result</th><th>Status</th></tr></thead>
       <tbody>{traded.map((s) => <tr><th><a href={`/studies/${s.slug}`}>{s.title}</a></th><td>{s.live}</td><td>{s.decision}</td></tr>)}</tbody>
     </table>
   </section>
