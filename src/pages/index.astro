@@ -10,7 +10,6 @@ const traded = studies.filter((s) => s.group === "traded");
 <Base title="Quantitative trading research by Tan Chun Yee" description={`${studies.length} studies of short-term trading strategies: the hypothesis, the backtest, the robustness checks and the live result.`}>
   <section class="page top">
     <h1>Tan Chun Yee</h1>
-    <p class="sub">Short-horizon trading research</p>
     <p class="lede">I research short-horizon trading strategies in my own time, backtest them net of costs, and trade the promising ones live with small amounts of my own capital.</p>
     <p class="venue">Most of this work is related to Hyperliquid, an on-chain exchange that lists <Term k="perp">perpetual futures</Term> on US stocks. They trade around the clock, so their prices keep moving after Wall Street closes.</p>
   </section>
@@ -46,7 +45,6 @@ const traded = studies.filter((s) => s.group === "traded");
 <style>
   h1 { font-size: clamp(2.4rem, 5.3vw, 4.25rem); }
   .top { padding-top: clamp(1.5rem, 5vw, 4rem); }
-  .sub { margin-top: 0.6rem; font-size: clamp(1.1rem, 1.6vw, 1.3rem); color: var(--text-2); }
   .lede { font-size: clamp(1.25rem, 1.7vw, 1.35rem); line-height: 1.4; margin-top: clamp(1rem, 2vw, 1.5rem); }
   .venue { margin-top: 1rem; color: var(--text-2); }
   .measure + .measure { margin-top: 0.9rem; }
