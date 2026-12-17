@@ -5,7 +5,6 @@ import Term from "../../components/Term.astro";
 import Tex from "../../components/Tex.astro";
 import Bars from "../../components/Bars.astro";
 import Scatter from "../../components/Scatter.astro";
-import Intervals from "../../components/Intervals.astro";
 import Checks from "../../components/Checks.astro";
 import AsiaPath from "../../components/AsiaPath.astro";
 import Candles from "../../components/Candles.astro";
@@ -30,10 +29,6 @@ const text: Record<string, string> = {
   worst_leave_one_out: `Excluding ${company[worst.without!]}, the most adverse exclusion`, cost3: "3× costs",
 };
 const checks = Object.entries(text).map(([k, t]) => ({ ...get(k), text: t }));
-const c = a.classes;
-const classRows = [
-  { name: "Normal night", k: c.normal }, { name: "After a weekend", k: c.weekend }, { name: "After a holiday", k: c.holiday }, { name: "Placebo, home closed", k: c.placebo },
-].map(({ name, k }) => ({ name, note: `${k.n} trades`, mean: k.mean, se: k.se, tip: `${name}\n${sg(k.mean)} bp average, ${k.n} trades\nt = ${neg(k.t.toFixed(1))}, ${Math.round(k.hit * 100)}% won` }));
 const mine = live.sessions.filter((s) => s.book !== "reopen");
 const of = (b: string) => mine.filter((s) => s.book === b);
 const bad = mine.reduce((p, s) => (s.pnl < p.pnl ? s : p));
@@ -44,10 +39,10 @@ const up = f0.bins.at(-1)!, down = f0.bins[0];
 const pc = (v: number) => (Math.abs(v) / 100).toFixed(1) + "%";
 const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 ---
-<Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["results", "Results"], ["closed", "Placebo test"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="asia-before-the-open" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["example", "Example"], ["results", "Results"], ["live", "Live trading"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>The <a href="/studies/weekend-moves">weekend study</a> found that when an equity perpetual trades without a live <Term k="reference">reference price</Term>, part of its move later reverses. US stocks are in that position only at weekends. Korean, Japanese, Chinese and Hong Kong stocks are in it every night, for about 17 hours, because their cash sessions are shorter.</p>
+    <p>The <a href="/studies/weekend-moves">weekend study</a> found that when an equity perpetual trades without a live <Term k="reference">reference price</Term>, part of its move later reverses. US stocks are in that position only at weekends due to the availability of overnight markets. Korean, Japanese, Chinese and Hong Kong stocks go without a live reference price for about 17 hours on weekdays.</p>
     <p>If the effect carries over, it can be traded almost daily instead of once a week.</p>
   </section>
 
@@ -117,17 +112,6 @@ const dollars = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits
         <tbody>{a.names.map((n) => <tr><td>{company[n.name]}</td><td class="num">{n.n}</td><td class="num">{n.gross} bp</td><td class="num">{n.cost.toFixed(1)} bp</td></tr>)}</tbody>
       </table></div>
     </details>
-  </section>
-
-  <section id="closed">
-    <h2>Placebo test</h2>
-    <p>My explanation is that prices reverse because the home market is about to open. If so, there should be no reversal at the same hour on home-market holidays. I ran the same rule on those days as a placebo.</p>
-    <figure>
-      <Intervals rows={classRows} min={-40} max={230} ticks={[0, 100, 200]}
-        label={`Average reversal by type of day. Normal ${c.normal.mean} bp, after a weekend ${c.weekend.mean}, after a holiday ${c.holiday.mean}, home closed ${c.placebo.mean}.`} />
-      <figcaption>Average gross reversal per trade, with 95% confidence intervals.</figcaption>
-    </figure>
-    <p>There was no reversal on the placebo days, which fits the explanation, although there were only {c.placebo.n} such trades.</p>
   </section>
 
   <section id="live">
