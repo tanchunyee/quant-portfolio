@@ -7,6 +7,8 @@ import d from "../../data/listings.json";
 import { num, date } from "../../data/format";
 const all = [...d.ages, d.control];
 const f0 = first["new-listings"];
+const late = d.days[6];
+const wk2 = d.days.slice(7).map((a) => a.spread);
 ---
 <Study slug="new-listings" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["money", "Size of the opportunity"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
@@ -28,18 +30,18 @@ const f0 = first["new-listings"];
   <section id="method">
     <h2>Methodology</h2>
     <p>I took {d.contracts} contracts listed in the last seven weeks of the sample and compared them, by age, with {d.control.contracts} established contracts in the same markets.</p>
-    <p>There is no quote history for new contracts, so I used the Roll (1984) estimator, which infers the spread from the bid-ask bounce in successive price changes. Half the spread times daily volume then gives an upper bound on what all market makers together could have earned.</p>
   </section>
 
   <section id="results">
     <h2>Results</h2>
     <p>The median spread stays near {Math.round(d.ages[0].spread)} to {Math.round(d.ages[1].spread)}&nbsp;<Term k="bp">bp</Term> for two days, halves on the third, and is about {Math.round(d.ages[3].spread)}&nbsp;bp for the rest of the week.</p>
     <figure>
-      <Bars bars={all.map((a) => ({ v: a.spread, label: a.label.replace("Days 4 to 7", "4–7").replace("Weeks 3 and 4", "Wk 3–4").replace("Week 2", "Wk 2").replace("First day", "Day 1").replace("Established", "Old"), tip: `${a.label}\n${a.spread} bp spread\n${a.contracts} contracts` }))} min={0} max={60} ticks={[0, 20, 40, 60]} unit=" bp" height="15rem" gap={22}
-        label={`Median estimated spread by age of the contract: ${all.map((a) => `${a.label} ${a.spread} bp`).join(", ")}.`} />
-      <figcaption>Median estimated spread by age of the contract. “Old” is the control group of {d.control.contracts} established contracts.</figcaption>
+      <Bars bars={d.days.map((a) => ({ v: a.spread, label: String(a.day), tip: `Day ${a.day}\n${a.spread} bp median spread\n${a.contracts} contracts${a.zero > a.contracts / 2 ? `\n${a.zero} show no measurable spread` : ""}` }))} min={0} max={60} ticks={[0, 20, 40, 60]} unit=" bp" height="15rem" gap={16}
+        refs={[{ from: 0, to: d.days.length, v: d.control.spread, text: `Established contracts, ${Math.round(d.control.spread)} bp` }]}
+        label={`Median estimated spread on each of the first ${d.days.length} days after listing: ${d.days.map((a) => `day ${a.day} ${a.spread} bp`).join(", ")}. Established contracts: ${d.control.spread} bp.`} />
+      <figcaption>Median estimated spread on each day after listing, day 1 being the listing day. The line across is the median for {d.control.contracts} established contracts. On day 7 the estimate is zero for {late.zero} of {late.contracts} contracts, so the median is zero.</figcaption>
     </figure>
-    <p>The rise from the second week onwards covers fewer contracts each time and partly reflects a change in the sample, so I would not read much into it.</p>
+    <p>From the second week the daily median moves between {Math.round(Math.min(...wk2))} and {Math.round(Math.max(...wk2))}&nbsp;bp with no trend, still above the {Math.round(d.control.spread)}&nbsp;bp of established contracts.</p>
   </section>
 
   <section id="money">

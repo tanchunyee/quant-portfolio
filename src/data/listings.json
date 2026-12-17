@@ -65,6 +65,92 @@
   "pool": 85,
   "range": 605
  },
+ "days": [
+  {
+   "day": 1,
+   "contracts": 25,
+   "spread": 55.0,
+   "zero": 5
+  },
+  {
+   "day": 2,
+   "contracts": 25,
+   "spread": 59.3,
+   "zero": 3
+  },
+  {
+   "day": 3,
+   "contracts": 25,
+   "spread": 30.8,
+   "zero": 7
+  },
+  {
+   "day": 4,
+   "contracts": 25,
+   "spread": 23.7,
+   "zero": 8
+  },
+  {
+   "day": 5,
+   "contracts": 22,
+   "spread": 19.6,
+   "zero": 3
+  },
+  {
+   "day": 6,
+   "contracts": 22,
+   "spread": 28.8,
+   "zero": 4
+  },
+  {
+   "day": 7,
+   "contracts": 22,
+   "spread": 0.0,
+   "zero": 12
+  },
+  {
+   "day": 8,
+   "contracts": 22,
+   "spread": 19.1,
+   "zero": 4
+  },
+  {
+   "day": 9,
+   "contracts": 21,
+   "spread": 23.3,
+   "zero": 8
+  },
+  {
+   "day": 10,
+   "contracts": 20,
+   "spread": 24.7,
+   "zero": 9
+  },
+  {
+   "day": 11,
+   "contracts": 19,
+   "spread": 38.8,
+   "zero": 4
+  },
+  {
+   "day": 12,
+   "contracts": 18,
+   "spread": 19.2,
+   "zero": 5
+  },
+  {
+   "day": 13,
+   "contracts": 18,
+   "spread": 13.3,
+   "zero": 7
+  },
+  {
+   "day": 14,
+   "contracts": 18,
+   "spread": 35.4,
+   "zero": 2
+  }
+ ],
  "contracts": 25,
  "per_week": 4.6
 }
