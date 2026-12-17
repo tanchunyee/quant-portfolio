@@ -1,6 +1,4 @@
 // Every study, in reading order within its group. The menu, the home page, the study pages and the links between them all read this.
-import ai from "./ai_ideas.json";
-import china from "./china_model.json";
 import gap from "./stock_gap.json";
 import hyundai from "./hyundai.json";
 import jumps from "./jumps.json";
@@ -17,7 +15,7 @@ import live from "./live.json";
 import probe from "./probe.json";
 import reopen from "./reopen.json";
 import sim from "./sim.json";
-import { neg, num, usd, word, Word } from "./format";
+import { neg, num, usd } from "./format";
 
 const sessions = (...b: string[]) => live.sessions.filter((s) => b.includes(s.book)).length;
 export const probeCost = Math.round((Math.abs(probe.pnl_before_commission) + probe.commission_usd + probe.hedge_fee_usd) / 10) * 10;
@@ -28,7 +26,6 @@ export const groups = [
   { id: "traded", title: "Strategies traded live", about: "These four went as far as real orders. If you only read one, I suggest the passive fill test, which compares a simulator with realised fills." },
   { id: "tested", title: "Strategies backtested only", about: "Each of these is a trading rule with a result net of costs. Some were profitable in the backtest, but none had enough edge or capacity to trade." },
   { id: "questions", title: "Market microstructure", about: "These look at price discovery, order flow and liquidity. The answers inform strategy design even when there is nothing to trade directly." },
-  { id: "lessons", title: "Research methodology", about: "These are about the testing itself: data quality, and whether a model adds anything." },
 ] as const;
 
 export interface Study {
@@ -136,6 +133,17 @@ export const studies: Study[] = [
     decision: "Dropped",
   },
   {
+    slug: "two-exchanges", group: "tested", nav: "Cross-exchange arbitrage",
+    title: "Cross-exchange arbitrage in equity perpetuals",
+    question: "The same equity perpetuals trade on Hyperliquid and on another exchange, Lighter. Is there a cross-exchange arbitrage?",
+    answer: `No. Quotes recorded on my laptop showed ${two.home.rules["4"].trades} round trips in half an hour, but most of them came from stale prices. Replacing one feed with a recording from a server near the exchange left ${two.server.rules["4"].trades}.`,
+    market: `Perpetuals on ${two.stocks} US stocks, on Hyperliquid and Lighter`,
+    data: `The same ${two.minutes} minutes on 21 October 2026, recorded twice`,
+    backtest: `+${two.server.rules["4"].total} bp in total, down from +${two.home.rules["4"].total}`,
+    live: "Not traded",
+    decision: "Dropped",
+  },
+  {
     slug: "order-size", group: "questions", nav: "Is trade size informative?",
     title: "Is trade size informative?",
     question: "Large orders are often assumed to be informed. Does the price keep drifting in the direction of a large trade?",
@@ -178,38 +186,5 @@ export const studies: Study[] = [
     measure: "Revenue pool, all providers", backtest: `About $${listings.ages[0].pool} to $${listings.ages[1].pool} a day per contract in the first two days, before costs`,
     live: "Not traded",
     decision: "Needs data from the moment of listing",
-  },
-  {
-    slug: "two-exchanges", group: "lessons", nav: "Cross-exchange arbitrage",
-    title: "Cross-exchange arbitrage in equity perpetuals",
-    question: "The same equity perpetuals trade on Hyperliquid and on another exchange, Lighter. Is there a cross-exchange arbitrage?",
-    answer: `No. Quotes recorded on my laptop showed ${two.home.rules["4"].trades} round trips in half an hour, but most of them came from stale prices. Replacing one feed with a recording from a server near the exchange left ${two.server.rules["4"].trades}.`,
-    market: `Perpetuals on ${two.stocks} US stocks, on Hyperliquid and Lighter`,
-    data: `The same ${two.minutes} minutes on 21 October 2026, recorded twice`,
-    backtest: `+${two.server.rules["4"].total} bp in total, down from +${two.home.rules["4"].total}`,
-    live: "Not traded",
-    decision: "Dropped",
-  },
-  {
-    slug: "when-to-stand-aside", group: "lessons", nav: "A regime filter for the Asian strategy",
-    title: "A regime filter for the Asian strategy",
-    question: "The Asian strategy lost most of its money in Chinese and Hong Kong stocks. Could a regime model have identified which nights to skip?",
-    answer: "No. The model separated nights into two regimes, but expected the trade to be profitable in both, so it never skipped one. A simpler rule based on Nvidia helped in the last two weeks and cost money before that.",
-    market: "Perpetuals on five Chinese and Hong Kong stocks, on Hyperliquid",
-    data: `${china.trades} candidate trades, August to November 2026`,
-    backtest: `Same ${Math.round(china.models["B0 always fade"].bp)} bp a trade with or without the model`,
-    live: "Not traded",
-    decision: "No filter added, Chinese stocks stay paused",
-  },
-  {
-    slug: "ideas-from-ai", group: "lessons", nav: "Strategy ideas from an LLM",
-    title: "Generating strategy ideas with a language model",
-    question: "If a language model is given a description of the exchange and the backtest result of each idea it proposes, does it converge on a viable strategy?",
-    answer: `Not in twelve attempts. ${Word(ai.ideas.filter((i) => i.verdict === "DEAD").length)} ideas failed the backtest and ${word(ai.ideas.filter((i) => i.verdict === "UNTESTABLE").length)} never generated a trade. The closest was the weekend strategy I already had.`,
-    market: "Perpetuals on Hyperliquid",
-    data: "About seven months of hourly prices, plus funding rates",
-    backtest: "0 of 12 passed",
-    live: "Not traded",
-    decision: "Stopped",
   },
 ];
