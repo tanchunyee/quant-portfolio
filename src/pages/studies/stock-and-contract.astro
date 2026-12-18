@@ -14,7 +14,7 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 <Study slug="stock-and-contract" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["stocks", "Choosing the stocks"], ["time", "Performance over time"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>An equity <Term k="perp">perpetual</Term> should trade close to its underlying. On Hyperliquid it usually sits a few <Term k="bp">basis points</Term> above it. Now and then, mostly outside regular hours, that <Term k="basis">basis</Term> moves well beyond its normal range for the stock.</p>
+    <p>An equity <Term k="perp">perpetual</Term> should trade close to its underlying by definition. On Hyperliquid it usually sits a few <Term k="bp">bps</Term> above it. Now and then, mostly outside regular hours, that <Term k="basis">basis</Term> moves well beyond its normal range for the stock.</p>
     <p>If the basis mean-reverts, selling the rich leg and buying the cheap one earns the convergence with little market exposure.</p>
   </section>
 
@@ -42,7 +42,7 @@ const hour = (k: number) => new Date(Date.parse(f0.start.replace(" ", "T").slice
 
   <section id="stocks">
     <h2>Choosing the stocks</h2>
-    <p>The cost of trading both legs varies widely across the {d.symbols} stocks: {d.cost_med}&nbsp;bp for a typical stock and up to {Math.round(d.cost_max)}&nbsp;bp for the most expensive. With each stock charged its own cost, the full universe lost {Math.abs(d.own_cost.net)}&nbsp;bp a trade on average.</p>
+    <p>The cost of trading both legs varies widely across {d.symbols} stocks: {d.cost_med}&nbsp;bp for a typical stock and up to {Math.round(d.cost_max)}&nbsp;bp for the most expensive. With each stock charged its own cost, the full universe lost {Math.abs(d.own_cost.net)}&nbsp;bp a trade on average.</p>
     <p>I kept the {d.cheap} stocks that cost 8&nbsp;bp or less, a small group of liquid large caps. The rest of this page covers only those.</p>
   </section>
 

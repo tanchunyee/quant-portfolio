@@ -22,7 +22,6 @@ const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
   <section id="background">
     <h2>Background</h2>
     <p>Many <Term k="perp">perpetuals</Term> on Hyperliquid have only a few thousand dollars of depth near the mid. An order larger than that walks the book, and the price often reverts afterwards.</p>
-    <p>A passive order resting far from the mid is on the right side of that reversion.</p>
   </section>
 
   <section id="start">
@@ -50,7 +49,7 @@ const fall = (1 - spike.l / f0.base) * 100, gain = (later.c / bid - 1) * 100;
   <section id="method">
     <h2>Methodology</h2>
     <p>The sample is {d.days} days of five-minute prices for {d.contracts} contracts. I selected the most profitable distance for each contract on the first half and evaluated it on the second half, <Term k="oos">out of sample</Term>.</p>
-    <p>The backtest assumes a fill whenever the price touches the order. That is generous, because it ignores queue position.</p>
+    <p>The backtest assumes a fill whenever the price touches the order. It ignores queue position for now.</p>
   </section>
 
   <section id="results">

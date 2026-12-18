@@ -22,8 +22,8 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
 <Study slug="market-making" sections={[["background", "Background"], ["start", "Motivation"], ["strategy", "Strategy"], ["runs", "The runs"], ["trades", "The longest run"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
-    <p>Webull offers commission and platform-fee free trading, providing me as a retail trader the unique opportunity to attempt market making strategies on the US market.</p>
-    <p>My earlier test of <a href="/studies/simulated-fills">passive fills</a> showed that simulated fills are unreliable, so I tested this one live from the start, one share at a time.</p>
+    <p>Webull offers commission and platform-fee free trading, providing me as a retail trader the unique opportunity to execute market making in the US market.</p>
+    <p>My earlier test of <a href="/studies/simulated-fills">passive fills</a> showed that simulated fills are unreliable, so I tested this one live from the start.</p>
   </section>
 
   <section id="start">
@@ -81,6 +81,6 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>At these settings adverse selection used up roughly the whole spread. The next version quotes only where the spread is at least 12&nbsp;bp, so that each fill starts with more edge. It had not run at the time of writing.</p>
+    <p>At these settings adverse selection used up roughly the whole spread.</p>
   </section>
 </Study>

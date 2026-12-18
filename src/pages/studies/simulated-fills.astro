@@ -51,7 +51,7 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
     <h2>Strategy</h2>
     <ol>
       <li>Take the perpetual’s mid as the fair value of each stock, adjusted by the median gap between the stock and the perpetual over the previous 30 minutes.</li>
-      <li>Rest a bid 75&nbsp;bp below fair value or an offer 75&nbsp;bp above it, and reprice as the fair value moves.</li>
+      <li>Rest a bid 75&nbsp;bp below fair value or an offer 75&nbsp;bp above it on the broker, and reprice as the fair value moves.</li>
       <li>On a fill, <Term k="hedge">hedge</Term> immediately on Hyperliquid, which leaves little market risk.</li>
       <li>Unwind both legs as the stock returns to fair value.</li>
     </ol>
@@ -110,7 +110,7 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
         </table></div>
       </details>
     </figure>
-    <p>That is a fill rate of {pct(probe.filled / probe.through)}, with a 95% confidence interval of {Math.round(probe.ci[0] * 100)}% to {pct(probe.ci[1])}. It fails the criterion I had set in advance, at least 30 trade-throughs with most of them filled.</p>
+    <p>That is a fill rate of {pct(probe.filled / probe.through)}, with a 95% confidence interval of {Math.round(probe.ci[0] * 100)}% to {pct(probe.ci[1])}.</p>
     <table>
       <thead><tr><th>Session</th><th class="num">Trade-throughs</th><th class="num">Filled</th><th class="num">Fill rate</th><th class="num">95% CI</th></tr></thead>
       <tbody>{groups.map((g) => <tr><td>{g.name}</td><td class="num">{g.through}</td><td class="num">{g.filled}</td><td class="num">{pct(g.filled / g.through)}</td><td class="num">{Math.round(g.ci[0] * 100)}–{pct(g.ci[1])}</td></tr>)}</tbody>
