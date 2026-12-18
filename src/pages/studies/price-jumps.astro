@@ -34,7 +34,7 @@ const f0 = first["price-jumps"];
       <li>Take liquidity in the perpetual in the direction of the jump, at the price available after a given latency.</li>
       <li>Exit after 30 seconds, paying <Term k="halfspread">half the spread</Term> on each side plus fees.</li>
     </ol>
-    <p>Latency is measured from the moment the broker’s price reached my server, which is in Europe. One week of recordings gave {d.events} jumps in {d.symbols} stocks.</p>
+    <p>Latency is measured from the moment the broker’s price reached my server, which is in Europe. One week of recordings gave {d.events} jumps in {d.symbols} stocks. I excluded one fund, SNXX, which produced another {d.left_out} jumps by itself and would have dominated the result.</p>
   </section>
 
   <section id="results">
