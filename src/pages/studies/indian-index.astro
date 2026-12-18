@@ -12,7 +12,7 @@ const shown: Record<string, string> = { SP500: "S&P 500", AAPL: "Apple", NVDA: "
 const gaps = f0.rows.filter((r) => r.name in shown).map((r) => ({ name: shown[r.name], v: r.spread, text: `${r.spread < 10 ? r.spread.toFixed(1) : Math.round(r.spread)} bp`, tip: `${shown[r.name]}\n${r.spread} bp quoted spread`, strong: r.name === "NIFTY" }));
 const own = f0.rows.find((r) => r.name === "NIFTY")!;
 ---
-<Study slug="indian-index" sections={[["background", "Background"], ["start", "Motivation"], ["data", "Reconstructing the tape"], ["results", "Markouts by order size"], ["size", "Size of the opportunity"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="indian-index" sections={[["background", "Background"], ["start", "Motivation"], ["results", "Markouts by order size"], ["size", "Size of the opportunity"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Hyperliquid lists a <Term k="perp">perpetual</Term> on the Nifty 50. It is illiquid, with an estimated spread of about {Math.round(d.spread)}&nbsp;<Term k="bp">bp</Term>, against 1 or 2&nbsp;bp for a large US stock.</p>
@@ -26,12 +26,6 @@ const own = f0.rows.find((r) => r.name === "NIFTY")!;
       <figcaption>Quoted spread on Hyperliquid, from one snapshot in November 2026. The {Math.round(d.spread)}&nbsp;bp given above for the Nifty is estimated from a month of trades and is lower.</figcaption>
     </figure>
     <p>A wide spread attracts market makers, but it can also be fair compensation for trading against informed flow. I used past trades to find out which applies here.</p>
-  </section>
-
-  <section id="data">
-    <h2>Reconstructing the tape</h2>
-    <p>The exchange does not provide a trade history for this contract, but every account’s own fills are public. I collected the accounts that had appeared in this market, {d.wallets} in all, and merged their histories into a single tape of {num(d.orders)} orders. It covers about {pct(d.coverage)} of traded value over {d.days} days.</p>
-    <p>On 7 and 8 November, {d.churn_wallets} accounts traded ${(d.churn_ntl / 1e6).toFixed(1)} million back and forth at almost no cost. That looks like volume farming, and it is several times all other activity combined, so I excluded those two days.</p>
   </section>
 
   <section id="results">
@@ -61,7 +55,7 @@ const own = f0.rows.find((r) => r.name === "NIFTY")!;
     <ul>
       <li>The two largest buckets have {big.after.n} and {top.after.n} usable orders. The sign is clear but the magnitude is uncertain.</li>
       <li>There is no quote history, so I estimated the mid from the trades themselves.</li>
-      <li>About {pct(1 - d.coverage)} of the value comes from accounts I did not identify.</li>
+      <li>The trades come from the public fills of {d.wallets} accounts, which cover about {pct(d.coverage)} of traded value. I excluded 7 and 8 November, when {d.churn_wallets} accounts traded back and forth at almost no cost.</li>
     </ul>
   </section>
 
