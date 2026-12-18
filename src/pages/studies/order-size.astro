@@ -21,9 +21,9 @@ const f0 = first["order-size"];
     <h2>Motivation</h2>
     <p>Traded value is concentrated in a small number of large prints. The smallest half of all trades accounted for {pct(f0.groups[0].value)} of the value, and the largest 1% for {pct(f0.groups[4].value)}.</p>
     <figure>
-      <Rows rows={f0.groups.map((g, k) => ({ name: ["Smallest half", "Next 30%", "Next 15%", "Next 4%", "Largest 1%"][k], v: g.value, text: pct(g.value), tip: `${g.label} of trades by size\n${pct(g.value)} of the money traded`, strong: k === 4 }))} max={0.32}
+      <Rows rows={f0.groups.map((g, k) => ({ name: ["Smallest half", "Next 30%", "Next 15%", "Next 4%", "Largest 1%"][k], v: g.value, text: pct(g.value), tip: `${g.label} of trades by size\n${pct(g.value)} of the money traded`, strong: k === 4 }))} max={0.35}
         label={`Share of traded value, by size bucket. ${f0.groups.map((g) => `${g.label}: ${pct(g.value)}`).join(", ")}.`} />
-      <figcaption>Share of traded value by size bucket, with trades ranked by size within each stock. Broker and Hyperliquid trades combined.</figcaption>
+      <figcaption>Share of traded value on Hyperliquid by size bucket, with trades ranked by size within each stock.</figcaption>
     </figure>
     <p>If trade size reveals informed flow, it should show in the top bucket. I tested this on recordings of every Hyperliquid trade in {d.symbols} stocks.</p>
   </section>
