@@ -6,12 +6,12 @@ import Term from "../../components/Term.astro";
 import Bars from "../../components/Bars.astro";
 import d from "../../data/order_size.json";
 import { num, pct } from "../../data/format";
-const c = d.sets.hl_closed, o = d.sets.hl_open, s1 = d.sets.lb_to_hl_1s, s60 = d.sets.lb_to_hl_60s;
+const c = d.sets.hl_closed, o = d.sets.hl_open;
 const short = ["0–50%", "50–80%", "80–95%", "95–99%", "Top 1%"];
 const pm = (x: { bp: number; se: number }) => `${x.bp.toFixed(2)} ± ${x.se.toFixed(2)}`;
 const f0 = first["order-size"];
 ---
-<Study slug="order-size" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results on Hyperliquid"], ["across", "From the broker to Hyperliquid"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="order-size" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results on Hyperliquid"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Large orders are often assumed to be better informed than small ones. If so, prices should keep drifting in the direction of a large trade, and large prints would be a usable signal.</p>
@@ -25,7 +25,7 @@ const f0 = first["order-size"];
         label={`Share of traded value, by size bucket. ${f0.groups.map((g) => `${g.label}: ${pct(g.value)}`).join(", ")}.`} />
       <figcaption>Share of traded value by size bucket, with trades ranked by size within each stock. Broker and Hyperliquid trades combined.</figcaption>
     </figure>
-    <p>If trade size reveals informed flow, it should show in the top bucket. I tested this on recordings of every trade in {d.symbols} stocks, both at a US broker and on Hyperliquid.</p>
+    <p>If trade size reveals informed flow, it should show in the top bucket. I tested this on recordings of every Hyperliquid trade in {d.symbols} stocks.</p>
   </section>
 
   <section id="method">
@@ -48,16 +48,6 @@ const f0 = first["order-size"];
     </table>
     <p class="small">± one standard error.</p>
     <p>While the cash market is open, no bucket is significantly different from zero.</p>
-  </section>
-
-  <section id="across">
-    <h2>From the broker to Hyperliquid</h2>
-    <p>I repeated the test across venues, asking whether an overnight equity trade at the broker predicts the return of the <Term k="perp">perpetual</Term> on Hyperliquid.</p>
-    <table>
-      <thead><tr><th>Size bucket</th><th class="num">After 1 second</th><th class="num">After 1 minute</th></tr></thead>
-      <tbody>{s1.map((x, k) => <tr><td>{x.label}</td><td class="num">{pm(x)} bp</td><td class="num">{pm(s60[k])} bp</td></tr>)}</tbody>
-    </table>
-    <p>The response here is clear, at about 2&nbsp;bp even after small trades. Most of it arrives within the first second, and size again adds only about {(s1[4].bp - s1[0].bp).toFixed(1)}&nbsp;bp. The study of <a href="/studies/price-jumps">cross-venue lead-lag</a> tests whether the perpetual is slow enough to trade after the largest moves.</p>
   </section>
 
   <section id="limits">

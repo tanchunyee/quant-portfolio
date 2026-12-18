@@ -1,6 +1,6 @@
 {
  "symbols": 82,
- "trades": 27440015,
+ "trades": 2239683,
  "first": "2026-10-14",
  "last": "2026-10-19",
  "sets": {
@@ -76,80 +76,6 @@
     "se": 0.28,
     "average_usd": 63003,
     "n": 7233
-   }
-  ],
-  "lb_to_hl_1s": [
-   {
-    "label": "Smallest half",
-    "bp": 1.74,
-    "se": 0.28,
-    "average_usd": 719,
-    "n": 394580
-   },
-   {
-    "label": "50 to 80%",
-    "bp": 1.8,
-    "se": 0.09,
-    "average_usd": 3955,
-    "n": 234553
-   },
-   {
-    "label": "80 to 95%",
-    "bp": 1.9,
-    "se": 0.08,
-    "average_usd": 12257,
-    "n": 116908
-   },
-   {
-    "label": "95 to 99%",
-    "bp": 2.0,
-    "se": 0.11,
-    "average_usd": 29693,
-    "n": 30482
-   },
-   {
-    "label": "Largest 1%",
-    "bp": 2.56,
-    "se": 0.17,
-    "average_usd": 104244,
-    "n": 6953
-   }
-  ],
-  "lb_to_hl_60s": [
-   {
-    "label": "Smallest half",
-    "bp": 1.86,
-    "se": 0.15,
-    "average_usd": 719,
-    "n": 394514
-   },
-   {
-    "label": "50 to 80%",
-    "bp": 2.25,
-    "se": 0.12,
-    "average_usd": 3954,
-    "n": 234531
-   },
-   {
-    "label": "80 to 95%",
-    "bp": 2.33,
-    "se": 0.15,
-    "average_usd": 12257,
-    "n": 116908
-   },
-   {
-    "label": "95 to 99%",
-    "bp": 2.36,
-    "se": 0.2,
-    "average_usd": 29693,
-    "n": 30482
-   },
-   {
-    "label": "Largest 1%",
-    "bp": 3.49,
-    "se": 0.26,
-    "average_usd": 104244,
-    "n": 6953
    }
   ]
  },
