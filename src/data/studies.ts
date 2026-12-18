@@ -37,7 +37,7 @@ export const studies: Study[] = [
     slug: "weekend-moves", group: "traded", nav: "Weekend reversal, US equities",
     title: "Weekend reversal in US equity perpetuals",
     question: "US equity perpetuals on Hyperliquid trade through the weekend while the market is closed. Do their weekend moves reverse when the reference price returns?",
-    answer: `Partly, in the backtest. Fading weekend moves earned ${Math.round(reopen.test.net_bp)} bp a trade net of costs, but the edge shrank from ${weekends(reopen.weekends.slice(0, 10))} bp over the first 10 weekends to ${weekends(reopen.weekends.slice(-10))} bp over the last 10.`,
+    answer: `Partly, in the backtest. Fading weekend moves earned ${Math.round(reopen.test.net_bp)} bp a trade net of costs, but the gross edge shrank from ${weekends(reopen.weekends.slice(0, 10))} bp over the first 10 weekends to ${weekends(reopen.weekends.slice(-10))} bp over the last 10.`,
     market: "US equity perpetuals on Hyperliquid",
     data: `Hourly prices for ${reopen.stocks} stocks over ${reopen.test.n_periods} weekends, April to October 2026`,
     backtest: `${Math.round(reopen.test.net_bp)} bp a trade, t = ${reopen.test.t.toFixed(1)}`,

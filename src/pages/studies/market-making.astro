@@ -67,7 +67,7 @@ const contract0 = { name: "Perpetual, all sessions", v: Math.max(...hl0), text: 
         label={`Gross P&L on each of ${r.trades} real trades, in order. ${r.wins} small gains and ${r.losses} losses, the largest ${Math.min(...d.trades.map((t) => t.pnl))} dollars.`} />
       <figcaption>Gross P&amp;L by round trip, in sequence. <span class="real">Real trades</span></figcaption>
     </figure>
-    <p>{r.wins} trades won, {r.losses} lost and {r.trades - r.wins - r.losses} were flat. The average win was {cents(d.avg_win)} and the average loss {cents(d.avg_loss)}. Winners closed after about {Math.round(d.hold_win!)} seconds. Losers stayed open for about {Math.round(d.hold_loss!)}, waiting for a passive exit that did not fill.</p>
+    <p>{r.wins} trades won, {r.losses} lost and {r.trades - r.wins - r.losses} {r.trades - r.wins - r.losses === 1 ? "was" : "were"} flat. The average win was {cents(d.avg_win)} and the average loss {cents(d.avg_loss)}. Winners closed after about {Math.round(d.hold_win!)} seconds. Losers stayed open for about {Math.round(d.hold_loss!)}, waiting for a passive exit that did not fill.</p>
   </section>
 
   <section id="limits">

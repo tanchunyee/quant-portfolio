@@ -11,7 +11,7 @@ const short = ["0–50%", "50–80%", "80–95%", "95–99%", "Top 1%"];
 const pm = (x: { bp: number; se: number }) => `${x.bp.toFixed(2)} ± ${x.se.toFixed(2)}`;
 const f0 = first["order-size"];
 ---
-<Study slug="order-size" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results on Hyperliquid"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="order-size" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>Large orders are often assumed to be better informed than small ones. If so, prices should keep drifting in the direction of a large trade, and large prints would be a usable signal.</p>
@@ -35,7 +35,7 @@ const f0 = first["order-size"];
   </section>
 
   <section id="results">
-    <h2>Results on Hyperliquid</h2>
+    <h2>Results</h2>
     <figure>
       <Bars points bars={c.map((x, k) => ({ v: x.bp, se: 1.96 * x.se, label: short[k], tip: `${x.label}\naverage size $${num(x.average_usd)}\n${x.bp} bp after a minute` }))} min={0} max={3} ticks={[0, 1, 2, 3]} unit=" bp" height="16rem" rule={{ v: d.cost_min!, text: `Lowest round-trip cost, ${d.cost_min} bp` }}
         label={`Signed return one minute after a trade, by size of the trade, while the cash market is closed. It rises from ${c[0].bp} bp to ${c[4].bp} bp, below the cost of ${d.cost_min} bp.`} />

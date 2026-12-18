@@ -51,5 +51,5 @@ const end = (v: number[]) => v.slice(-Math.max(3, Math.round(n / 20)));
   .labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   .labels span:first-child { transform: none; }
   .labels span:last-child { transform: translateX(-100%); }
-  @media (max-width: 40rem) { .converge { font-size: 0.8125rem; padding-left: 3rem; } }
+  @media (max-width: 40rem) { .converge { font-size: 0.8125rem; padding-left: 3rem; } .labels span:nth-child(2) { display: none; } }
 </style>

@@ -10,7 +10,7 @@ const now = at(0);
 const name = (s: number) => s < 0 ? `${Math.abs(s)} s before` : s === 0 ? "On arrival" : `${s} s after`;
 const f0 = first["price-jumps"];
 ---
-<Study slug="price-jumps" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["faster", "Would lower latency help"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
+<Study slug="price-jumps" sections={[["background", "Background"], ["start", "Motivation"], ["method", "Methodology"], ["results", "Results"], ["faster", "Would lower latency help?"], ["limits", "Limitations"], ["conclusion", "Conclusion"]]}>
   <section id="background">
     <h2>Background</h2>
     <p>In extended hours, US equities trade at brokers while the matching <Term k="perp">perpetuals</Term> trade on Hyperliquid.</p>
@@ -44,7 +44,7 @@ const f0 = first["price-jumps"];
         label={`Average net return by delay. ${d.delays.map((x) => `${name(x.delay_s)} ${x.net} bp`).join(", ")}.`} />
       <figcaption>Average net return per trade by latency in seconds. Zero is the moment the price reached my server, and negative latencies were not achievable for me. Vertical lines are 95% confidence intervals.</figcaption>
     </figure>
-    <p>Trading on arrival earned {now.net}&nbsp;bp on average, with t = {now.t}. The median trade lost {Math.abs(now.median)}&nbsp;bp and the hit rate was {pct(now.hit)}, so the mean depends on a few large wins. A tenth of a second later the average is negative.</p>
+    <p>Trading on arrival earned {now.net}&nbsp;bp on average, with t&nbsp;=&nbsp;{now.t}. The median trade lost {Math.abs(now.median)}&nbsp;bp and the hit rate was {pct(now.hit)}, so the mean depends on a few large wins. A tenth of a second later the average is negative.</p>
     <table>
       <thead><tr><th>Entry</th><th class="num">Remaining move</th><th class="num">Cost</th><th class="num">Net return</th></tr></thead>
       <tbody>{d.delays.map((x) => <tr><td>{name(x.delay_s)}</td><td class="num">{x.move.toFixed(1)} bp</td><td class="num">{x.cost.toFixed(1)} bp</td><td class="num">{sg(x.net, 1)} bp</td></tr>)}</tbody>
@@ -52,7 +52,7 @@ const f0 = first["price-jumps"];
   </section>
 
   <section id="faster">
-    <h2>Would lower latency help</h2>
+    <h2>Would lower latency help?</h2>
     <p>No. Orders I sent to Hyperliquid took 0.47 to 0.61 seconds to fill. Even an order sent a tenth of a second before mine would fill 0.4 to 0.5 seconds after arrival, where the average was already negative ({sg(at(0.5).net, 1)}&nbsp;bp at half a second).</p>
   </section>
 

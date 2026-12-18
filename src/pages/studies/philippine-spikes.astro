@@ -54,7 +54,7 @@ const best0 = ([["Never closed higher", -1, 0], ["Up to 10% higher", 0, 10], ["1
 
   <section id="results">
     <h2>Results</h2>
-    <p>Over {b.n} trades the average return was {neg(b.net!)}% net and {neg(b.gross!)}% gross. The median trade lost {Math.abs(b.median!)}%, the hit rate was {pct(b.hit!)}, and t = {neg(b.t!)}.</p>
+    <p>Over {b.n} trades the average return was {neg(b.net!)}% net and {neg(b.gross!)}% gross. The median trade lost {Math.abs(b.median!)}%, the hit rate was {pct(b.hit!)}, and t&nbsp;=&nbsp;{neg(b.t!)}.</p>
     <figure>
       <Bars bars={d.years.map((y, k) => ({ v: y.net!, label: k % 2 === 0 ? String(y.year) : undefined, tip: `${y.year}\n${sg(y.net!, 1)}% a trade\n${y.n} trades` }))} min={-15} max={0} ticks={[-15, -10, -5, 0]} unit="%" height="14rem" gap={18}
         label={`Average net return by year, all negative, from ${best.net}% in ${best.year} to ${worst.net}% in ${worst.year}.`} />

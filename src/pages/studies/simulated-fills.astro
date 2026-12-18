@@ -7,6 +7,7 @@ import Sweep from "../../components/Sweep.astro";
 import examples from "../../data/examples.json";
 import Orders from "../../components/Orders.astro";
 import Bars from "../../components/Bars.astro";
+import { word } from "../../data/format";
 import probe from "../../data/probe.json";
 import sim from "../../data/sim.json";
 
@@ -98,7 +99,7 @@ const when0 = (m: number) => (m === 0 ? "The trade" : `${Math.abs(m)} ${Math.abs
   <section id="filled">
     <h2>Fill rate</h2>
     <p>I rested one-share limit orders in up to 12 stocks and logged every <Term k="through">trade-through</Term> of my price.</p>
-    <p>The market traded through {probe.through} of my orders. The simulator would have filled all {probe.through}. In practice {probe.filled} filled.</p>
+    <p>The market traded through {probe.through} of my orders. The simulator would have filled all {probe.through}. In practice {probe.filled} filled within five seconds, and {word(probe.grace["300"] - probe.filled)} more within five minutes.</p>
     <figure>
       <Orders />
       <figcaption>Each bar is one order that was traded through. <span class="real">Filled in the market</span>&ensp;<span class="sim">Filled only in the simulator</span></figcaption>

@@ -1,12 +1,12 @@
 ---
 // A robustness table: the main rule first, then each variation of it.
-import { sg } from "../data/format";
+import { num, sg } from "../data/format";
 interface Props { rows: { text: string; n: number; net_bp: number; t: number }[]; unit: string }
 const { rows, unit } = Astro.props;
 ---
 <div class="scroll"><table>
   <thead><tr><th>Specification</th><th class="num">{unit}</th><th class="num">Net return</th><th class="num">t</th></tr></thead>
-  <tbody>{rows.map((r) => <tr><td>{r.text}</td><td class="num">{r.n}</td><td class="num">{sg(r.net_bp)} bp</td><td class="num">{r.t.toFixed(1).replace("-", "−")}</td></tr>)}</tbody>
+  <tbody>{rows.map((r) => <tr><td>{r.text}</td><td class="num">{num(r.n)}</td><td class="num">{sg(r.net_bp)} bp</td><td class="num">{r.t.toFixed(1).replace("-", "−")}</td></tr>)}</tbody>
 </table></div>
 <style>
   .scroll { max-height: none; }
